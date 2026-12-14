@@ -115,4 +115,4 @@ Tratto 2px, griglia 24px, terminali tondi, in [`assets/icons/`](assets/icons/). 
 
 ## Copertine
 
-Le copertine vere si mostrano intere, con contorno e `--radius-cover`, senza filtri. Senza immagine si usa la copertina generata: fondo in uno dei colori `canopy`, `honey`, `inverse`, `accent` scelto dal titolo, cappello di fungo e titolo in Fraunces.
+Le copertine vere si mostrano intere, con contorno e `--radius-cover`, senza filtri. Senza immagine, o quando l'immagine non si carica, si usa la copertina generata: fondo in uno dei colori `canopy`, `honey`, `inverse`, `accent` scelto dal titolo, cappello di fungo al centro (miele sul fondo `accent`), terra in ombra in basso, titolo in Fraunces (`type-cover`) e, da 80 px di larghezza, l'autore in maiuscolo (`type-cover-author`). I due stili scalano con la larghezza della copertina, che è un container.

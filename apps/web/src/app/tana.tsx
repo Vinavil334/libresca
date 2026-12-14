@@ -100,7 +100,7 @@ function BookTile({ book }: { book: TanaEntry }) {
   return (
     <li>
       <Link href={`/books/${book.workId}`} className="flex flex-col gap-2 rounded-card">
-        <BookCover title={book.title} url={book.coverUrl} size="fill" />
+        <BookCover title={book.title} author={book.authors[0]} url={book.coverUrl} size="fill" />
         <span className="flex flex-col">
           <span className="type-title-s line-clamp-3 wrap-break-word text-text">{book.title}</span>
           {book.authors.length > 0 && (

@@ -69,7 +69,8 @@ test.describe('adding a book', () => {
     await expect(readings.getByText('date non segnate')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-    await expect(page.getByText('Àgata Funghétti')).toBeVisible();
+    // By role: the author written on the generated cover is decorative (aria-hidden).
+    await expect(page.getByRole('paragraph').filter({ hasText: /^Àgata Funghétti$/ })).toBeVisible();
     const editions = page.getByRole('region', { name: 'Edizioni' });
     await expect(editions.getByText(`ISBN ${isbn13}`)).toBeVisible();
     await expect(editions.getByText('Edizioni Sottobosco · 2021')).toBeVisible();
@@ -98,7 +99,7 @@ test.describe('adding a book', () => {
     await expect(page.getByRole('heading', { name: 'Già nel catalogo' })).toBeVisible();
     await page.getByRole('link', { name: new RegExp(`La città dei funghi ${word}`) }).click();
     await expect(page.getByRole('heading', { level: 1, name: `La città dei funghi ${word}` })).toBeVisible();
-    await expect(page.getByText('Ada Muskio')).toBeVisible();
+    await expect(page.getByRole('paragraph').filter({ hasText: /^Ada Muskio$/ })).toBeVisible();
   });
 
   test('a mistyped ISBN and a wrong year get a gentle message', async ({ page }) => {
