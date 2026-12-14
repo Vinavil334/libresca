@@ -8,6 +8,7 @@ import { AppShell } from '@/components/nav-bar';
 import { signOut } from '@/lib/auth-actions';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
+import { ExportData } from './export-data';
 import { FindCovers } from './find-covers';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,6 +36,7 @@ export default async function MePage() {
           {t('import')}
         </ButtonLink>
         <FindCovers />
+        <ExportData />
         <form action={signOut}>
           <Button type="submit" variant="secondary">
             {tAuth('signOut')}

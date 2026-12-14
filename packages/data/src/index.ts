@@ -77,3 +77,4 @@ export {
   startGoodreadsImport,
 } from './imports';
 export { type CachedResponse, createMetadataCache } from './metadata-cache';
+export { type ExportFile, exportOwnLibrary } from './export';

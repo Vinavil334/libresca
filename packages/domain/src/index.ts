@@ -136,3 +136,23 @@ export {
   stripSeries,
   summarizeGoodreads,
 } from './goodreads';
+export {
+  type ExportBook,
+  type ExportCopyRow,
+  type ExportEditionRow,
+  type ExportFormat,
+  type ExportInput,
+  type ExportReadingRow,
+  type ExportShelfItemRow,
+  type ExportShelfRow,
+  type ExportWorkRow,
+  type LibraryExport,
+  buildLibraryExport,
+  exportCsvColumns,
+  exportCsvRows,
+  exportFileName,
+  exportFormats,
+  exportToCsv,
+  exportVersion,
+  isExportFormat,
+} from './export';

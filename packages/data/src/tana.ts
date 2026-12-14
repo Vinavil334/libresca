@@ -35,7 +35,7 @@ function toWork(row: WorkRow): TanaWork {
 }
 
 /** Reads every page of a query, so a library larger than one page is never cut short. */
-async function readAll<T>(
+export async function readAll<T>(
   page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
 ): Promise<T[] | null> {
   const rows: T[] = [];
