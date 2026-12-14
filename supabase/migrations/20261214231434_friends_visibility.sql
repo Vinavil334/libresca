@@ -46,6 +46,24 @@ update public.copies set is_lendable = false where visibility = 'private' and is
 alter table public.copies
   add constraint copies_private_not_lendable check (visibility <> 'private' or not is_lendable);
 
+-- Choosing "Solo tu" turns lending off instead of failing, for every client: the column
+-- default of is_lendable is true, so a private copy written without it would be refused.
+create function private.copies_private_not_lendable()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.visibility = 'private' then
+    new.is_lendable := false;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger copies_private_not_lendable before insert or update of visibility, is_lendable on public.copies
+  for each row execute function private.copies_private_not_lendable();
+
 -- 'public' is in the enum for later, but nothing may use it before the opening (F5).
 alter table public.copies
   add constraint copies_not_public_yet check (visibility <> 'public');

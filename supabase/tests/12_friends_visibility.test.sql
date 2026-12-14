@@ -55,18 +55,19 @@ select throws_ok(
   '23514', null, 'public is not offered before the opening'
 );
 select lives_ok(
-  $$ insert into public.copies (id, edition_id, is_lendable) values
-     ('cccccccc-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000002', false) $$,
-  'a new copy'
+  $$ insert into public.copies (id, edition_id) values
+     ('cccccccc-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000002') $$,
+  'a new copy, without saying whether it is lent'
 );
 select results_eq(
-  $$ select visibility::text from public.copies where id = 'cccccccc-0000-0000-0000-000000000002' $$,
-  $$ values ('private') $$,
-  'now takes the new default'
+  $$ select visibility::text, is_lendable from public.copies where id = 'cccccccc-0000-0000-0000-000000000002' $$,
+  $$ values ('private', false) $$,
+  'now takes the new default, and a copy only for its owner is not lent'
 );
-select throws_ok(
-  $$ update public.copies set is_lendable = true where id = 'cccccccc-0000-0000-0000-000000000002' $$,
-  '23514', null, 'a copy only for its owner cannot be lent'
+select results_eq(
+  $$ update public.copies set is_lendable = true where id = 'cccccccc-0000-0000-0000-000000000002' returning is_lendable $$,
+  $$ values (false) $$,
+  'asking to lend it changes nothing while it is private'
 );
 select throws_ok(
   $$ update public.copies set visibility = 'public' where id = 'cccccccc-0000-0000-0000-000000000001' $$,
