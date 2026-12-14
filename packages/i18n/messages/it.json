@@ -414,6 +414,13 @@
       "missing": "{count, plural, one {Per # libro nessuna fonte ha la copertina: puoi fotografarla dalla sua scheda.} other {Per # libri nessuna fonte ha la copertina: puoi fotografarla dalla loro scheda.}}",
       "error": "La ricerca si è interrotta. Riprendi quando vuoi: ripartiamo da dove eravamo.",
       "resume": "Riprendi"
+    },
+    "export": {
+      "heading": "I tuoi dati",
+      "intro": "Scarica tutta la tua Tana: libri, copie, letture con date e voti, note e scaffali. Anche quello che tieni solo per te.",
+      "csv": "Scarica il CSV",
+      "json": "Scarica il JSON",
+      "note": "Il CSV ha le colonne dell'export di Goodreads, così lo puoi portare in altre app o aprire in un foglio di calcolo. Il JSON è la copia completa."
     }
   },
   "shelves": {

@@ -39,8 +39,8 @@ export interface BookSearchResponse<Work = unknown> {
 }
 
 /**
- * Error bodies: 400 `invalid_isbn`, `invalid_query`, `invalid_choice`, `empty` or
- * `not_goodreads`, 401 `unauthorized`, 403 `inactive` or `forbidden`, 404 `not_found`,
+ * Error bodies: 400 `invalid_isbn`, `invalid_query`, `invalid_choice`, `invalid_format`,
+ * `empty` or `not_goodreads`, 401 `unauthorized`, 403 `inactive` or `forbidden`, 404 `not_found`,
  * 413 `too_large`, 429 `rate_limited`, 500 `failed`.
  */
 export interface ApiError {
@@ -48,6 +48,7 @@ export interface ApiError {
     | 'invalid_isbn'
     | 'invalid_query'
     | 'invalid_choice'
+    | 'invalid_format'
     | 'empty'
     | 'not_goodreads'
     | 'unauthorized'
