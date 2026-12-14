@@ -1,5 +1,7 @@
+import { invitePath, isInviteCode } from '@libresca/domain';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { inviteCookie } from '@/lib/invite-cookie';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 /**
@@ -21,7 +23,13 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL('/', request.url));
+    if (!error) {
+      // Back to the invite that started the sign-in, if any; the proxy routes the rest by status.
+      const invite = request.cookies.get(inviteCookie)?.value;
+      const response = NextResponse.redirect(new URL(isInviteCode(invite) ? invitePath(invite) : '/', request.url));
+      response.cookies.delete(inviteCookie);
+      return response;
+    }
     reason = error.code ?? `status_${error.status ?? 'unknown'}`;
     console.error('[auth/callback] code exchange failed', { ...context, status: error.status, code: error.code });
   } else {

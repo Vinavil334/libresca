@@ -74,6 +74,15 @@ export function TanaIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function BoscoIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M12 2 5 12h4l-4 6h14l-4-6h4Z" />
+      <path d="M12 18v4" />
+    </Icon>
+  );
+}
+
 export function UserIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

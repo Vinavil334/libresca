@@ -288,6 +288,56 @@ export type Database = {
           },
         ];
       };
+      friendships: {
+        Row: {
+          created_at: string;
+          requested_by: string;
+          status: Database['public']['Enums']['friendship_status'];
+          updated_at: string;
+          user_high: string;
+          user_low: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          requested_by: string;
+          status?: Database['public']['Enums']['friendship_status'];
+          updated_at?: string;
+          user_high: string;
+          user_low: string;
+        };
+        Update: {
+          created_at?: string;
+          requested_by?: string;
+          status?: Database['public']['Enums']['friendship_status'];
+          updated_at?: string;
+          user_high?: string;
+          user_low?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'friendships_requested_by_fkey';
+            columns: ['requested_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_user_high_fkey';
+            columns: ['user_high'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'friendships_user_low_fkey';
+            columns: ['user_low'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       import_jobs: {
         Row: {
           created_at: string;
@@ -384,6 +434,49 @@ export type Database = {
             columns: ['work_id'];
             isOneToOne: false;
             referencedRelation: 'works';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      invites: {
+        Row: {
+          code: string;
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          created_by: string;
+          expires_at?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invites_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invites_used_by_fkey';
+            columns: ['used_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
@@ -663,7 +756,25 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      answer_friendship: { Args: { accept: boolean; requester: string }; Returns: boolean };
       create_edition: { Args: { entry: Json }; Returns: Json };
+      create_invite: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'invites';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       fill_edition_cover: {
         Args: {
           new_cover_id: string;
@@ -673,10 +784,30 @@ export type Database = {
         Returns: boolean;
       };
       health_check: { Args: Record<PropertyKey, never>; Returns: boolean };
+      invite_preview: {
+        Args: { invite_code: string };
+        Returns: {
+          expires_at: string;
+          inviter_name: string;
+          state: string;
+        }[];
+      };
       metadata_cache_get: { Args: { cache_url: string }; Returns: Json };
       metadata_cache_put: {
         Args: { cache_response: Json; cache_url: string; ttl_seconds: number };
         Returns: undefined;
+      };
+      redeem_invite: { Args: { invite_code: string }; Returns: string };
+      remove_friendship: { Args: { other: string }; Returns: boolean };
+      request_friendship: { Args: { target: string }; Returns: string };
+      search_profiles: {
+        Args: { max_results?: number; query: string };
+        Returns: {
+          display_name: string;
+          handle: string;
+          id: string;
+          relation: string;
+        }[];
       };
       search_works: {
         Args: { max_results?: number; query: string };
@@ -707,6 +838,7 @@ export type Database = {
       contributor_role: 'translator' | 'editor' | 'illustrator' | 'introduction' | 'other';
       cover_source: 'openlibrary' | 'googlebooks' | 'upload' | 'generated';
       edition_format: 'hardcover' | 'paperback' | 'ebook' | 'audiobook' | 'other';
+      friendship_status: 'pending' | 'accepted';
       metadata_source: 'openlibrary' | 'googlebooks' | 'sbn' | 'goodreads' | 'user';
       metadata_status: 'incomplete' | 'complete';
       profile_status: 'pending' | 'active' | 'suspended';
@@ -822,6 +954,7 @@ export const Constants = {
       contributor_role: ['translator', 'editor', 'illustrator', 'introduction', 'other'],
       cover_source: ['openlibrary', 'googlebooks', 'upload', 'generated'],
       edition_format: ['hardcover', 'paperback', 'ebook', 'audiobook', 'other'],
+      friendship_status: ['pending', 'accepted'],
       metadata_source: ['openlibrary', 'googlebooks', 'sbn', 'goodreads', 'user'],
       metadata_status: ['incomplete', 'complete'],
       profile_status: ['pending', 'active', 'suspended'],

@@ -332,7 +332,8 @@
     "tana": "Tana",
     "scan": "Scansiona",
     "me": "Tu",
-    "add": "Aggiungi un libro"
+    "add": "Aggiungi un libro",
+    "bosco": "Bosco"
   },
   "statusPill": {
     "want": "Dispensa",
@@ -402,7 +403,6 @@
     "title": "Tu",
     "subtitle": "il tuo account",
     "greeting": "Ciao, {name}",
-    "soon": "Qui arriverà il tuo profilo, quando la Tana si aprirà agli amici.",
     "import": "Importa da Goodreads",
     "covers": {
       "heading": "Copertine mancanti",
@@ -421,6 +421,20 @@
       "csv": "Scarica il CSV",
       "json": "Scarica il JSON",
       "note": "Il CSV ha le colonne dell'export di Goodreads, così lo puoi portare in altre app o aprire in un foglio di calcolo. Il JSON è la copia completa."
+    },
+    "handle": {
+      "heading": "Il tuo @nome",
+      "intro": "Gli amici ti trovano così in \"Cerca qualcuno\". Lettere minuscole, numeri e _, da 3 a 30.",
+      "label": "@nome",
+      "save": "Salva",
+      "saved": "Salvato: ora ti trovano come @{handle}.",
+      "errors": {
+        "too_short": "Almeno 3 caratteri.",
+        "too_long": "Al massimo 30 caratteri.",
+        "invalid": "Solo lettere minuscole senza accenti, numeri e _.",
+        "taken": "Questo @nome è già di qualcun altro.",
+        "failed": "Non riusciamo a salvarlo adesso. Riprova tra un momento."
+      }
     }
   },
   "shelves": {
@@ -545,5 +559,75 @@
       "rejected": "Qualcosa non torna: controlla i campi.",
       "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
     }
+  },
+  "invite": {
+    "title": "Un invito per te",
+    "subtitle": "una porta nel Bosco",
+    "ticket": "{name} ti apre la porta del suo Bosco",
+    "about": "Libresca è una tana per i tuoi libri: quelli che hai, quelli che hai letto, quelli che vorresti. E un Bosco di amici a cui chiederne uno in prestito.",
+    "friends": "Entrando con questo invito tu e {name} siete subito amici.",
+    "google": "Entra con Google",
+    "join": "Entra nel Bosco di {name}",
+    "until": "L'invito vale fino al {date, date, long} ed è solo per te.",
+    "privacy": "Quello che metti nella tua Tana lo vedono i tuoi amici. Ogni libro e ogni lettura si possono tenere solo per te.",
+    "states": {
+      "used": "Questo invito è già stato usato: ogni invito vale per una persona sola. Chiedi a chi te l'ha mandato di crearne un altro.",
+      "expired": "Questo invito è scaduto: dura 7 giorni. Chiedi a chi te l'ha mandato di crearne uno nuovo.",
+      "unknown": "Questo invito non esiste, o il link si è rotto per strada. Controlla di averlo copiato tutto.",
+      "own": "Questo è un tuo invito: mandalo alla persona che vuoi nel tuo Bosco.",
+      "suspended": "Il tuo account è in pausa, quindi l'invito non si può usare.",
+      "failed": "Non riusciamo a usare l'invito adesso. Riprova tra un momento."
+    },
+    "home": "Vai alla Tana"
+  },
+  "friends": {
+    "title": "Il Bosco",
+    "subtitle": "i tuoi amici · {count, plural, =0 {ancora nessuno} one {# amico} other {# amici}}",
+    "error": "Non riusciamo a leggere il tuo Bosco adesso. Riprova tra un momento.",
+    "joined": "Ci sei: ora tu e chi ti ha invitato siete amici nel Bosco.",
+    "empty": {
+      "title": "Il Bosco è ancora silenzioso",
+      "body": "Invita le persone con cui ti scambi i libri: vedrai cosa leggono e a chi chiederne uno in prestito."
+    },
+    "invites": {
+      "heading": "Invita qualcuno nel Bosco",
+      "intro": "Un invito vale per una persona e dura 7 giorni. Chi entra con il tuo invito è subito nel tuo Bosco.",
+      "create": "Crea un invito",
+      "open": "Inviti aperti",
+      "until": "vale fino al {date, date, long}",
+      "copy": "Copia il link",
+      "copied": "Link copiato",
+      "share": "Un invito per il mio Bosco su Libresca",
+      "withdraw": "Ritira",
+      "tooMany": "Hai già tanti inviti aperti: ritirane qualcuno prima di crearne altri.",
+      "failed": "Non riusciamo a creare l'invito adesso. Riprova tra un momento."
+    },
+    "knocking": {
+      "heading": "Chi bussa",
+      "accept": "Accetta",
+      "notNow": "Non ora"
+    },
+    "search": {
+      "heading": "Cerca qualcuno",
+      "label": "Nome o @nome",
+      "placeholder": "Marta, @marta…",
+      "submit": "Cerca",
+      "note": "Trovi solo chi è già nell'app. Per gli altri c'è l'invito.",
+      "none": "Nessuno con questo nome. Forse non è ancora nell'app: mandagli un invito.",
+      "ask": "Chiedi l'amicizia",
+      "requested": "Richiesta mandata",
+      "friend": "Nel tuo Bosco",
+      "asksYou": "Ti ha chiesto l'amicizia"
+    },
+    "outgoing": {
+      "heading": "Aspettano una risposta",
+      "withdraw": "Ritira la richiesta"
+    },
+    "list": {
+      "heading": "Il tuo Bosco",
+      "remove": "Togli dal Bosco",
+      "removeConfirm": "Togliere {name} dal tuo Bosco? Non vedrete più le vostre Tane. Nessuno riceve avvisi."
+    },
+    "noHandle": "senza @nome"
   }
 }
