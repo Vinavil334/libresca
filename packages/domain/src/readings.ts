@@ -1,4 +1,4 @@
-import { type Visibility, visibilities } from './copies';
+import { type Visibility, isShareableVisibility } from './copies';
 import { checkPastDate } from './dates';
 
 /**
@@ -97,7 +97,7 @@ export function validateReading(input: ReadingInput, today: string): ReadingVali
   if (review && review.length > reviewMaxLength) issues.push({ path: 'review', code: 'too_long' });
 
   if (input.editionId && !uuidPattern.test(input.editionId)) issues.push({ path: 'editionId', code: 'invalid_id' });
-  if (input.visibility !== undefined && !visibilities.includes(input.visibility)) {
+  if (input.visibility !== undefined && !isShareableVisibility(input.visibility)) {
     issues.push({ path: 'visibility', code: 'invalid_option' });
   }
 

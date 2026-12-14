@@ -1,12 +1,13 @@
 import {
   type Edition,
+  getOwnSharing,
   getWork,
   listOwnCopies,
   listOwnReadings,
   listOwnShelves,
   listShelvesOfWork,
 } from '@libresca/data';
-import { editionCoverUrl } from '@libresca/domain';
+import { defaultVisibility, editionCoverUrl } from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -21,7 +22,7 @@ import { Mushroom } from '@/components/mushroom-rating';
 import { AppShell } from '@/components/nav-bar';
 import { StatusPill } from '@/components/status-pill';
 import { supabaseEnv } from '@/lib/supabase/env';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
 import { OwnCopies } from './own-copies';
 import { OwnReadings } from './own-readings';
@@ -59,12 +60,15 @@ export default async function BookPage({ params, searchParams }: Props) {
   const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
   const languageName = (code: string | null) => (code ? (languageNames.of(code) ?? code) : null);
   const client = await createSupabaseServerClient();
-  const [copies, readings, shelves, onShelves] = await Promise.all([
+  const userId = await currentUserId(client);
+  const [copies, readings, shelves, onShelves, sharing] = await Promise.all([
     listOwnCopies(client, work.id),
     listOwnReadings(client, work.id),
     listOwnShelves(client),
     listShelvesOfWork(client, work.id),
+    userId ? getOwnSharing(client, userId) : null,
   ]);
+  const visibility = sharing?.defaultVisibility ?? defaultVisibility;
   const ownedEditions = new Set(copies.map((copy) => copy.edition_id));
   // The cover of the copy you hold comes first, then any edition with one.
   const cover = [...editions.filter((edition) => ownedEditions.has(edition.id)), ...editions]
@@ -179,8 +183,15 @@ export default async function BookPage({ params, searchParams }: Props) {
           </nav>
         )}
 
-        <OwnCopies workId={work.id} copies={copies} editions={editionChoices} />
-        <OwnReadings workId={work.id} title={work.title} cover={cover} readings={readings} editions={editionChoices} />
+        <OwnCopies workId={work.id} copies={copies} editions={editionChoices} defaultVisibility={visibility} />
+        <OwnReadings
+          workId={work.id}
+          title={work.title}
+          cover={cover}
+          readings={readings}
+          editions={editionChoices}
+          defaultVisibility={visibility}
+        />
 
         <OwnShelves
           workId={work.id}

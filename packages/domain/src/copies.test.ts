@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { copyNotesMaxLength, validateCopy } from './copies';
+import { copyNotesMaxLength, isShareableVisibility, validateCopy } from './copies';
 import { localDate } from './dates';
 
 const today = '2026-11-08';
@@ -45,6 +45,28 @@ describe('validateCopy', () => {
         { path: 'visibility', code: 'invalid_option' },
       ],
     });
+  });
+});
+
+describe('who sees a copy', () => {
+  it('turns lending off for a copy only its owner sees', () => {
+    expect(validateCopy({ isLendable: true, visibility: 'private' }, today)).toEqual({
+      ok: true,
+      payload: { is_lendable: false, acquired_on: null, notes: null, visibility: 'private' },
+    });
+    expect(validateCopy({ isLendable: true, visibility: 'friends' }, today)).toMatchObject({
+      payload: { is_lendable: true, visibility: 'friends' },
+    });
+  });
+
+  it('does not offer public before the opening', () => {
+    expect(validateCopy({ visibility: 'public' }, today)).toEqual({
+      ok: false,
+      issues: [{ path: 'visibility', code: 'invalid_option' }],
+    });
+    expect(isShareableVisibility('friends')).toBe(true);
+    expect(isShareableVisibility('public')).toBe(false);
+    expect(isShareableVisibility(undefined)).toBe(false);
   });
 });
 

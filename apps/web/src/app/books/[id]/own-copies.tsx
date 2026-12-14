@@ -1,11 +1,12 @@
 'use client';
 
 import type { CopyResult, CopyWithEdition } from '@libresca/data';
-import { type CopyIssue, localDate } from '@libresca/domain';
+import { type CopyIssue, type ShareableVisibility, isShareableVisibility, localDate } from '@libresca/domain';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { VisibilityChoice } from '@/components/visibility-choice';
 
 import { inputClasses } from '../../add/form-field';
 import { addOwnCopy, removeOwnCopy, saveOwnCopy } from './actions';
@@ -17,12 +18,23 @@ export interface EditionChoice {
 
 type Failure = Exclude<CopyResult, { ok: true }>;
 
+interface CopyValues {
+  isLendable: boolean;
+  acquiredOn: string;
+  notes: string;
+  visibility: ShareableVisibility;
+}
+
+/** Public is not offered yet: a copy reads as one of the two choices. */
+export const shareable = (visibility: string): ShareableVisibility =>
+  isShareableVisibility(visibility) ? visibility : 'friends';
+
 const card = 'rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4';
 
 /** The user's date, so "today" means the same day for them and for validation. */
 const today = () => localDate(new Date());
 
-/** The copy fields the owner edits; visibility arrives with friends in F2.2. */
+/** The copy fields the owner edits. "Solo tu" turns lending off, as the database requires. */
 function CopyForm({
   initial,
   submitLabel,
@@ -30,18 +42,14 @@ function CopyForm({
   onSubmit,
   onCancel,
 }: {
-  initial: { isLendable: boolean; acquiredOn: string; notes: string };
+  initial: CopyValues;
   submitLabel: string;
   editions?: EditionChoice[];
-  onSubmit: (values: {
-    editionId?: string;
-    isLendable: boolean;
-    acquiredOn: string;
-    notes: string;
-  }) => Promise<Failure | null>;
+  onSubmit: (values: CopyValues & { editionId?: string }) => Promise<Failure | null>;
   onCancel: () => void;
 }) {
   const t = useTranslations('copies');
+  const tVisibility = useTranslations('visibility');
   const id = useId();
   const [values, setValues] = useState(initial);
   const [editionId, setEditionId] = useState(editions?.[0]?.id);
@@ -55,6 +63,7 @@ function CopyForm({
     startSaving(async () => setFailure(await onSubmit({ ...values, editionId })));
   }
 
+  const onlyMine = values.visibility === 'private';
   const dateIssue = issue('acquiredOn');
   const notesIssue = issue('notes');
 
@@ -77,15 +86,29 @@ function CopyForm({
           ))}
         </fieldset>
       )}
-      <label className="flex min-h-[2.75rem] items-center gap-3 type-body text-text">
-        <input
-          type="checkbox"
-          checked={values.isLendable}
-          onChange={(event) => setValues((current) => ({ ...current, isLendable: event.target.checked }))}
-          className="size-5 accent-accent"
-        />
-        {t('fields.lendable')}
-      </label>
+      <VisibilityChoice
+        kind="copy"
+        value={values.visibility}
+        onChange={(visibility) => setValues((current) => ({ ...current, visibility }))}
+      />
+      <div className="flex flex-col gap-1">
+        <label className="flex min-h-[2.75rem] items-center gap-3 type-body text-text">
+          <input
+            type="checkbox"
+            checked={values.isLendable && !onlyMine}
+            disabled={onlyMine}
+            aria-describedby={onlyMine ? `${id}-lendable-note` : undefined}
+            onChange={(event) => setValues((current) => ({ ...current, isLendable: event.target.checked }))}
+            className="size-5 accent-accent"
+          />
+          {t('fields.lendable')}
+        </label>
+        {onlyMine && (
+          <p id={`${id}-lendable-note`} className="type-small text-text-muted">
+            {tVisibility('notLendablePrivate')}
+          </p>
+        )}
+      </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${id}-acquired`} className="type-label text-text">
           {t('fields.acquiredOn')}
@@ -135,6 +158,7 @@ function CopyForm({
 
 function CopyCard({ workId, copy, editionLabel }: { workId: string; copy: CopyWithEdition; editionLabel: string }) {
   const t = useTranslations('copies');
+  const tVisibility = useTranslations('visibility');
   const format = useFormatter();
   const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view');
   const [failed, setFailed] = useState(false);
@@ -145,7 +169,12 @@ function CopyCard({ workId, copy, editionLabel }: { workId: string; copy: CopyWi
       <li className={card}>
         <p className="mb-3 type-title-s wrap-break-word text-text">{editionLabel}</p>
         <CopyForm
-          initial={{ isLendable: copy.is_lendable, acquiredOn: copy.acquired_on ?? '', notes: copy.notes ?? '' }}
+          initial={{
+            isLendable: copy.is_lendable,
+            acquiredOn: copy.acquired_on ?? '',
+            notes: copy.notes ?? '',
+            visibility: shareable(copy.visibility),
+          }}
           submitLabel={t('save')}
           onCancel={() => setMode('view')}
           onSubmit={async (values) => {
@@ -164,6 +193,7 @@ function CopyCard({ workId, copy, editionLabel }: { workId: string; copy: CopyWi
       <p className="type-title-s wrap-break-word text-text">{editionLabel}</p>
       <p className="type-small text-text-muted">
         {[
+          copy.visibility === 'private' ? tVisibility('onlyYou') : null,
           copy.is_lendable ? t('lendable') : t('notLendable'),
           copy.acquired_on
             ? t('acquiredOn', {
@@ -223,10 +253,13 @@ export function OwnCopies({
   workId,
   copies,
   editions,
+  defaultVisibility,
 }: {
   workId: string;
   copies: CopyWithEdition[];
   editions: EditionChoice[];
+  /** The owner's choice for new books, from "Chi vede cosa". */
+  defaultVisibility: ShareableVisibility;
 }) {
   const t = useTranslations('copies');
   const [adding, setAdding] = useState(false);
@@ -252,7 +285,12 @@ export function OwnCopies({
       {adding ? (
         <div className={card}>
           <CopyForm
-            initial={{ isLendable: true, acquiredOn: '', notes: '' }}
+            initial={{
+              isLendable: defaultVisibility !== 'private',
+              acquiredOn: '',
+              notes: '',
+              visibility: defaultVisibility,
+            }}
             submitLabel={t('add')}
             editions={editions}
             onCancel={() => setAdding(false)}

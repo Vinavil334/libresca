@@ -229,7 +229,7 @@
       "acquiredOn": "Quando l'hai presa",
       "notes": "Note"
     },
-    "notesHint": "Solo per te: una dedica, da chi l'hai avuta…",
+    "notesHint": "Restano sempre solo tue: una dedica, da chi l'hai avuta…",
     "errors": {
       "invalid_date": "Scrivi una data valida.",
       "future_date": "Questa data non è ancora arrivata.",
@@ -289,7 +289,7 @@
       "edition": "Quale edizione",
       "editionUnknown": "Non lo so",
       "review": "Note",
-      "reviewHint": "Solo per te, per ora.",
+      "reviewHint": "Le vede chi vede la lettura.",
       "save": "Salva la lettura",
       "saving": "Salvo…",
       "delete": "Elimina questa lettura",
@@ -435,6 +435,15 @@
         "taken": "Questo @nome è già di qualcun altro.",
         "failed": "Non riusciamo a salvarlo adesso. Riprova tra un momento."
       }
+    },
+    "sharing": {
+      "heading": "Chi vede cosa",
+      "defaultLabel": "Libri e letture nuovi li vedono",
+      "defaultNote": "Vale per quello che aggiungi da ora. Puoi cambiarlo per ogni copia e lettura dalla scheda del libro.",
+      "helps": "I miei libri aiutano i consigli agli amici",
+      "helpsNote": "Il Micelio usa solo quello che gli amici vedono già. Mai i libri che tieni per te.",
+      "rest": "Spore e prestiti li vede solo chi c'è dentro. Gli scaffali sono solo tuoi.",
+      "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
     }
   },
   "shelves": {
@@ -626,8 +635,24 @@
     "list": {
       "heading": "Il tuo Bosco",
       "remove": "Togli dal Bosco",
-      "removeConfirm": "Togliere {name} dal tuo Bosco? Non vedrete più le vostre Tane. Nessuno riceve avvisi."
+      "removeConfirm": "Togliere {name} dal tuo Bosco? Non vedrete più le vostre Tane. Nessuno riceve avvisi.",
+      "books": "{count, plural, =0 {nessun libro da vedere} one {# libro} other {# libri}}"
     },
     "noHandle": "senza @nome"
+  },
+  "visibility": {
+    "question": "Chi la vede?",
+    "friends": "I tuoi amici",
+    "private": "Solo tu",
+    "copy": {
+      "friends": "La vedono nella tua Tana e in «Chi ce l'ha?».",
+      "private": "Per gli amici non c'è. Il Micelio non la usa per i loro consigli."
+    },
+    "reading": {
+      "friends": "La vedono nella tua Tana, con voto e note.",
+      "private": "Per gli amici non c'è. Il Micelio non la usa per i loro consigli."
+    },
+    "onlyYou": "Solo tu",
+    "notLendablePrivate": "Con «Solo tu» nessuno può chiedertela in prestito."
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  booksPerPerson,
   invitePath,
   isInviteCode,
   isOneOf,
@@ -73,5 +74,18 @@ describe('suggestHandle', () => {
     for (const name of ['Al', '李', '', 'x'.repeat(80)]) {
       expect(validateHandle(suggestHandle(name)).ok).toBe(true);
     }
+  });
+});
+
+describe('booksPerPerson', () => {
+  it('counts each book once per person, whether owned, read or both', () => {
+    const counts = booksPerPerson([
+      { person: 'ada', work: 'citta' },
+      { person: 'ada', work: 'citta' },
+      { person: 'ada', work: 'rosa' },
+      { person: 'bruno', work: 'citta' },
+    ]);
+    expect(Object.fromEntries(counts)).toEqual({ ada: 2, bruno: 1 });
+    expect(booksPerPerson([]).size).toBe(0);
   });
 });
