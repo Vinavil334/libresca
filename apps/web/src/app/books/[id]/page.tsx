@@ -109,7 +109,7 @@ export default async function BookPage({ params, searchParams }: Props) {
         <header className="relative flex flex-col gap-4">
           <div className="-mt-[3.5rem] flex items-end gap-4">
             <div className="rounded-cover shadow-lift">
-              <BookCover title={work.title} url={cover} size="large" />
+              <BookCover title={work.title} author={authors[0]} url={cover} size="large" />
             </div>
             {rating !== null && (
               <span className="mb-2 inline-flex items-center gap-1 rounded-pill border-(length:--border-ink) border-border bg-honey py-1 pr-3 pl-2 type-label text-on-honey">

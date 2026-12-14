@@ -159,6 +159,14 @@
   font-variation-settings: 'SOFT' 100, 'WONK' 1;
 }
 
+.type-cover {
+  font-family: var(--font-display);
+  font-size: max(7px, 16cqw);
+  line-height: 1;
+  font-weight: 600;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
 .type-heading {
   font-family: var(--font-display);
   font-size: 20px;
@@ -209,6 +217,14 @@
   font-size: 12px;
   line-height: 14px;
   font-weight: 700;
+}
+
+.type-cover-author {
+  font-family: var(--font-body);
+  font-size: max(6px, 8.5cqw);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .type-stamp {
