@@ -1,0 +1,191 @@
+import { type FriendProfile, listOpenInvites, listOwnFriends, searchProfiles } from '@libresca/data';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
+import { Button } from '@/components/button';
+import { CanopyHeader } from '@/components/canopy-header';
+import { AppShell } from '@/components/nav-bar';
+import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
+
+import { inputClasses } from '../add/form-field';
+import { answerRequest, askFriendship, leaveFriendship } from './actions';
+import { Avatar } from './avatar';
+import { Invites } from './invites';
+import { RemoveFriend } from './remove-friend';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('friends');
+  return { title: t('title') };
+}
+
+const frame = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border p-4';
+const card = `${frame} bg-surface-raised`;
+
+/** A person: avatar, name and @handle; `children` holds the actions on the right. */
+function Person({ person, children }: { person: FriendProfile; children?: React.ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-center gap-3">
+      <Avatar name={person.display_name} />
+      <span className="flex min-w-[0] flex-1 flex-col">
+        <span className="type-body-strong wrap-break-word text-text">{person.display_name}</span>
+        {person.handle && <span className="type-small text-text-muted">@{person.handle}</span>}
+      </span>
+      {children}
+    </li>
+  );
+}
+
+/**
+ * The Bosco, first slice (F2.1; SCHERMATE_BOSCO.md, "Amici"): who knocks first, then
+ * the invites, the search for people already in the app and the friends. The feed, the
+ * loans and the friends' Tane arrive with F2.3-F2.8.
+ */
+export default async function FriendsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; joined?: string }>;
+}) {
+  const t = await getTranslations('friends');
+  const { q, joined } = await searchParams;
+  const query = (q ?? '').trim().slice(0, 80);
+  const client = await createSupabaseServerClient();
+  const userId = await currentUserId(client);
+  const [bosco, invites, found] = await Promise.all([
+    userId ? listOwnFriends(client, userId) : null,
+    listOpenInvites(client),
+    query.length >= 2 ? searchProfiles(client, query) : null,
+  ]);
+
+  return (
+    <AppShell>
+      <CanopyHeader title={t('title')} subtitle={t('subtitle', { count: bosco?.friends.length ?? 0 })} />
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        {joined && (
+          <p role="status" className="type-body-strong text-success">
+            {t('joined')}
+          </p>
+        )}
+        {!bosco || !invites ? (
+          <p role="alert" className="type-body text-danger">
+            {t('error')}
+          </p>
+        ) : (
+          <>
+            {bosco.incoming.length > 0 && (
+              <section aria-labelledby="knocking-heading" className={`${frame} bg-honey text-on-honey`}>
+                <h2 id="knocking-heading" className="type-heading">
+                  {t('knocking.heading')}
+                </h2>
+                <ul className="flex flex-col gap-4">
+                  {bosco.incoming.map((person) => (
+                    <Person key={person.id} person={person}>
+                      <form action={answerRequest.bind(null, person.id, true)}>
+                        <Button type="submit">{t('knocking.accept')}</Button>
+                      </form>
+                      <form action={answerRequest.bind(null, person.id, false)}>
+                        <Button type="submit" variant="secondary">
+                          {t('knocking.notNow')}
+                        </Button>
+                      </form>
+                    </Person>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {bosco.friends.length === 0 && bosco.incoming.length === 0 && (
+              <section className="flex flex-col gap-2">
+                <h2 className="type-title text-text">{t('empty.title')}</h2>
+                <p className="type-body text-text">{t('empty.body')}</p>
+              </section>
+            )}
+
+            <Invites invites={invites} />
+
+            <section aria-labelledby="search-heading" className={card}>
+              <h2 id="search-heading" className="type-heading text-text">
+                {t('search.heading')}
+              </h2>
+              <form method="get" action="/friends" role="search" className="flex flex-wrap items-end gap-3">
+                <label className="flex min-w-[12rem] flex-1 flex-col gap-1">
+                  <span className="type-label text-text">{t('search.label')}</span>
+                  <input
+                    name="q"
+                    type="search"
+                    defaultValue={query}
+                    placeholder={t('search.placeholder')}
+                    autoComplete="off"
+                    maxLength={80}
+                    className={inputClasses}
+                  />
+                </label>
+                <Button type="submit" variant="secondary">
+                  {t('search.submit')}
+                </Button>
+              </form>
+              <p className="type-small text-text-muted">{t('search.note')}</p>
+              {found &&
+                (found.length === 0 ? (
+                  <p role="status" className="type-body text-text">
+                    {t('search.none')}
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-4" aria-label={t('search.heading')}>
+                    {found.map((person) => (
+                      <Person key={person.id} person={person}>
+                        {person.relation === 'none' || person.relation === 'asks_you' ? (
+                          <form action={askFriendship.bind(null, person.id)}>
+                            <Button type="submit" variant="secondary">
+                              {person.relation === 'asks_you' ? t('knocking.accept') : t('search.ask')}
+                            </Button>
+                          </form>
+                        ) : (
+                          <span className="type-small text-text-muted">
+                            {t(person.relation === 'friend' ? 'search.friend' : 'search.requested')}
+                          </span>
+                        )}
+                      </Person>
+                    ))}
+                  </ul>
+                ))}
+            </section>
+
+            {bosco.outgoing.length > 0 && (
+              <section aria-labelledby="outgoing-heading" className={card}>
+                <h2 id="outgoing-heading" className="type-heading text-text">
+                  {t('outgoing.heading')}
+                </h2>
+                <ul className="flex flex-col gap-4">
+                  {bosco.outgoing.map((person) => (
+                    <Person key={person.id} person={person}>
+                      <form action={leaveFriendship.bind(null, person.id)}>
+                        <Button type="submit" variant="quiet">
+                          {t('outgoing.withdraw')}
+                        </Button>
+                      </form>
+                    </Person>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {bosco.friends.length > 0 && (
+              <section aria-labelledby="list-heading" className={card}>
+                <h2 id="list-heading" className="type-heading text-text">
+                  {t('list.heading')}
+                </h2>
+                <ul className="flex flex-col gap-4">
+                  {bosco.friends.map((person) => (
+                    <Person key={person.id} person={person}>
+                      <RemoveFriend id={person.id} name={person.display_name} />
+                    </Person>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
+      </main>
+    </AppShell>
+  );
+}

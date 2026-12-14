@@ -1,4 +1,5 @@
 import { getOwnProfile } from '@libresca/data';
+import { suggestHandle } from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -10,6 +11,7 @@ import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server
 
 import { ExportData } from './export-data';
 import { FindCovers } from './find-covers';
+import { HandleForm } from './handle-form';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('me');
@@ -31,7 +33,7 @@ export default async function MePage() {
         {profile && (
           <p className="type-title wrap-break-word text-text">{t('greeting', { name: profile.display_name })}</p>
         )}
-        <p className="type-body text-text-muted">{t('soon')}</p>
+        {profile && <HandleForm handle={profile.handle} suggestion={suggestHandle(profile.display_name)} />}
         <ButtonLink href="/import" variant="secondary" className="self-start">
           {t('import')}
         </ButtonLink>

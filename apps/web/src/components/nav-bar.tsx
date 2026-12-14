@@ -6,15 +6,15 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { buttonClasses } from './button';
-import { ScanIcon, TanaIcon, UserIcon } from './icons';
+import { BoscoIcon, ScanIcon, TanaIcon, UserIcon } from './icons';
 
 const tab =
   'flex min-h-[3.5rem] min-w-[4.5rem] flex-col items-center justify-center gap-1 rounded-card px-2 type-nav text-text-muted aria-[current=page]:text-text lg:min-h-[2.75rem] lg:flex-row lg:gap-2';
 
 /**
  * The navigation (DESIGN_SYSTEM.md, NavBar): at the bottom on a phone, at the top on
- * desktop with "Aggiungi un libro". Until Bosco and Micelio exist (F2, F3) it has Tana,
- * Scansiona and Tu.
+ * desktop with "Aggiungi un libro". Tana, Bosco (from F2.1), Scansiona and Tu; the
+ * Micelio joins with the spores (F2.6).
  */
 export function NavBar() {
   const t = useTranslations('nav');
@@ -35,6 +35,12 @@ export function NavBar() {
           <Link href="/" aria-current={current(inTana)} className={tab}>
             <TanaIcon />
             {t('tana')}
+          </Link>
+        </li>
+        <li>
+          <Link href="/friends" aria-current={current(pathname.startsWith('/friends'))} className={tab}>
+            <BoscoIcon />
+            {t('bosco')}
           </Link>
         </li>
         <li className="lg:hidden">

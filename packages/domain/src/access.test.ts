@@ -46,6 +46,13 @@ describe('redirectFor', () => {
     }
   });
 
+  it('lets anyone open an invite, signed in or not (F2.1)', () => {
+    for (const access of ['anonymous', 'pending', 'suspended', 'active'] as const) {
+      expect(redirectFor(access, '/invite/Ab3_-xYz0123456789AbCdEf')).toBeNull();
+    }
+    expect(redirectFor('anonymous', '/invites')).toBe('/login');
+  });
+
   it('does not mistake look-alike paths for the sign-in page', () => {
     expect(redirectFor('anonymous', '/loginx')).toBe('/login');
     expect(redirectFor('active', '/waitingroom')).toBeNull();

@@ -21,8 +21,11 @@ export const areaEntry: Record<Area, string> = {
   app: '/',
 };
 
-/** Paths reachable whatever the access, such as the OAuth callback. */
-const openPaths = ['/auth/'];
+/**
+ * Paths reachable whatever the access: the OAuth callback, and the invite page, which a
+ * visitor opens before signing in and a waiting account uses to get in (F2.1).
+ */
+const openPaths = ['/auth/', '/invite/'];
 
 export function isProfileStatus(value: unknown): value is ProfileStatus {
   return typeof value === 'string' && (profileStatuses as readonly string[]).includes(value);

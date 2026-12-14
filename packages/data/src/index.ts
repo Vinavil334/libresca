@@ -78,3 +78,24 @@ export {
 } from './imports';
 export { type CachedResponse, createMetadataCache } from './metadata-cache';
 export { type ExportFile, exportOwnLibrary } from './export';
+export {
+  type CreateInviteResult,
+  type FoundProfile,
+  type FriendProfile,
+  type FriendRequestResult,
+  type HandleResult,
+  type Invite,
+  type InvitePreview,
+  type OwnFriends,
+  answerFriendship,
+  createInvite,
+  deleteInvite,
+  getInvitePreview,
+  listOpenInvites,
+  listOwnFriends,
+  redeemInvite,
+  removeFriendship,
+  requestFriendship,
+  searchProfiles,
+  setOwnHandle,
+} from './friends';
