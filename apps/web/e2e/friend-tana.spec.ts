@@ -66,7 +66,7 @@ test.describe("a friend's Tana", () => {
   test('a friend sees only what is shared, with what the two have in common', async ({ page, context, baseURL }) => {
     await signIn(context, bruno, baseURL!);
     await page.goto('/friends');
-    await page.getByRole('link', { name: adaName }).click();
+    await page.getByRole('link', { name: adaName, exact: true }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: `La Tana di ${adaName}` })).toBeVisible();
     await expect(page.getByText(/^1 libro · nel tuo Bosco da /)).toBeVisible();

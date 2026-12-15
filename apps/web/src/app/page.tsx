@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { ButtonLink } from '@/components/button';
 import { CanopyHeader } from '@/components/canopy-header';
 import { MousePlaceholder } from '@/components/mouse-placeholder';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 

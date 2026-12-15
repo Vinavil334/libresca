@@ -254,3 +254,10 @@ export {
   wishNoteMaxLength,
   wishPriorities,
 } from './wishes';
+export {
+  type NotificationKind,
+  type NotificationRow,
+  notificationKinds,
+  notificationTarget,
+  splitNotifications,
+} from './notifications';

@@ -485,6 +485,7 @@ export type Database = {
         Row: {
           borrower_id: string | null;
           borrower_name: string | null;
+          calm_notified_at: string | null;
           copy_id: string;
           created_at: string;
           due_on: string | null;
@@ -502,6 +503,7 @@ export type Database = {
         Insert: {
           borrower_id?: string | null;
           borrower_name?: string | null;
+          calm_notified_at?: string | null;
           copy_id: string;
           created_at?: string;
           due_on?: string | null;
@@ -518,6 +520,7 @@ export type Database = {
         Update: {
           borrower_id?: string | null;
           borrower_name?: string | null;
+          calm_notified_at?: string | null;
           copy_id?: string;
           created_at?: string;
           due_on?: string | null;
@@ -551,6 +554,79 @@ export type Database = {
             columns: ['lender_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          id: string;
+          kind: Database['public']['Enums']['notification_kind'];
+          loan_id: string | null;
+          seen_at: string | null;
+          spore_id: string | null;
+          user_id: string;
+          work_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: Database['public']['Enums']['notification_kind'];
+          loan_id?: string | null;
+          seen_at?: string | null;
+          spore_id?: string | null;
+          user_id: string;
+          work_id?: string | null;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['notification_kind'];
+          loan_id?: string | null;
+          seen_at?: string | null;
+          spore_id?: string | null;
+          user_id?: string;
+          work_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_actor_id_fkey';
+            columns: ['actor_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_loan_id_fkey';
+            columns: ['loan_id'];
+            isOneToOne: false;
+            referencedRelation: 'loans';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_spore_id_fkey';
+            columns: ['spore_id'];
+            isOneToOne: false;
+            referencedRelation: 'spores';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_work_id_fkey';
+            columns: ['work_id'];
+            isOneToOne: false;
+            referencedRelation: 'works';
             referencedColumns: ['id'];
           },
         ];
@@ -947,6 +1023,20 @@ export type Database = {
       answer_friendship: { Args: { accept: boolean; requester: string }; Returns: boolean };
       answer_loan: { Args: { accept: boolean; due?: string; loan: string }; Returns: boolean };
       answer_spore: { Args: { action: string; spore: string; thanks?: string }; Returns: boolean };
+      bosco_feed: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          happened_at: string;
+          rating_quarter: number;
+          reading_id: string;
+          status: Database['public']['Enums']['reading_status'];
+          user_id: string;
+          user_name: string;
+          work_id: string;
+          work_title: string;
+        }[];
+      };
+      count_new_notifications: { Args: Record<PropertyKey, never>; Returns: number };
       create_edition: { Args: { entry: Json }; Returns: Json };
       create_invite: {
         Args: Record<PropertyKey, never>;
@@ -1047,6 +1137,23 @@ export type Database = {
           work_id: string;
         }[];
       };
+      list_notifications: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          actor_id: string;
+          actor_name: string;
+          borrower_name: string;
+          created_at: string;
+          id: string;
+          kind: Database['public']['Enums']['notification_kind'];
+          lent_on: string;
+          loan_id: string;
+          seen_at: string;
+          spore_id: string;
+          work_id: string;
+          work_title: string;
+        }[];
+      };
       list_spores: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1063,6 +1170,7 @@ export type Database = {
           work_id: string;
         }[];
       };
+      mark_notifications_seen: { Args: Record<PropertyKey, never>; Returns: number };
       metadata_cache_get: { Args: { cache_url: string }; Returns: Json };
       metadata_cache_put: {
         Args: { cache_response: Json; cache_url: string; ttl_seconds: number };
@@ -1125,6 +1233,17 @@ export type Database = {
       loan_status: 'requested' | 'accepted' | 'lent' | 'returned' | 'declined';
       metadata_source: 'openlibrary' | 'googlebooks' | 'sbn' | 'goodreads' | 'user';
       metadata_status: 'incomplete' | 'complete';
+      notification_kind:
+        | 'friend_request'
+        | 'friend_accepted'
+        | 'friend_joined'
+        | 'loan_request'
+        | 'loan_accepted'
+        | 'loan_lent'
+        | 'loan_reminder'
+        | 'loan_calm'
+        | 'spore'
+        | 'spore_thanks';
       profile_status: 'pending' | 'active' | 'suspended';
       reading_status: 'want' | 'reading' | 'read' | 'abandoned';
       spore_status: 'received' | 'saved' | 'read' | 'thanked' | 'dismissed';
@@ -1243,6 +1362,18 @@ export const Constants = {
       loan_status: ['requested', 'accepted', 'lent', 'returned', 'declined'],
       metadata_source: ['openlibrary', 'googlebooks', 'sbn', 'goodreads', 'user'],
       metadata_status: ['incomplete', 'complete'],
+      notification_kind: [
+        'friend_request',
+        'friend_accepted',
+        'friend_joined',
+        'loan_request',
+        'loan_accepted',
+        'loan_lent',
+        'loan_reminder',
+        'loan_calm',
+        'spore',
+        'spore_thanks',
+      ],
       profile_status: ['pending', 'active', 'suspended'],
       reading_status: ['want', 'reading', 'read', 'abandoned'],
       spore_status: ['received', 'saved', 'read', 'thanked', 'dismissed'],

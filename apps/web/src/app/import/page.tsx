@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { CanopyHeader } from '@/components/canopy-header';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 import { ImportGoodreads, type ReviewItem } from './import-goodreads';

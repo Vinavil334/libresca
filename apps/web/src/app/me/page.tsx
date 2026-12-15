@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Button, ButtonLink } from '@/components/button';
 import { CanopyHeader } from '@/components/canopy-header';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { signOut } from '@/lib/auth-actions';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 

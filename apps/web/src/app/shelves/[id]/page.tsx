@@ -8,7 +8,7 @@ import { cache } from 'react';
 
 import { CanopyHeader } from '@/components/canopy-header';
 import { BackIcon } from '@/components/icons';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
