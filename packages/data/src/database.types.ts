@@ -739,6 +739,52 @@ export type Database = {
           },
         ];
       };
+      reco_events: {
+        Row: {
+          created_at: string;
+          event: Database['public']['Enums']['reco_event'];
+          id: number;
+          model_version: string | null;
+          surface: Database['public']['Enums']['reco_surface'] | null;
+          user_id: string;
+          work_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event: Database['public']['Enums']['reco_event'];
+          id?: never;
+          model_version?: string | null;
+          surface?: Database['public']['Enums']['reco_surface'] | null;
+          user_id?: string;
+          work_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event?: Database['public']['Enums']['reco_event'];
+          id?: never;
+          model_version?: string | null;
+          surface?: Database['public']['Enums']['reco_surface'] | null;
+          user_id?: string;
+          work_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reco_events_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reco_events_work_id_fkey';
+            columns: ['work_id'];
+            isOneToOne: false;
+            referencedRelation: 'works';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       shelf_items: {
         Row: {
           created_at: string;
@@ -1246,6 +1292,8 @@ export type Database = {
         | 'spore_thanks';
       profile_status: 'pending' | 'active' | 'suspended';
       reading_status: 'want' | 'reading' | 'read' | 'abandoned';
+      reco_event: 'shown' | 'opened' | 'saved' | 'dismissed' | 'started' | 'finished';
+      reco_surface: 'micelio' | 'spore' | 'bosco_feed' | 'bosco_book' | 'friend_tana' | 'gifts' | 'search';
       spore_status: 'received' | 'saved' | 'read' | 'thanked' | 'dismissed';
       visibility: 'private' | 'friends' | 'public';
     };
@@ -1376,6 +1424,8 @@ export const Constants = {
       ],
       profile_status: ['pending', 'active', 'suspended'],
       reading_status: ['want', 'reading', 'read', 'abandoned'],
+      reco_event: ['shown', 'opened', 'saved', 'dismissed', 'started', 'finished'],
+      reco_surface: ['micelio', 'spore', 'bosco_feed', 'bosco_book', 'friend_tana', 'gifts', 'search'],
       spore_status: ['received', 'saved', 'read', 'thanked', 'dismissed'],
       visibility: ['private', 'friends', 'public'],
     },

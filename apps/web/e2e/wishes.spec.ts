@@ -81,6 +81,16 @@ test.describe('wishes', () => {
     // He has already read Il barone: no doubles.
     await expect(ideas.getByRole('link', { name: titles[2]! })).toHaveCount(0);
 
+    // The Micelio's log (F2.9): the ideas shown, then the one opened.
+    await ideas.getByRole('link', { name: titles[0]! }).click();
+    await expect(adaPage.getByRole('heading', { name: titles[0]!, level: 1 })).toBeVisible();
+    const adaClient = (await signInClient(ada)).client;
+    await expect(async () => {
+      const { data } = await adaClient.from('reco_events').select('work_id, event, surface').eq('surface', 'gifts');
+      expect(data?.filter((row) => row.event === 'shown')).toHaveLength(2);
+      expect(data?.filter((row) => row.event === 'opened').map((row) => row.work_id)).toEqual([workIds[0]]);
+    }).toPass();
+
     await Promise.all([adaContext, brunoContext].map((context) => context.close()));
   });
 });

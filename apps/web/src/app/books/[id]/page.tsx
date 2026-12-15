@@ -11,12 +11,20 @@ import {
   listOwnShelves,
   listShelvesOfWork,
   listSpores,
+  logRecoEvents,
 } from '@libresca/data';
-import { defaultVisibility, editionCoverUrl, receivedSporesOf, recipientHint } from '@libresca/domain';
+import {
+  defaultVisibility,
+  editionCoverUrl,
+  parseRecoSurface,
+  receivedSporesOf,
+  recipientHint,
+} from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
 import { cache } from 'react';
 
 import { BookCover } from '@/components/book-cover';
@@ -37,7 +45,10 @@ import { OwnWish } from './own-wish';
 import { ReceivedSpores } from './received-spores';
 import { SendSpore } from './send-spore';
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ added?: string; found?: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ added?: string; found?: string; from?: string }>;
+};
 
 const loadWork = cache(async (id: string) => getWork(await createSupabaseServerClient(), id));
 
@@ -57,7 +68,7 @@ const tile =
 export default async function BookPage({ params, searchParams }: Props) {
   const work = await loadWork((await params).id);
   if (!work) notFound();
-  const { added, found } = await searchParams;
+  const { added, found, from } = await searchParams;
   const t = await getTranslations('book');
   const tReadings = await getTranslations('readings');
   const format = await getFormatter();
@@ -70,6 +81,9 @@ export default async function BookPage({ params, searchParams }: Props) {
   const languageName = (code: string | null) => (code ? (languageNames.of(code) ?? code) : null);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
+  // Opened from a surface of the Bosco or the Micelio: logged after the answer (F2.9).
+  const surface = parseRecoSurface(from);
+  if (surface && userId) after(() => logRecoEvents(client, [{ workId: work.id, event: 'opened', surface }]));
   const [copies, readings, shelves, onShelves, sharing, bosco, loans, myBosco, spores, wish] = await Promise.all([
     listOwnCopies(client, work.id),
     listOwnReadings(client, work.id),

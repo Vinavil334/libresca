@@ -10,7 +10,7 @@ import {
   searchProfiles,
 } from '@libresca/data';
 import type { Metadata } from 'next';
-import { groupLoans } from '@libresca/domain';
+import { bookHref, groupLoans } from '@libresca/domain';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
@@ -278,7 +278,10 @@ export default async function FriendsPage({
                   <ul className="flex flex-col divide-y divide-border">
                     {feed.map((item) => (
                       <li key={item.readingId}>
-                        <Link href={`/books/${item.workId}`} className="flex items-start gap-3 py-3 text-text">
+                        <Link
+                          href={bookHref(item.workId, 'bosco_feed')}
+                          className="flex items-start gap-3 py-3 text-text"
+                        >
                           <Avatar name={item.userName} />
                           <span className="flex min-w-[0] flex-1 flex-col gap-1">
                             <span className="type-body wrap-break-word">

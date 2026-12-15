@@ -154,3 +154,4 @@ export {
   listNotifications,
   markNotificationsSeen,
 } from './notifications';
+export { logRecoEvents } from './reco-events';
