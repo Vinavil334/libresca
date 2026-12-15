@@ -13,17 +13,18 @@ import type { LibrescaClient } from './client';
 /** PostgREST returns at most this many rows per request (`max_rows` in supabase/config.toml). */
 const pageSize = 1000;
 
-const workColumns =
-  'work:works!inner(id, title, work_authors(position, author:authors(name, sort_name)), editions(id, cover_source, cover_id, cover_path))';
+const workFields =
+  'id, title, work_authors(position, author:authors(name, sort_name)), editions(id, cover_source, cover_id, cover_path)';
+const workColumns = `work:works!inner(${workFields})`;
 
-interface WorkRow {
+export interface WorkRow {
   id: string;
   title: string;
   work_authors: { position: number; author: { name: string; sort_name: string | null } | null }[];
   editions: TanaWork['editions'];
 }
 
-function toWork(row: WorkRow): TanaWork {
+export function toWork(row: WorkRow): TanaWork {
   return {
     id: row.id,
     title: row.title,
@@ -97,4 +98,22 @@ export async function listOwnTana(client: LibrescaClient): Promise<TanaBook[] | 
 export async function listOwnEditionsWithoutCover(client: LibrescaClient): Promise<string[] | null> {
   const rows = await readOwnTanaRows(client);
   return rows && editionsWithoutCover(rows.copies, rows.readings, rows.shelfItems);
+}
+
+/** Works by id with what the Tana shows of them, read in chunks so the URL stays short. `null` on failure. */
+export async function readTanaWorks(
+  client: LibrescaClient,
+  ids: readonly string[],
+): Promise<Map<string, TanaWork> | null> {
+  const unique = [...new Set(ids)];
+  const works = new Map<string, TanaWork>();
+  for (let start = 0; start < unique.length; start += 150) {
+    const { data, error } = await client
+      .from('works')
+      .select(workFields)
+      .in('id', unique.slice(start, start + 150));
+    if (error || !data) return null;
+    for (const row of data as WorkRow[]) works.set(row.id, toWork(row));
+  }
+  return works;
 }

@@ -1,6 +1,14 @@
-import { type FriendProfile, countFriendBooks, listOpenInvites, listOwnFriends, searchProfiles } from '@libresca/data';
+import {
+  type FriendProfile,
+  countFriendBooks,
+  listMutualFriendCounts,
+  listOpenInvites,
+  listOwnFriends,
+  searchProfiles,
+} from '@libresca/data';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 
 import { Button } from '@/components/button';
 import { CanopyHeader } from '@/components/canopy-header';
@@ -21,13 +29,29 @@ export async function generateMetadata(): Promise<Metadata> {
 const frame = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border p-4';
 const card = `${frame} bg-surface-raised`;
 
-/** A person: avatar, name and @handle; `children` holds the actions on the right. */
-function Person({ person, detail, children }: { person: FriendProfile; detail?: string; children?: React.ReactNode }) {
+/** A person: avatar, name and @handle; `href` links the name, `children` holds the actions on the right. */
+function Person({
+  person,
+  detail,
+  href,
+  children,
+}: {
+  person: FriendProfile;
+  detail?: string;
+  href?: string;
+  children?: React.ReactNode;
+}) {
   return (
     <li className="flex flex-wrap items-center gap-3">
       <Avatar name={person.display_name} />
       <span className="flex min-w-[0] flex-1 flex-col">
-        <span className="type-body-strong wrap-break-word text-text">{person.display_name}</span>
+        {href ? (
+          <Link href={href} className="type-body-strong wrap-break-word text-link underline underline-offset-4">
+            {person.display_name}
+          </Link>
+        ) : (
+          <span className="type-body-strong wrap-break-word text-text">{person.display_name}</span>
+        )}
         {(person.handle || detail) && (
           <span className="type-small text-text-muted">
             {[person.handle && `@${person.handle}`, detail].filter(Boolean).join(' · ')}
@@ -54,11 +78,12 @@ export default async function FriendsPage({
   const query = (q ?? '').trim().slice(0, 80);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [bosco, invites, found, books] = await Promise.all([
+  const [bosco, invites, found, books, mutual] = await Promise.all([
     userId ? listOwnFriends(client, userId) : null,
     listOpenInvites(client),
     query.length >= 2 ? searchProfiles(client, query) : null,
     countFriendBooks(client),
+    listMutualFriendCounts(client),
   ]);
 
   return (
@@ -83,7 +108,11 @@ export default async function FriendsPage({
                 </h2>
                 <ul className="flex flex-col gap-4">
                   {bosco.incoming.map((person) => (
-                    <Person key={person.id} person={person}>
+                    <Person
+                      key={person.id}
+                      person={person}
+                      detail={mutual.get(person.id) ? t('mutual', { count: mutual.get(person.id) ?? 0 }) : undefined}
+                    >
                       <form action={answerRequest.bind(null, person.id, true)}>
                         <Button type="submit">{t('knocking.accept')}</Button>
                       </form>
@@ -184,6 +213,7 @@ export default async function FriendsPage({
                     <Person
                       key={person.id}
                       person={person}
+                      href={`/friends/${person.id}`}
                       detail={books ? t('list.books', { count: books.get(person.id) ?? 0 }) : undefined}
                     >
                       <RemoveFriend id={person.id} name={person.display_name} />

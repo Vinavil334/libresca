@@ -98,7 +98,7 @@ I log `reco_events` partono in F2.9, prima del modello: i dati persi non si recu
 
 ## Regole di visibilità
 
-`visibility` vale `private`, `friends` o `public`. Copie e letture nuove prendono `profiles.default_visibility` (all'inizio `friends`), che la persona sceglie nella pagina "Tu". `public` esiste già nello schema, ma un vincolo lo rifiuta fino all'apertura al pubblico. Gli amici sono amicizie `accepted` tra due account `active`: leggono le righe `friends` attraverso `friend_copies()` e `friend_readings()`, funzioni `security definer` che restituiscono solo quelle e mai le note della copia. `profiles.helps_friend_recommendations` dice se il Micelio può usare quello che gli amici già vedono per i loro consigli.
+`visibility` vale `private`, `friends` o `public`. Copie e letture nuove prendono `profiles.default_visibility` (all'inizio `friends`), che la persona sceglie nella pagina "Tu". `public` esiste già nello schema, ma un vincolo lo rifiuta fino all'apertura al pubblico. Gli amici sono amicizie `accepted` tra due account `active`: leggono le righe `friends` attraverso `friend_copies()` e `friend_readings()`, funzioni `security definer` che restituiscono solo quelle e mai le note della copia. `mutual_friend_counts()` dà, per ogni amico o richiesta, quanti amici avete in comune: solo il numero, mai chi sono. `profiles.helps_friend_recommendations` dice se il Micelio può usare quello che gli amici già vedono per i loro consigli.
 
 | Dato | Proprietario | Amico | Altri utenti |
 |---|---|---|---|
