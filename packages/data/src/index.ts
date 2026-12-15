@@ -114,3 +114,17 @@ export {
   listFriendReadings,
   setOwnSharing,
 } from './sharing';
+export {
+  type LendResult,
+  type Loan,
+  type LoanAnswerResult,
+  type LoanRequestResult,
+  answerLoan,
+  handOverLoan,
+  lendCopy,
+  listLoans,
+  remindLoan,
+  requestLoan,
+  returnLoan,
+  withdrawLoanRequest,
+} from './loans';

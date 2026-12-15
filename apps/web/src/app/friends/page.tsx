@@ -1,16 +1,18 @@
 import {
   type FriendProfile,
   countFriendBooks,
+  listLoans,
   listMutualFriendCounts,
   listOpenInvites,
   listOwnFriends,
   searchProfiles,
 } from '@libresca/data';
 import type { Metadata } from 'next';
+import { groupLoans } from '@libresca/domain';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
-import { Button } from '@/components/button';
+import { Button, ButtonLink } from '@/components/button';
 import { CanopyHeader } from '@/components/canopy-header';
 import { AppShell } from '@/components/nav-bar';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
@@ -78,13 +80,15 @@ export default async function FriendsPage({
   const query = (q ?? '').trim().slice(0, 80);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [bosco, invites, found, books, mutual] = await Promise.all([
+  const [bosco, invites, found, books, mutual, loans] = await Promise.all([
     userId ? listOwnFriends(client, userId) : null,
     listOpenInvites(client),
     query.length >= 2 ? searchProfiles(client, query) : null,
     countFriendBooks(client),
     listMutualFriendCounts(client),
+    listLoans(client),
   ]);
+  const loanGroups = loans && userId ? groupLoans(loans, userId) : null;
 
   return (
     <AppShell>
@@ -94,6 +98,30 @@ export default async function FriendsPage({
           <p role="status" className="type-body-strong text-success">
             {t('joined')}
           </p>
+        )}
+        {loanGroups && loanGroups.lent.requests.length > 0 && (
+          <div className={`${frame} bg-honey text-on-honey`}>
+            <p className="type-body-strong">{t('loans.knocking', { count: loanGroups.lent.requests.length })}</p>
+            <ButtonLink href="/loans" className="self-start">
+              {t('loans.answer')}
+            </ButtonLink>
+          </div>
+        )}
+        {loanGroups && (
+          <section aria-labelledby="loans-heading" className={card}>
+            <h2 id="loans-heading" className="type-heading text-text">
+              {t('loans.heading')}
+            </h2>
+            <p className="type-body text-text">
+              {t('loans.summary', {
+                lent: loanGroups.lent.toHandOver.length + loanGroups.lent.travelling.length,
+                borrowed: loanGroups.borrowed.toPickUp.length + loanGroups.borrowed.withYou.length,
+              })}
+            </p>
+            <ButtonLink href="/loans" variant="secondary" className="self-start">
+              {t('loans.open')}
+            </ButtonLink>
+          </section>
         )}
         {!bosco || !invites ? (
           <p role="alert" className="type-body text-danger">

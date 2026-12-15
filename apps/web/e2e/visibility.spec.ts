@@ -82,8 +82,12 @@ test.describe('who sees what', () => {
     await expect(sheet.getByRole('radio', { name: /Solo tu/ })).toBeChecked();
     await sheet.getByRole('radio', { name: /I tuoi amici/ }).check();
     await sheet.getByRole('button', { name: 'Salva la lettura' }).click();
-    await brunoPage.reload();
-    await expect(bosco.getByText(/1 libro$/)).toBeVisible();
+    await expect(sheet).toBeHidden();
+    // The save may still be landing when Bruno looks: he reloads until it shows.
+    await expect(async () => {
+      await brunoPage.reload();
+      await expect(bosco.getByText(/1 libro$/)).toBeVisible({ timeout: 1_000 });
+    }).toPass();
 
     await adaContext.close();
     await brunoContext.close();

@@ -6,9 +6,12 @@ import { type ReadingStatus, sortReadings } from './readings';
  */
 
 export interface BoscoCopy {
+  id: string;
   owner_id: string;
   work_id: string;
   is_lendable: boolean;
+  /** Already travelling to someone: friends see that, never with whom. */
+  on_loan: boolean;
 }
 
 export interface BoscoReading {
@@ -32,6 +35,8 @@ export interface BoscoEntry {
   friend: BoscoFriend;
   copies: number;
   lendable: boolean;
+  /** A lendable copy at home, the one "Chiedilo a…" asks for; `null` when none is. */
+  askableCopyId: string | null;
   /** The status of the friend's most recent reading, `null` without readings. */
   status: ReadingStatus | null;
   readCount: number;
@@ -41,8 +46,8 @@ export interface BoscoEntry {
 }
 
 /**
- * The friends who have a work, by the order of the block: first who can lend it, then who
- * owns it, then who has read it or is reading it; by name within each group.
+ * The friends who have a work, by the order of the block: first who can lend it now, then
+ * who would lend it but has it out, then who owns it, then who has read it or is reading it; by name within each group.
  */
 export function boscoForWork(
   workId: string,
@@ -63,6 +68,7 @@ export function boscoForWork(
         friend,
         copies: owned.length,
         lendable: owned.some((copy) => copy.is_lendable),
+        askableCopyId: owned.find((copy) => copy.is_lendable && !copy.on_loan)?.id ?? null,
         status: read[0]?.status ?? null,
         readCount: read.filter((reading) => reading.status === 'read').length,
         ratingQuarter: read.find((reading) => reading.rating_quarter !== null)?.rating_quarter ?? null,
@@ -70,7 +76,7 @@ export function boscoForWork(
       },
     ];
   });
-  const rank = (entry: BoscoEntry) => (entry.lendable ? 0 : entry.copies > 0 ? 1 : 2);
+  const rank = (entry: BoscoEntry) => (entry.askableCopyId ? 0 : entry.lendable ? 1 : entry.copies > 0 ? 2 : 3);
   return entries.sort((a, b) => rank(a) - rank(b) || collator.compare(a.friend.name, b.friend.name));
 }
 

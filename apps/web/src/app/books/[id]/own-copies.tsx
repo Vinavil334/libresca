@@ -1,6 +1,6 @@
 'use client';
 
-import type { CopyResult, CopyWithEdition } from '@libresca/data';
+import type { CopyResult, CopyWithEdition, Loan } from '@libresca/data';
 import { type CopyIssue, type ShareableVisibility, isShareableVisibility, localDate } from '@libresca/domain';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState, useTransition } from 'react';
@@ -10,6 +10,7 @@ import { VisibilityChoice } from '@/components/visibility-choice';
 
 import { inputClasses } from '../../add/form-field';
 import { addOwnCopy, removeOwnCopy, saveOwnCopy } from './actions';
+import { CopyLoan, type FriendChoice } from './copy-loan';
 
 export interface EditionChoice {
   id: string;
@@ -156,7 +157,19 @@ function CopyForm({
   );
 }
 
-function CopyCard({ workId, copy, editionLabel }: { workId: string; copy: CopyWithEdition; editionLabel: string }) {
+function CopyCard({
+  workId,
+  copy,
+  editionLabel,
+  loans,
+  friends,
+}: {
+  workId: string;
+  copy: CopyWithEdition;
+  editionLabel: string;
+  loans: Loan[];
+  friends: FriendChoice[];
+}) {
   const t = useTranslations('copies');
   const tVisibility = useTranslations('visibility');
   const format = useFormatter();
@@ -205,6 +218,7 @@ function CopyCard({ workId, copy, editionLabel }: { workId: string; copy: CopyWi
           .join(' · ')}
       </p>
       {copy.notes && <p className="type-note whitespace-pre-line text-text">{copy.notes}</p>}
+      <CopyLoan workId={workId} copyId={copy.id} loans={loans} friends={friends} />
       {mode === 'delete' ? (
         <div className="flex flex-col gap-2">
           <p className="type-body text-text">{t('deleteQuestion')}</p>
@@ -254,10 +268,16 @@ export function OwnCopies({
   copies,
   editions,
   defaultVisibility,
+  loans = [],
+  friends = [],
 }: {
   workId: string;
   copies: CopyWithEdition[];
   editions: EditionChoice[];
+  /** The loans of these copies, as lender (F2.5). */
+  loans?: Loan[];
+  /** Friends to lend to, by name. */
+  friends?: FriendChoice[];
   /** The owner's choice for new books, from "Chi vede cosa". */
   defaultVisibility: ShareableVisibility;
 }) {
@@ -278,7 +298,14 @@ export function OwnCopies({
       {copies.length > 0 && (
         <ul className="flex flex-col gap-3">
           {copies.map((copy) => (
-            <CopyCard key={copy.id} workId={workId} copy={copy} editionLabel={labelOf(copy.edition_id)} />
+            <CopyCard
+              key={copy.id}
+              workId={workId}
+              copy={copy}
+              editionLabel={labelOf(copy.edition_id)}
+              loans={loans}
+              friends={friends}
+            />
           ))}
         </ul>
       )}
