@@ -1,9 +1,15 @@
 import {
+  type BoscoCopy,
+  type BoscoEntry,
+  type BoscoFriend,
+  type BoscoReading,
   type ShareableVisibility,
   type TanaBook,
   type TanaCopyRow,
   type TanaReadingRow,
   booksPerPerson,
+  boscoForWork,
+  boscoNamesByWork,
   buildTana,
   isOneOf,
   isShareableVisibility,
@@ -157,4 +163,47 @@ export async function listMutualFriendCounts(client: LibrescaClient): Promise<Ma
   const { data, error } = await client.rpc('mutual_friend_counts');
   if (error || !data) return new Map();
   return new Map(data.map((row) => [row.other_id, row.mutual]));
+}
+
+/** What friends share of some works: their copies and readings, and their names. `null` on failure. */
+async function readBosco(
+  client: LibrescaClient,
+  workIds: readonly string[],
+): Promise<{ copies: BoscoCopy[]; readings: BoscoReading[]; friends: BoscoFriend[] } | null> {
+  const ids = [...new Set(workIds)].slice(0, 150);
+  if (ids.length === 0) return { copies: [], readings: [], friends: [] };
+  const [copies, readings] = await Promise.all([
+    client.rpc('friend_copies').select('owner_id, work_id, is_lendable').in('work_id', ids),
+    client
+      .rpc('friend_readings')
+      .select('user_id, work_id, status, started_on, finished_on, rating_quarter, review, created_at')
+      .in('work_id', ids),
+  ]);
+  if (copies.error || readings.error || !copies.data || !readings.data) return null;
+  const readingRows = readings.data.flatMap((row) =>
+    isOneOf(readingStatuses, row.status) ? [{ ...row, status: row.status }] : [],
+  );
+  const people = [...new Set([...copies.data.map((row) => row.owner_id), ...readingRows.map((row) => row.user_id)])];
+  let friends: BoscoFriend[] = [];
+  if (people.length > 0) {
+    const { data, error } = await client.from('profiles').select('id, display_name').in('id', people);
+    if (error || !data) return null;
+    friends = data.map((row) => ({ id: row.id, name: row.display_name }));
+  }
+  return { copies: copies.data, readings: readingRows, friends };
+}
+
+/** "Nel tuo Bosco" for a book: the friends who own it or have read it. `null` on failure. */
+export async function getBoscoForWork(client: LibrescaClient, workId: string): Promise<BoscoEntry[] | null> {
+  const bosco = await readBosco(client, [workId]);
+  return bosco && boscoForWork(workId, bosco.copies, bosco.readings, bosco.friends);
+}
+
+/** For the search: the names of the friends who have each work. Empty when the query fails. */
+export async function listBoscoNames(
+  client: LibrescaClient,
+  workIds: readonly string[],
+): Promise<Record<string, string[]>> {
+  const bosco = await readBosco(client, workIds);
+  return bosco ? boscoNamesByWork(bosco.copies, bosco.readings, bosco.friends) : {};
 }

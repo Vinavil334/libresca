@@ -1,0 +1,84 @@
+import { type BoscoEntry, noteLine } from '@libresca/domain';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+
+import { Avatar } from '@/components/avatar';
+import { RatingNumber } from '@/components/mushroom-rating';
+import { StatusPill } from '@/components/status-pill';
+
+/** A friend and this book: what they own, where their reading stands, a line of their notes. */
+function FriendRow({ entry }: { entry: BoscoEntry }) {
+  const t = useTranslations('book.bosco');
+  const { friend } = entry;
+  return (
+    <li className="flex items-start gap-3">
+      <Avatar name={friend.name} />
+      <div className="flex min-w-[0] flex-1 flex-col gap-1">
+        <Link
+          href={`/friends/${friend.id}`}
+          aria-label={t('openTana', { name: friend.name })}
+          className="type-body-strong wrap-break-word text-link underline underline-offset-4"
+        >
+          {friend.name}
+        </Link>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {entry.copies > 0 && (
+            <span className="type-small text-text-muted">{entry.lendable ? t('lendable') : t('owns')}</span>
+          )}
+          {entry.status && <StatusPill status={entry.status} readCount={entry.readCount} />}
+          {entry.ratingQuarter !== null && <RatingNumber ratingQuarter={entry.ratingQuarter} />}
+        </div>
+        {entry.review && <p className="type-note wrap-break-word text-text">{noteLine(entry.review)}</p>}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * "Nel tuo Bosco" (F2.4; SCHERMATE_BOSCO.md): the friends who own this book or have read
+ * it, who can lend it first. Asking for a loan arrives with F2.5.
+ */
+export function Bosco({ entries }: { entries: BoscoEntry[] }) {
+  const t = useTranslations('book.bosco');
+  if (entries.length === 0) return null;
+  const [first, ...rest] = entries;
+  const lender = first?.lendable ? first : null;
+  const others = lender ? rest : entries;
+
+  return (
+    <section aria-labelledby="bosco-heading" className="flex flex-col gap-3">
+      <h2 id="bosco-heading" className="type-heading text-text">
+        {t('heading')}
+      </h2>
+      {lender && (
+        <div className="flex items-start gap-3 rounded-card border-(length:--border-ink) border-border bg-why p-4">
+          <Avatar name={lender.friend.name} />
+          <div className="flex min-w-[0] flex-1 flex-col gap-1">
+            <Link
+              href={`/friends/${lender.friend.id}`}
+              className="type-title-s wrap-break-word text-text underline underline-offset-4"
+            >
+              {t('lendTitle', { name: lender.friend.name })}
+            </Link>
+            <p className="type-small text-text">{t('lendText')}</p>
+            {lender.status && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <StatusPill status={lender.status} readCount={lender.readCount} />
+                {lender.ratingQuarter !== null && <RatingNumber ratingQuarter={lender.ratingQuarter} />}
+              </div>
+            )}
+            {lender.review && <p className="type-note wrap-break-word text-text">{noteLine(lender.review)}</p>}
+            <p className="type-small text-text-muted">{t('lendSoon')}</p>
+          </div>
+        </div>
+      )}
+      {others.length > 0 && (
+        <ul className="flex flex-col gap-4 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4">
+          {others.map((entry) => (
+            <FriendRow key={entry.friend.id} entry={entry} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

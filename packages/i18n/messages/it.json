@@ -58,7 +58,8 @@
       "noIsbn": "senza ISBN",
       "unknownPublisher": "editore sconosciuto",
       "chooseEditionLabel": "Scegli l'edizione {details}",
-      "summary": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}}"
+      "summary": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}}",
+      "bosco": "Nel tuo Bosco: {names}"
     },
     "confirm": {
       "title": "Controlla la scheda",
@@ -206,7 +207,16 @@
       "lastRead": "ultima a {date}",
       "noReadings": "Né letto né in Dispensa"
     },
-    "edit": "Modifica la scheda"
+    "edit": "Modifica la scheda",
+    "bosco": {
+      "heading": "Nel tuo Bosco",
+      "lendTitle": "Ce l'ha {name}",
+      "lendText": "Si può prestare · è a casa sua",
+      "lendSoon": "Presto potrai chiederlo in prestito da qui.",
+      "lendable": "Ce l'ha e lo presta",
+      "owns": "Ce l'ha",
+      "openTana": "Apri la Tana di {name}"
+    }
   },
   "copies": {
     "heading": "Ce l'hai",

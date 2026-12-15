@@ -17,7 +17,7 @@ import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server
 
 import { inputClasses } from '../add/form-field';
 import { answerRequest, askFriendship, leaveFriendship } from './actions';
-import { Avatar } from './avatar';
+import { Avatar } from '@/components/avatar';
 import { Invites } from './invites';
 import { RemoveFriend } from './remove-friend';
 

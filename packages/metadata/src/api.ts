@@ -30,12 +30,15 @@ export type IsbnLookupResponse<Edition = unknown> =
  * - `candidates`: works found by Open Library and Google Books. `catalogMatch` points to the
  *   catalog work they are (`identifier`) or probably are (`title_author`): the client offers
  *   that work first instead of creating a duplicate.
+ * - `bosco`: the friends who have the catalog works above or the matched ones.
  */
 export interface BookSearchResponse<Work = unknown> {
   query: string;
   catalog: Work[];
   sources: Record<SearchSource, SourceStatus>;
   candidates: MatchedCandidate[];
+  /** Names of the friends who own or have read each catalog work found, by work id ("Nel tuo Bosco"). */
+  bosco?: Record<string, string[]>;
 }
 
 /**

@@ -190,3 +190,12 @@ export {
   friendTanaFilters,
   matchesFriendTana,
 } from './friend-tana';
+export {
+  type BoscoCopy,
+  type BoscoEntry,
+  type BoscoFriend,
+  type BoscoReading,
+  boscoForWork,
+  boscoNamesByWork,
+  noteLine,
+} from './bosco';
