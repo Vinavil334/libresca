@@ -102,6 +102,9 @@ export {
 export {
   type FriendCopy,
   type FriendReading,
+  type FriendTana,
+  getFriendTana,
+  listMutualFriendCounts,
   type OwnSharing,
   countFriendBooks,
   getOwnSharing,

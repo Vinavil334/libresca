@@ -636,9 +636,11 @@
       "heading": "Il tuo Bosco",
       "remove": "Togli dal Bosco",
       "removeConfirm": "Togliere {name} dal tuo Bosco? Non vedrete più le vostre Tane. Nessuno riceve avvisi.",
-      "books": "{count, plural, =0 {nessun libro da vedere} one {# libro} other {# libri}}"
+      "books": "{count, plural, =0 {nessun libro da vedere} one {# libro} other {# libri}}",
+      "open": "Apri la Tana di {name}"
     },
-    "noHandle": "senza @nome"
+    "noHandle": "senza @nome",
+    "mutual": "{count, plural, =0 {nessun amico in comune} one {# amico in comune} other {# amici in comune}}"
   },
   "visibility": {
     "question": "Chi la vede?",
@@ -654,5 +656,26 @@
     },
     "onlyYou": "Solo tu",
     "notLendablePrivate": "Con «Solo tu» nessuno può chiedertela in prestito."
+  },
+  "friendTana": {
+    "title": "La Tana di {name}",
+    "subtitle": "{count, plural, =0 {nessun libro} one {# libro} other {# libri}} · nel tuo Bosco da {since, date, ::MMMMyyyy}",
+    "back": "Bosco",
+    "inCommon": "{count, plural, one {# libro l'avete letto tutti e due.} other {# libri li avete letti tutti e due.}}",
+    "search": "Cerca nella Tana di {name}",
+    "filtersLabel": "Filtra la Tana di {name}",
+    "filters": {
+      "lendable": "Si può prestare",
+      "notYours": "Non ce l'hai",
+      "read": "Letti",
+      "reading": "In lettura"
+    },
+    "youOwn": "ce l'hai anche tu",
+    "count": "{count, plural, =0 {Nessun libro} one {# libro} other {# libri}}",
+    "noResults": "Nessun libro con questi filtri.",
+    "clear": "Togli i filtri",
+    "empty": "{name} non condivide ancora nessun libro con gli amici.",
+    "onlyShared": "Vedi solo quello che {name} condivide con gli amici.",
+    "error": "Non riusciamo a leggere questa Tana adesso. Riprova tra un momento."
   }
 }

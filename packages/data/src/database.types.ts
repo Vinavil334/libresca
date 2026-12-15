@@ -830,6 +830,13 @@ export type Database = {
         Args: { cache_response: Json; cache_url: string; ttl_seconds: number };
         Returns: undefined;
       };
+      mutual_friend_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          mutual: number;
+          other_id: string;
+        }[];
+      };
       redeem_invite: { Args: { invite_code: string }; Returns: string };
       remove_friendship: { Args: { other: string }; Returns: boolean };
       request_friendship: { Args: { target: string }; Returns: string };

@@ -182,3 +182,11 @@ export {
   validateHandle,
   viewFriendship,
 } from './friends';
+export {
+  type FriendTanaBook,
+  type FriendTanaComparison,
+  type FriendTanaFilter,
+  compareTanas,
+  friendTanaFilters,
+  matchesFriendTana,
+} from './friend-tana';

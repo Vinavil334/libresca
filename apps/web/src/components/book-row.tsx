@@ -11,13 +11,15 @@ export type TanaEntry = TanaBook & { coverUrl: string | null };
 
 /**
  * A row of the Tana (DESIGN_SYSTEM.md, BookRow): cover, title, author, one status and
- * the rating. A book read but not owned says so next to the author.
+ * the rating. A book read but not owned says so next to the author, unless `note` says otherwise.
  */
-export function BookRow({ book }: { book: TanaEntry }) {
+export function BookRow({ book, note }: { book: TanaEntry; note?: string | null }) {
   const t = useTranslations('tana');
   const format = useFormatter();
   const authors = book.authors.length > 0 ? format.list(book.authors, { type: 'conjunction' }) : null;
-  const byline = [authors, book.copies === 0 ? t('notOwned') : null].filter(Boolean).join(' · ');
+  // In someone else's Tana the caller passes their own note, such as "ce l'hai anche tu".
+  const extra = note === undefined ? (book.copies === 0 ? t('notOwned') : null) : note;
+  const byline = [authors, extra].filter(Boolean).join(' · ');
   return (
     <li>
       <Link

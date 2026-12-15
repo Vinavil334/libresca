@@ -1,7 +1,18 @@
-import { type ShareableVisibility, booksPerPerson, isShareableVisibility } from '@libresca/domain';
+import {
+  type ShareableVisibility,
+  type TanaBook,
+  type TanaCopyRow,
+  type TanaReadingRow,
+  booksPerPerson,
+  buildTana,
+  isOneOf,
+  isShareableVisibility,
+  readingStatuses,
+} from '@libresca/domain';
 
 import type { LibrescaClient } from './client';
 import type { Database } from './database.types';
+import { readAll, readTanaWorks } from './tana';
 
 /** "Chi vede cosa" on the "Tu" page: the default for new books and the help to friends' recommendations. */
 export interface OwnSharing {
@@ -72,4 +83,78 @@ export async function countFriendBooks(client: LibrescaClient): Promise<Map<stri
     ...copies.data.map((row) => ({ person: row.owner_id, work: row.work_id })),
     ...readings.data.map((row) => ({ person: row.user_id, work: row.work_id })),
   ]);
+}
+
+/** A friend whose Tana the caller is visiting. */
+export interface FriendTana {
+  friend: { id: string; handle: string | null; display_name: string };
+  /** When the two became friends, as far as the friendship row tells. */
+  since: string;
+  books: TanaBook[];
+}
+
+/**
+ * A friend's Tana in read only: the copies and readings they share with friends, as one
+ * book per work. `not_friends` when the two are not friends (or the friend's account is
+ * not active), so the page can answer "not found" without telling why.
+ */
+export async function getFriendTana(
+  client: LibrescaClient,
+  userId: string,
+  friendId: string,
+): Promise<FriendTana | 'not_friends' | 'failed'> {
+  const [low, high] = userId < friendId ? [userId, friendId] : [friendId, userId];
+  const [friendship, profile] = await Promise.all([
+    client.from('friendships').select('status, updated_at').eq('user_low', low).eq('user_high', high).maybeSingle(),
+    client.from('profiles').select('id, handle, display_name, status').eq('id', friendId).maybeSingle(),
+  ]);
+  if (friendship.error || profile.error) return 'failed';
+  if (friendship.data?.status !== 'accepted' || profile.data?.status !== 'active') return 'not_friends';
+
+  const [copies, readings] = await Promise.all([
+    readAll((from, to) => client.rpc('friend_copies').eq('owner_id', friendId).order('id').range(from, to)),
+    readAll((from, to) => client.rpc('friend_readings').eq('user_id', friendId).order('id').range(from, to)),
+  ]);
+  if (!copies || !readings) return 'failed';
+  const works = await readTanaWorks(
+    client,
+    [...copies, ...readings].map((row) => row.work_id),
+  );
+  if (!works) return 'failed';
+
+  const copyRows: TanaCopyRow[] = copies.flatMap((copy) => {
+    const work = works.get(copy.work_id);
+    return work
+      ? [{ edition_id: copy.edition_id, is_lendable: copy.is_lendable, created_at: copy.created_at, work }]
+      : [];
+  });
+  const readingRows: TanaReadingRow[] = readings.flatMap((reading) => {
+    const work = works.get(reading.work_id);
+    return work && isOneOf(readingStatuses, reading.status)
+      ? [
+          {
+            status: reading.status,
+            started_on: reading.started_on,
+            finished_on: reading.finished_on,
+            rating_quarter: reading.rating_quarter,
+            edition_id: reading.edition_id,
+            created_at: reading.created_at,
+            work,
+          },
+        ]
+      : [];
+  });
+  const { id, handle, display_name } = profile.data;
+  return {
+    friend: { id, handle, display_name },
+    since: friendship.data.updated_at,
+    books: buildTana(copyRows, readingRows),
+  };
+}
+
+/** "2 amici in comune" for each friend and request, by their id. Empty when the query fails. */
+export async function listMutualFriendCounts(client: LibrescaClient): Promise<Map<string, number>> {
+  const { data, error } = await client.rpc('mutual_friend_counts');
+  if (error || !data) return new Map();
+  return new Map(data.map((row) => [row.other_id, row.mutual]));
 }
