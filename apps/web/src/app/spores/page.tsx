@@ -1,8 +1,9 @@
-import { type Spore, listSpores } from '@libresca/data';
+import { type Spore, listSpores, logRecoEvents } from '@libresca/data';
 import { groupSpores } from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { after } from 'next/server';
 import type { ReactNode } from 'react';
 
 import { CanopyHeader } from '@/components/canopy-header';
@@ -71,6 +72,14 @@ export default async function SporesPage({ searchParams }: Props) {
   }
 
   const { received, sent } = groupSpores(spores, userId);
+  if (side === 'received' && received.fresh.length > 0) {
+    after(() =>
+      logRecoEvents(
+        client,
+        received.fresh.map((spore) => ({ workId: spore.work_id, event: 'shown', surface: 'spore' })),
+      ),
+    );
+  }
   const receivedCount = received.fresh.length + received.saved.length + received.toThank.length + received.done.length;
 
   const tab = (value: 'received' | 'sent', label: string) => (

@@ -1,6 +1,7 @@
 'use client';
 
 import type { WorkWithAuthors } from '@libresca/data';
+import { bookHref } from '@libresca/domain';
 import type { BookSearchResponse, CandidateEdition, MatchedCandidate } from '@libresca/metadata/client';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -84,7 +85,7 @@ function Candidate({
               .join(' · ')}
           </p>
           {match && (
-            <Link href={`/books/${match.workId}`} className="type-label text-link underline underline-offset-4">
+            <Link href={bookHref(match.workId, 'search')} className="type-label text-link underline underline-offset-4">
               {match.basis === 'identifier' ? t('inCatalog') : t('maybeInCatalog')}
             </Link>
           )}
@@ -131,7 +132,7 @@ export function SearchResults({
           <ul className="flex flex-col gap-3">
             {results.catalog.map((work) => (
               <li key={work.id}>
-                <Link href={`/books/${work.id}`} className={`${card} flex items-center gap-4`}>
+                <Link href={bookHref(work.id, 'search')} className={`${card} flex items-center gap-4`}>
                   <BookCover title={work.title} size="small" />
                   <span className="flex min-w-[0] flex-col">
                     <span className="type-title-s wrap-break-word text-text">{work.title}</span>

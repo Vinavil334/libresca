@@ -92,9 +92,9 @@ La cache condivisa delle fonti aperte sta in `private.metadata_cache` (URL, risp
 |---|---|---|
 | `work_embeddings` | `work_id`, `model`, `embedding` | Il modello è esplicito: si possono ricalcolare senza confusione |
 | `reco_candidates` | `id`, `user_id`, `work_id`, `score`, `reasons`, `sources`, `model_version`, `generated_at` | Riscritta dal batch; `reasons` è JSON strutturato, non testo libero |
-| `reco_events` | `id`, `user_id`, `work_id`, `event`, `surface`, `model_version`, `created_at` | `shown`, `opened`, `saved`, `dismissed`, `started`, `finished` |
+| `reco_events` | `id`, `user_id`, `work_id`, `event`, `surface`, `model_version`, `created_at` | `shown`, `opened`, `saved`, `dismissed`, `started`, `finished`. Cresce soltanto: ognuno legge i propri, l'app scrive solo `shown` e `opened`, il resto lo scrivono i trigger su `readings` e `spores` |
 
-I log `reco_events` partono in F2.9, prima del modello: i dati persi non si recuperano.
+I log `reco_events` sono partiti in F2.9, prima del modello: i dati persi non si recuperano.
 
 ## Regole di visibilità
 

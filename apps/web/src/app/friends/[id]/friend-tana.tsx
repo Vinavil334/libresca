@@ -59,7 +59,7 @@ export function FriendTana({ name, books }: { name: string; books: FriendTanaEnt
       {shown.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {shown.map((book) => (
-            <BookRow key={book.workId} book={book} note={book.youOwn ? t('youOwn') : null} />
+            <BookRow key={book.workId} book={book} note={book.youOwn ? t('youOwn') : null} from="friend_tana" />
           ))}
         </ul>
       ) : (

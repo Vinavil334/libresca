@@ -1,5 +1,5 @@
 import type { FriendWishWithWork } from '@libresca/data';
-import { editionCoverUrl } from '@libresca/domain';
+import { type RecoSurface, bookHref, editionCoverUrl } from '@libresca/domain';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
@@ -7,7 +7,7 @@ import { BookCover } from '@/components/book-cover';
 import { supabaseEnv } from '@/lib/supabase/env';
 
 /** A friend's wishes (F2.7): the book, their note and "ci tiene molto". */
-export function WishList({ wishes }: { wishes: FriendWishWithWork[] }) {
+export function WishList({ wishes, from }: { wishes: FriendWishWithWork[]; from: RecoSurface }) {
   const t = useTranslations('friendTana');
   const { url } = supabaseEnv();
   return (
@@ -23,7 +23,7 @@ export function WishList({ wishes }: { wishes: FriendWishWithWork[] }) {
             <BookCover title={wish.work.title} author={author} url={editionCoverUrl(edition, url)} size="small" />
             <div className="flex min-w-[0] flex-1 flex-col gap-1">
               <Link
-                href={`/books/${wish.work_id}`}
+                href={bookHref(wish.work_id, from)}
                 className="type-title-s wrap-break-word underline underline-offset-4"
               >
                 {wish.work.title}

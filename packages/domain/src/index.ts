@@ -261,3 +261,12 @@ export {
   notificationTarget,
   splitNotifications,
 } from './notifications';
+export {
+  type AppRecoEvent,
+  type RecoEventInput,
+  type RecoSurface,
+  appRecoEvents,
+  bookHref,
+  parseRecoSurface,
+  recoSurfaces,
+} from './reco-events';

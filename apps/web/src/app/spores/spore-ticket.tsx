@@ -1,5 +1,5 @@
 import type { Spore } from '@libresca/data';
-import { type SporeStep, editionCoverUrl, sporeStepIndex, sporeSteps } from '@libresca/domain';
+import { type SporeStep, bookHref, editionCoverUrl, sporeStepIndex, sporeSteps } from '@libresca/domain';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -42,7 +42,10 @@ export function SporeBook({ spore, children }: { spore: Spore; children?: ReactN
     <div className="flex items-start gap-3">
       <BookCover title={title} author={spore.work?.authors[0]?.name} url={editionCoverUrl(edition, url)} size="small" />
       <div className="flex min-w-[0] flex-1 flex-col gap-1">
-        <Link href={`/books/${spore.work_id}`} className="type-title-s wrap-break-word underline underline-offset-4">
+        <Link
+          href={bookHref(spore.work_id, 'spore')}
+          className="type-title-s wrap-break-word underline underline-offset-4"
+        >
           {title}
         </Link>
         {children}

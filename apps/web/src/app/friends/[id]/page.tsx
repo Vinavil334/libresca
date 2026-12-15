@@ -117,7 +117,7 @@ export default async function FriendTanaPage({ params, searchParams }: Props) {
               {t('error')}
             </p>
           ) : wishes.length > 0 ? (
-            <WishList wishes={wishes} />
+            <WishList wishes={wishes} from="friend_tana" />
           ) : (
             <p className="type-body text-text">{t('wishesEmpty', { name })}</p>
           )

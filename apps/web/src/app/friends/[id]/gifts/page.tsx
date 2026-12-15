@@ -1,8 +1,9 @@
-import { listGiftIdeas } from '@libresca/data';
+import { listGiftIdeas, logRecoEvents } from '@libresca/data';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
 import { cache } from 'react';
 
 import { CanopyHeader } from '@/components/canopy-header';
@@ -42,6 +43,15 @@ export default async function GiftsPage({ params }: Props) {
   if (found === 'not_friends') notFound();
   const name = found === 'failed' ? '' : found.name;
   const ideas = found === 'failed' ? null : found.ideas;
+  if (ideas && ideas.length > 0) {
+    const client = await createSupabaseServerClient();
+    after(() =>
+      logRecoEvents(
+        client,
+        ideas.map((idea) => ({ workId: idea.work_id, event: 'shown', surface: 'gifts' })),
+      ),
+    );
+  }
 
   return (
     <AppShell>
@@ -64,7 +74,7 @@ export default async function GiftsPage({ params }: Props) {
               {t('heading')}
             </h2>
             {ideas.length > 0 ? (
-              <WishList wishes={ideas} />
+              <WishList wishes={ideas} from="gifts" />
             ) : (
               <p className="type-body text-text">{t('empty', { name })}</p>
             )}
