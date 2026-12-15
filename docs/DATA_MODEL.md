@@ -81,7 +81,7 @@ La cache condivisa delle fonti aperte sta in `private.metadata_cache` (URL, risp
 | Tabella | Colonne principali | Note |
 |---|---|---|
 | `loans` | `id`, `copy_id`, `lender_id`, `borrower_id?`, `borrower_name?`, `note`, `status`, `requested_at`, `lent_on`, `due_on`, `returned_on`, `reminded_at` | `status`: `requested`, `accepted` (da consegnare), `lent`, `returned`, `declined`. Una sola riga `accepted` o `lent` per copia, una richiesta aperta per copia e persona. Esattamente uno tra `borrower_id` e `borrower_name`. Date facoltative; "Con calma" si calcola (dopo `due_on`, o tre mesi dopo `lent_on`). Leggono chi presta e chi riceve; si scrive solo con le funzioni dei prestiti. Cancellare l'account di chi riceve cancella i suoi prestiti (da rivedere con F2.10) |
-| `spores` | `id`, `from_user`, `to_user`, `work_id`, `note`, `status`, `created_at` | Il segnale più forte per il recommender |
+| `spores` | `id`, `from_user`, `to_user`, `work_id`, `note`, `status` (`received`, `saved`, `read`, `thanked`, `dismissed`), `thanks_note`, `created_at` | Il segnale più forte per il recommender. La legge solo chi la riceve; si scrive con `send_spores` e `answer_spore`; `list_spores` mostra a chi la manda `dismissed` come `received` |
 | `activity` | `id`, `actor_id`, `verb`, `object_type`, `object_id`, `visibility`, `created_at` | Feed; filtrato dalla RLS |
 | `notifications` | `id`, `user_id`, `kind`, `payload`, `read_at` | |
 | `blocks`, `reports` | Da progettare in F5 | Necessarie prima dell'apertura al pubblico |

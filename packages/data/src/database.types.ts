@@ -739,6 +739,65 @@ export type Database = {
           },
         ];
       };
+      spores: {
+        Row: {
+          created_at: string;
+          from_user: string;
+          id: string;
+          note: string | null;
+          status: Database['public']['Enums']['spore_status'];
+          thanks_note: string | null;
+          to_user: string;
+          updated_at: string;
+          work_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          from_user: string;
+          id?: string;
+          note?: string | null;
+          status?: Database['public']['Enums']['spore_status'];
+          thanks_note?: string | null;
+          to_user: string;
+          updated_at?: string;
+          work_id: string;
+        };
+        Update: {
+          created_at?: string;
+          from_user?: string;
+          id?: string;
+          note?: string | null;
+          status?: Database['public']['Enums']['spore_status'];
+          thanks_note?: string | null;
+          to_user?: string;
+          updated_at?: string;
+          work_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'spores_from_user_fkey';
+            columns: ['from_user'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'spores_to_user_fkey';
+            columns: ['to_user'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'spores_work_id_fkey';
+            columns: ['work_id'];
+            isOneToOne: false;
+            referencedRelation: 'works';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       work_authors: {
         Row: {
           author_id: string;
@@ -838,6 +897,7 @@ export type Database = {
     Functions: {
       answer_friendship: { Args: { accept: boolean; requester: string }; Returns: boolean };
       answer_loan: { Args: { accept: boolean; due?: string; loan: string }; Returns: boolean };
+      answer_spore: { Args: { action: string; spore: string; thanks?: string }; Returns: boolean };
       create_edition: { Args: { entry: Json }; Returns: Json };
       create_invite: {
         Args: Record<PropertyKey, never>;
@@ -927,6 +987,22 @@ export type Database = {
           work_id: string;
         }[];
       };
+      list_spores: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          from_name: string;
+          from_user: string;
+          id: string;
+          note: string;
+          status: Database['public']['Enums']['spore_status'];
+          thanks_note: string;
+          to_name: string;
+          to_user: string;
+          updated_at: string;
+          work_id: string;
+        }[];
+      };
       metadata_cache_get: { Args: { cache_url: string }; Returns: Json };
       metadata_cache_put: {
         Args: { cache_response: Json; cache_url: string; ttl_seconds: number };
@@ -976,6 +1052,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      send_spores: { Args: { note?: string; recipients: string[]; work: string }; Returns: number };
       update_edition: { Args: { changes: Json; target_edition_id: string }; Returns: undefined };
       update_work: { Args: { changes: Json; target_work_id: string }; Returns: undefined };
       withdraw_loan_request: { Args: { loan: string }; Returns: boolean };
@@ -990,6 +1067,7 @@ export type Database = {
       metadata_status: 'incomplete' | 'complete';
       profile_status: 'pending' | 'active' | 'suspended';
       reading_status: 'want' | 'reading' | 'read' | 'abandoned';
+      spore_status: 'received' | 'saved' | 'read' | 'thanked' | 'dismissed';
       visibility: 'private' | 'friends' | 'public';
     };
     CompositeTypes: {
@@ -1107,6 +1185,7 @@ export const Constants = {
       metadata_status: ['incomplete', 'complete'],
       profile_status: ['pending', 'active', 'suspended'],
       reading_status: ['want', 'reading', 'read', 'abandoned'],
+      spore_status: ['received', 'saved', 'read', 'thanked', 'dismissed'],
       visibility: ['private', 'friends', 'public'],
     },
   },

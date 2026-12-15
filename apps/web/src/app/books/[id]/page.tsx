@@ -9,8 +9,9 @@ import {
   listOwnReadings,
   listOwnShelves,
   listShelvesOfWork,
+  listSpores,
 } from '@libresca/data';
-import { defaultVisibility, editionCoverUrl } from '@libresca/domain';
+import { defaultVisibility, editionCoverUrl, receivedSporesOf, recipientHint } from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -31,6 +32,8 @@ import { Bosco } from './bosco';
 import { OwnCopies } from './own-copies';
 import { OwnReadings } from './own-readings';
 import { OwnShelves } from './own-shelves';
+import { ReceivedSpores } from './received-spores';
+import { SendSpore } from './send-spore';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ added?: string; found?: string }> };
 
@@ -65,7 +68,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   const languageName = (code: string | null) => (code ? (languageNames.of(code) ?? code) : null);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [copies, readings, shelves, onShelves, sharing, bosco, loans, myBosco] = await Promise.all([
+  const [copies, readings, shelves, onShelves, sharing, bosco, loans, myBosco, spores] = await Promise.all([
     listOwnCopies(client, work.id),
     listOwnReadings(client, work.id),
     listOwnShelves(client),
@@ -74,6 +77,7 @@ export default async function BookPage({ params, searchParams }: Props) {
     getBoscoForWork(client, work.id),
     listLoans(client),
     userId ? listOwnFriends(client, userId) : null,
+    listSpores(client),
   ]);
   const copyIds = new Set(copies.map((copy) => copy.id));
   const copyLoans = (loans ?? []).filter((loan) => copyIds.has(loan.copy_id));
@@ -84,6 +88,17 @@ export default async function BookPage({ params, searchParams }: Props) {
       (loan.status === 'requested' || loan.status === 'accepted' || loan.status === 'lent'),
   );
   const friendChoices = (myBosco?.friends ?? []).map((friend) => ({ id: friend.id, name: friend.display_name }));
+  const sporesHere = (spores ?? []).filter((spore) => spore.work_id === work.id);
+  const receivedSpores = userId ? receivedSporesOf(sporesHere, work.id, userId) : [];
+  const sentTo = new Set(sporesHere.filter((spore) => spore.from_user === userId).map((spore) => spore.to_user));
+  const sporeFriends = friendChoices.map((friend) => ({
+    ...friend,
+    hint: recipientHint(
+      (bosco ?? []).find((entry) => entry.friend.id === friend.id),
+      sentTo.has(friend.id),
+    ),
+  }));
+  const askedFrom = new Set(borrowed.map((loan) => loan.lender_id));
   const visibility = sharing?.defaultVisibility ?? defaultVisibility;
   const ownedEditions = new Set(copies.map((copy) => copy.edition_id));
   // The cover of the copy you hold comes first, then any edition with one.
@@ -199,6 +214,8 @@ export default async function BookPage({ params, searchParams }: Props) {
           </nav>
         )}
 
+        <ReceivedSpores workId={work.id} spores={receivedSpores} bosco={bosco ?? []} asked={askedFrom} />
+
         {!inTana && <Bosco workId={work.id} entries={bosco ?? []} borrowed={borrowed} />}
         <OwnCopies
           workId={work.id}
@@ -218,6 +235,8 @@ export default async function BookPage({ params, searchParams }: Props) {
         />
 
         {inTana && <Bosco workId={work.id} entries={bosco ?? []} borrowed={borrowed} />}
+
+        <SendSpore workId={work.id} title={work.title} friends={sporeFriends} />
 
         <OwnShelves
           workId={work.id}

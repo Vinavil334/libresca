@@ -390,7 +390,8 @@
     "scan": "Scansiona",
     "me": "Tu",
     "add": "Aggiungi un libro",
-    "bosco": "Bosco"
+    "bosco": "Bosco",
+    "micelio": "Micelio"
   },
   "statusPill": {
     "want": "Dispensa",
@@ -809,5 +810,80 @@
       "not_found": "Questo prestito è cambiato: ricarica la pagina.",
       "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
     }
+  },
+  "spores": {
+    "title": "Spore",
+    "subtitle": "i consigli tra amici",
+    "error": "Non riusciamo a leggere le spore. Riprova tra un momento.",
+    "sides": {
+      "label": "Spore ricevute o mandate",
+      "received": "Ricevute · {count}",
+      "sent": "Mandate · {count}"
+    },
+    "steps": {
+      "label": "A che punto è",
+      "received": "Ricevuta",
+      "saved": "In Dispensa",
+      "read": "Letta",
+      "thanked": "Grazie"
+    },
+    "from": "Una spora da {name}",
+    "to": "A {name}",
+    "groups": {
+      "fresh": "Nuove",
+      "saved": "In Dispensa",
+      "read": "Lette"
+    },
+    "readThanked": "Letta · grazie detto",
+    "finished": "Hai finito «{title}»",
+    "finishedFrom": "Era una spora di {name}",
+    "actions": {
+      "save": "Mettilo in Dispensa",
+      "read": "L'ho già letto",
+      "dismiss": "Non fa per me",
+      "thank": "Di' grazie"
+    },
+    "privacy": "{name} vede quando lo metti in Dispensa, quando lo finisci e il tuo grazie. «Non fa per me» resta tra te e la spora.",
+    "thanksLabel": "Due righe per {name}, se vuoi",
+    "thanksSend": "Manda il grazie",
+    "thanksFrom": "Il grazie di {name}",
+    "cancel": "Annulla",
+    "failed": "Non è andata. Riprova tra un momento.",
+    "thanksTooLong": "Due righe bastano: accorcia un po' il grazie.",
+    "emptyReceived": "Nessuna spora per ora. Quando un amico ti consiglia un libro, lo trovi qui.",
+    "emptySent": "Non hai ancora mandato spore. Dalla scheda di un libro puoi consigliarlo a un amico.",
+    "dismissed": "Messa da parte. Chi te l'ha mandata non lo sa.",
+    "lendable": "Ce l'ha {name}: si può prestare",
+    "send": {
+      "open": "Manda una spora",
+      "heading": "Manda una spora",
+      "subtitle": "un consiglio da amico · {title}",
+      "who": "A chi?",
+      "alone": "Ognuno la riceve per sé: non vede a chi altro l'hai mandata.",
+      "noteLabel": "Perché dovrebbe leggerlo?",
+      "noteHint": "Due righe bastano. La leggete solo tu e chi la riceve.",
+      "submit": "Manda a {names}",
+      "submitNone": "Scegli a chi mandarla",
+      "cancel": "Annulla",
+      "sent": "{count, plural, one {Spora mandata.} other {# spore mandate.}}",
+      "openSpores": "Le ritrovi nel Micelio.",
+      "hints": {
+        "read": "l'ha già letto",
+        "reading": "lo sta leggendo",
+        "owns": "ce l'ha",
+        "sent": "gliel'hai già mandata"
+      },
+      "errors": {
+        "too_long": "Due righe bastano: accorcia un po' la nota.",
+        "no_recipients": "Scegli almeno un amico.",
+        "too_many": "Al massimo 50 amici alla volta.",
+        "not_friends": "Una di queste persone non è più nel tuo Bosco.",
+        "failed": "Non siamo riusciti a mandarla. Riprova tra un momento."
+      }
+    },
+    "book": {
+      "heading": "Spore per questo libro"
+    },
+    "privacyAll": "Chi te le manda vede quando le metti in Dispensa, quando le finisci e il tuo grazie. «Non fa per me» resta tra te e la spora."
   }
 }
