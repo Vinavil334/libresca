@@ -128,3 +128,11 @@ export {
   returnLoan,
   withdrawLoanRequest,
 } from './loans';
+export {
+  type AnswerSporeResult,
+  type SendSporesResult,
+  type Spore,
+  answerSpore,
+  listSpores,
+  sendSpores,
+} from './spores';

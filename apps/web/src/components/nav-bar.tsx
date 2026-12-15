@@ -6,15 +6,15 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { buttonClasses } from './button';
-import { BoscoIcon, ScanIcon, TanaIcon, UserIcon } from './icons';
+import { BoscoIcon, MicelioIcon, ScanIcon, TanaIcon, UserIcon } from './icons';
 
 const tab =
   'flex min-h-[3.5rem] min-w-[4.5rem] flex-col items-center justify-center gap-1 rounded-card px-2 type-nav text-text-muted aria-[current=page]:text-text lg:min-h-[2.75rem] lg:flex-row lg:gap-2';
 
 /**
  * The navigation (DESIGN_SYSTEM.md, NavBar): at the bottom on a phone, at the top on
- * desktop with "Aggiungi un libro". Tana, Bosco (from F2.1), Scansiona and Tu; the
- * Micelio joins with the spores (F2.6).
+ * desktop with "Aggiungi un libro". Tana, Bosco (F2.1), Scansiona, Micelio and Tu. The
+ * Micelio opens the spores (F2.6) until the recommendations of F3 arrive.
  */
 export function NavBar() {
   const t = useTranslations('nav');
@@ -49,6 +49,12 @@ export function NavBar() {
               <ScanIcon />
             </span>
             {t('scan')}
+          </Link>
+        </li>
+        <li>
+          <Link href="/spores" aria-current={current(pathname.startsWith('/spores'))} className={tab}>
+            <MicelioIcon />
+            {t('micelio')}
           </Link>
         </li>
         <li>

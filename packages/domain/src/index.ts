@@ -221,3 +221,23 @@ export {
   monthsBetween,
   validateManualLoan,
 } from './loans';
+export {
+  type RecipientHint,
+  type SporeAction,
+  type SporeGroups,
+  type SporeNoteIssue,
+  type SporeRow,
+  type SporeStatus,
+  type SporeStep,
+  groupSpores,
+  receivedSporesOf,
+  recipientHint,
+  sporeActions,
+  sporeNoteMaxLength,
+  sporeRecipientsMax,
+  sporeStatuses,
+  sporeStepIndex,
+  sporeSteps,
+  sporeThanksMaxLength,
+  validateSpore,
+} from './spores';

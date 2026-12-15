@@ -83,6 +83,17 @@ export function BoscoIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** The Micelio: a small mushroom over the threads that join it to the others. */
+export function MicelioIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M5 10a7 7 0 0 1 14 0Z" />
+      <path d="M10 10v5h4v-5" />
+      <path d="M12 15v3M12 18l-6 3M12 18l6 3M6 21H3M18 21h3" />
+    </Icon>
+  );
+}
+
 export function UserIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>
