@@ -30,6 +30,7 @@ function FriendRow({ entry }: { entry: BoscoEntry }) {
           )}
           {entry.status && <StatusPill status={entry.status} readCount={entry.readCount} />}
           {entry.ratingQuarter !== null && <RatingNumber ratingQuarter={entry.ratingQuarter} />}
+          {entry.wishes && <span className="type-small text-text-muted">{t('wishes')}</span>}
         </div>
         {entry.review && <p className="type-note wrap-break-word text-text">{noteLine(entry.review)}</p>}
       </div>

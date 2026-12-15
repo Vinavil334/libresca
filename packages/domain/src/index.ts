@@ -108,6 +108,7 @@ export {
   type TanaOrder,
   type TanaReadingRow,
   type TanaShelfRow,
+  type TanaWishRow,
   type TanaWork,
   buildTana,
   editionCoverUrl,
@@ -195,6 +196,7 @@ export {
   type BoscoEntry,
   type BoscoFriend,
   type BoscoReading,
+  type BoscoWish,
   boscoForWork,
   boscoNamesByWork,
   noteLine,
@@ -241,3 +243,14 @@ export {
   sporeThanksMaxLength,
   validateSpore,
 } from './spores';
+export {
+  type FriendWish,
+  type WishInput,
+  type WishIssue,
+  type WishPayload,
+  type WishPriority,
+  giftIdeas,
+  validateWish,
+  wishNoteMaxLength,
+  wishPriorities,
+} from './wishes';

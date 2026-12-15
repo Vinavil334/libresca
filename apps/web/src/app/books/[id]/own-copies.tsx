@@ -3,7 +3,7 @@
 import type { CopyResult, CopyWithEdition, Loan } from '@libresca/data';
 import { type CopyIssue, type ShareableVisibility, isShareableVisibility, localDate } from '@libresca/domain';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type FormEvent, useId, useState, useTransition } from 'react';
+import { type FormEvent, type ReactNode, useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
 import { VisibilityChoice } from '@/components/visibility-choice';
@@ -270,8 +270,11 @@ export function OwnCopies({
   defaultVisibility,
   loans = [],
   friends = [],
+  wish,
 }: {
   workId: string;
+  /** "Lo vorrei" (F2.7), beside "Ce l'ho" while the user has no copy. */
+  wish?: ReactNode;
   copies: CopyWithEdition[];
   editions: EditionChoice[];
   /** The loans of these copies, as lender (F2.5). */
@@ -340,6 +343,7 @@ export function OwnCopies({
           {copies.length === 0 ? t('own') : t('ownAnother')}
         </Button>
       )}
+      {copies.length === 0 && !adding && wish}
     </section>
   );
 }

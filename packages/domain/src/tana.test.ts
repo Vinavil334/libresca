@@ -71,6 +71,20 @@ describe('buildTana', () => {
     });
   });
 
+  it('keeps wishes as books of their own, marked as wished', () => {
+    const books = buildTana(
+      [copy(citta, '2026-01-01T00:00:00Z')],
+      [],
+      [],
+      [{ created_at: '2026-02-01T00:00:00Z', work: rosa }],
+    );
+    expect(books.map((book) => [book.workId, book.copies, book.wished])).toEqual([
+      ['w1', 1, false],
+      [rosa.id, 0, true],
+    ]);
+    expect(books.filter((book) => matchesTana(book, '', ['wished'])).map((book) => book.workId)).toEqual([rosa.id]);
+  });
+
   it('keeps books read but not owned, and books only on a shelf', () => {
     const books = buildTana(
       [],
@@ -143,7 +157,15 @@ describe('matchesTana and tanaCounts', () => {
   });
 
   it('counts each chip on its own', () => {
-    expect(tanaCounts(books)).toEqual({ reading: 1, read: 1, want: 1, abandoned: 0, owned: 2, lendable: 1 });
+    expect(tanaCounts(books)).toEqual({
+      reading: 1,
+      read: 1,
+      want: 1,
+      abandoned: 0,
+      owned: 2,
+      lendable: 1,
+      wished: 0,
+    });
   });
 });
 

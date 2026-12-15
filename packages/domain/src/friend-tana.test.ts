@@ -17,6 +17,7 @@ const book = (workId: string, title: string, overrides: Partial<TanaBook> = {}):
   lastFinishedOn: null,
   addedAt: '2026-01-01T00:00:00Z',
   shelfIds: [],
+  wished: false,
   ...overrides,
 });
 
