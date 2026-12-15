@@ -846,6 +846,36 @@
       "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
     }
   },
+  "micelio": {
+    "title": "Micelio",
+    "subtitle": "consigli per te, sempre con il perché",
+    "error": "Il Micelio non risponde adesso. Riprova tra un momento.",
+    "spores": {
+      "heading": "Spore per te",
+      "fresh": "{count, plural, one {Un amico ti ha mandato una spora nuova.} other {Hai # spore nuove dagli amici.}}",
+      "none": "Quando un amico ti consiglia un libro, la sua spora arriva qui.",
+      "all": "Tutte le spore"
+    },
+    "list": {
+      "heading": "Dal Micelio",
+      "subtitle": "cresciuti dai libri che gli amici hanno amato"
+    },
+    "why": "Perché te lo consigliamo",
+    "reasons": {
+      "similarLoved": "{name}, che ha gusti simili ai tuoi, gli ha dato {count, plural, one {# funghetto} other {# funghetti}}",
+      "friendLoved": "{name} gli ha dato {count, plural, one {# funghetto} other {# funghetti}}",
+      "friendsLoved": "{count, plural, one {È piaciuto molto anche a un'altra persona del tuo Bosco} other {È piaciuto molto anche ad altre # persone del tuo Bosco}}",
+      "available": "Ce l'ha {name}: si può prestare",
+      "inPantry": "È già nella tua Dispensa"
+    },
+    "privacy": "Il Micelio usa solo quello che gli amici ti mostrano già, e solo da chi lo permette.",
+    "empty": {
+      "heading": "Il Micelio sta ancora crescendo",
+      "body": "Sotto terra ci vuole un po'. Per consigliarti bene gli servono qualche libro letto con i suoi funghetti, oppure qualche amico nel Bosco.",
+      "rate": "Dai i funghetti ai libri letti",
+      "invite": "Invita qualcuno nel Bosco"
+    }
+  },
   "spores": {
     "title": "Spore",
     "subtitle": "i consigli tra amici",

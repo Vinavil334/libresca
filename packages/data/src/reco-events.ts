@@ -8,8 +8,13 @@ import type { LibrescaClient } from './client';
  */
 export async function logRecoEvents(client: LibrescaClient, events: readonly RecoEventInput[]): Promise<boolean> {
   if (events.length === 0) return true;
-  const { error } = await client
-    .from('reco_events')
-    .insert(events.slice(0, 200).map(({ workId, event, surface }) => ({ work_id: workId, event, surface })));
+  const { error } = await client.from('reco_events').insert(
+    events.slice(0, 200).map(({ workId, event, surface, modelVersion }) => ({
+      work_id: workId,
+      event,
+      surface,
+      model_version: modelVersion ?? null,
+    })),
+  );
   return !error;
 }

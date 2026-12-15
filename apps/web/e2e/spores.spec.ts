@@ -80,6 +80,8 @@ test.describe('spores', () => {
     const brunoPage = await brunoContext.newPage();
     await brunoPage.goto('/');
     await brunoPage.getByRole('link', { name: 'Micelio' }).first().click();
+    await expect(brunoPage.getByText('Un amico ti ha mandato una spora nuova.')).toBeVisible();
+    await brunoPage.getByRole('link', { name: 'Tutte le spore' }).click();
     await expect(brunoPage.getByRole('heading', { name: 'Spore', level: 1 })).toBeVisible();
     const ticket = brunoPage.getByRole('article').filter({ hasText: `Una spora da ${adaName}` });
     await expect(ticket.getByText('Un professore e la sua vita quieta: ti piacerà.')).toBeVisible();

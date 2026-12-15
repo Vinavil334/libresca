@@ -42,6 +42,8 @@ Gli `b_u` correggono la generosità di ciascuno; lo shrinkage evita che un libro
 
 Affinità tra due amici: similarità sui voti residui dei libri in comune, ridotta verso zero quando i libri in comune sono pochi.
 
+In F3.1 M0 è `socialRecommendations` in `packages/domain/src/micelio.ts` (`m0-social-1`), calcolato a ogni visita del Micelio finché F3.2 non lo sposta nel job notturno. Le costanti (prior, soglie, spinte) sono lì con il loro perché.
+
 ### M1 · Contenuto
 
 Si può fare anche con un solo utente.
