@@ -15,6 +15,8 @@ export interface RecoEventInput {
   workId: string;
   event: AppRecoEvent;
   surface: RecoSurface;
+  /** The Micelio level that produced what was shown, such as `m0-social-1`. */
+  modelVersion?: string;
 }
 
 /** The surface named by a `from` parameter, `null` for anything else. */

@@ -270,3 +270,14 @@ export {
   parseRecoSurface,
   recoSurfaces,
 } from './reco-events';
+export {
+  type MicelioCopy,
+  type MicelioInput,
+  type MicelioReading,
+  type MicelioReason,
+  type Recommendation,
+  micelioModelVersion,
+  residualRatings,
+  socialRecommendations,
+  tasteAffinity,
+} from './micelio';

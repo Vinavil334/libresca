@@ -13,7 +13,7 @@ const tab =
 /**
  * The navigation (DESIGN_SYSTEM.md, NavBar): at the bottom on a phone, at the top on
  * desktop with "Aggiungi un libro". Tana, Bosco (F2.1), Scansiona, Micelio and Tu. The
- * Micelio opens the spores (F2.6) until the recommendations of F3 arrive.
+ * Micelio opens the recommendations with the spores on top (F3.1); the spores page counts as Micelio too.
  */
 export function NavBar({ newFireflies = 0 }: { newFireflies?: number }) {
   const t = useTranslations('nav');
@@ -60,7 +60,11 @@ export function NavBar({ newFireflies = 0 }: { newFireflies?: number }) {
           </Link>
         </li>
         <li>
-          <Link href="/spores" aria-current={current(pathname.startsWith('/spores'))} className={tab}>
+          <Link
+            href="/micelio"
+            aria-current={current(pathname.startsWith('/micelio') || pathname.startsWith('/spores'))}
+            className={tab}
+          >
             <MicelioIcon />
             {t('micelio')}
           </Link>

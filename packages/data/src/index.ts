@@ -155,3 +155,4 @@ export {
   markNotificationsSeen,
 } from './notifications';
 export { logRecoEvents } from './reco-events';
+export { type Micelio, type MicelioRecommendation, getMicelio } from './micelio';
