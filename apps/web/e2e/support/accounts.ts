@@ -100,3 +100,9 @@ export async function deleteWork(workId: string): Promise<void> {
   await client.from('works').delete().eq('id', workId);
   if (photos.length > 0) await client.storage.from('covers').remove(photos);
 }
+
+/** Whether the sign-in still exists, read with the service key. */
+export async function accountExists(account: TestAccount): Promise<boolean> {
+  const { data } = await admin().auth.admin.getUserById(account.id);
+  return Boolean(data.user);
+}

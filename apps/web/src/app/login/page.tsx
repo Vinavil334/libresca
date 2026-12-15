@@ -6,9 +6,9 @@ import { signInWithGoogle } from '@/lib/auth-actions';
 const errorKeys = ['start', 'callback'] as const;
 type ErrorKey = (typeof errorKeys)[number];
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; bye?: string }> }) {
   const t = await getTranslations('login');
-  const { error } = await searchParams;
+  const { error, bye } = await searchParams;
   const errorKey = errorKeys.find((key): key is ErrorKey => key === error);
 
   return (
@@ -18,6 +18,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="type-heading text-text-muted">{t('intro')}</p>
       </div>
       <p className="type-body text-text">{t('body')}</p>
+      {bye && !errorKey && (
+        <p role="status" className="type-body text-text">
+          {t('bye')}
+        </p>
+      )}
       {errorKey && (
         <p role="alert" className="type-body text-danger">
           {t(`errors.${errorKey}`)}

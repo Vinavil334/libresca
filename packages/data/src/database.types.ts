@@ -1101,6 +1101,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      delete_own_account: { Args: Record<PropertyKey, never>; Returns: boolean };
       fill_edition_cover: {
         Args: {
           new_cover_id: string;

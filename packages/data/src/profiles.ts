@@ -25,3 +25,13 @@ export async function getAccess(client: LibrescaClient, userId: string | null | 
   const profile = await getOwnProfile(client, userId);
   return profile && isProfileStatus(profile.status) ? profile.status : 'unknown';
 }
+
+/**
+ * Deletes the signed-in account and everything personal with it (F2.10). The catalog
+ * stays, without the name; a book lent to this account stays in the lender's Prestiti.
+ * Returns whether the account is gone. The caller still has to drop the session.
+ */
+export async function deleteOwnAccount(client: LibrescaClient): Promise<boolean> {
+  const { data, error } = await client.rpc('delete_own_account');
+  return !error && data === true;
+}
