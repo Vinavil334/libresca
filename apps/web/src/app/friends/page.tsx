@@ -1,6 +1,8 @@
 import {
   type FriendProfile,
   countFriendBooks,
+  countNewNotifications,
+  listBoscoFeed,
   listLoans,
   listMutualFriendCounts,
   listOpenInvites,
@@ -9,17 +11,18 @@ import {
 } from '@libresca/data';
 import type { Metadata } from 'next';
 import { groupLoans } from '@libresca/domain';
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { Button, ButtonLink } from '@/components/button';
 import { CanopyHeader } from '@/components/canopy-header';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
 import { inputClasses } from '../add/form-field';
 import { answerRequest, askFriendship, leaveFriendship } from './actions';
 import { Avatar } from '@/components/avatar';
+import { RatingNumber } from '@/components/mushroom-rating';
 import { Invites } from './invites';
 import { RemoveFriend } from './remove-friend';
 
@@ -76,17 +79,20 @@ export default async function FriendsPage({
   searchParams: Promise<{ q?: string; joined?: string }>;
 }) {
   const t = await getTranslations('friends');
+  const format = await getFormatter();
   const { q, joined } = await searchParams;
   const query = (q ?? '').trim().slice(0, 80);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [bosco, invites, found, books, mutual, loans] = await Promise.all([
+  const [bosco, invites, found, books, mutual, loans, fireflies, feed] = await Promise.all([
     userId ? listOwnFriends(client, userId) : null,
     listOpenInvites(client),
     query.length >= 2 ? searchProfiles(client, query) : null,
     countFriendBooks(client),
     listMutualFriendCounts(client),
     listLoans(client),
+    countNewNotifications(client),
+    listBoscoFeed(client),
   ]);
   const loanGroups = loans && userId ? groupLoans(loans, userId) : null;
 
@@ -94,6 +100,16 @@ export default async function FriendsPage({
     <AppShell>
       <CanopyHeader title={t('title')} subtitle={t('subtitle', { count: bosco?.friends.length ?? 0 })} />
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <Link
+          href="/notifications"
+          className="inline-flex min-h-[2.75rem] items-center gap-2 self-end rounded-pill border-(length:--border-ink) border-border bg-surface-raised px-3 type-label text-text"
+        >
+          <span
+            aria-hidden
+            className={`size-[0.75rem] rounded-pill border-(length:--border-ink) border-border ${fireflies > 0 ? 'bg-honey' : 'bg-surface'}`}
+          />
+          {t('fireflies', { count: fireflies })}
+        </Link>
         {joined && (
           <p role="status" className="type-body-strong text-success">
             {t('joined')}
@@ -248,6 +264,38 @@ export default async function FriendsPage({
                     </Person>
                   ))}
                 </ul>
+              </section>
+            )}
+
+            {bosco.friends.length > 0 && feed && (
+              <section aria-labelledby="feed-heading" className="flex flex-col gap-3">
+                <h2 id="feed-heading" className="type-heading text-text">
+                  {t('feed.heading')}
+                </h2>
+                {feed.length === 0 ? (
+                  <p className="type-body text-text-muted">{t('feed.empty')}</p>
+                ) : (
+                  <ul className="flex flex-col divide-y divide-border">
+                    {feed.map((item) => (
+                      <li key={item.readingId}>
+                        <Link href={`/books/${item.workId}`} className="flex items-start gap-3 py-3 text-text">
+                          <Avatar name={item.userName} />
+                          <span className="flex min-w-[0] flex-1 flex-col gap-1">
+                            <span className="type-body wrap-break-word">
+                              {t(`feed.${item.status}`, { name: item.userName, title: item.title })}
+                            </span>
+                            <span className="flex flex-wrap items-center gap-x-3 type-small text-text-muted">
+                              {item.status === 'read' && item.ratingQuarter !== null && (
+                                <RatingNumber ratingQuarter={item.ratingQuarter} />
+                              )}
+                              <time dateTime={item.happenedAt}>{format.relativeTime(new Date(item.happenedAt))}</time>
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
             )}
           </>

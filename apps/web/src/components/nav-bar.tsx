@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
 
 import { buttonClasses } from './button';
 import { BoscoIcon, MicelioIcon, ScanIcon, TanaIcon, UserIcon } from './icons';
@@ -16,7 +15,7 @@ const tab =
  * desktop with "Aggiungi un libro". Tana, Bosco (F2.1), Scansiona, Micelio and Tu. The
  * Micelio opens the spores (F2.6) until the recommendations of F3 arrive.
  */
-export function NavBar() {
+export function NavBar({ newFireflies = 0 }: { newFireflies?: number }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const inTana = pathname === '/' || pathname.startsWith('/books') || pathname.startsWith('/shelves');
@@ -39,8 +38,17 @@ export function NavBar() {
         </li>
         <li>
           <Link href="/friends" aria-current={current(pathname.startsWith('/friends'))} className={tab}>
-            <BoscoIcon />
+            <span className="relative">
+              <BoscoIcon />
+              {newFireflies > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -top-[0.125rem] -right-[0.25rem] size-[0.625rem] rounded-pill border-(length:--border-ink) border-border bg-honey"
+                />
+              )}
+            </span>
             {t('bosco')}
+            {newFireflies > 0 && <span className="sr-only">{t('newFireflies', { count: newFireflies })}</span>}
           </Link>
         </li>
         <li className="lg:hidden">
@@ -70,15 +78,5 @@ export function NavBar() {
         </li>
       </ul>
     </nav>
-  );
-}
-
-/** A page of the app with the navigation: room at the bottom on a phone for the bar. */
-export function AppShell({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-dvh flex-col pb-[6rem] lg:pb-[0]">
-      <NavBar />
-      {children}
-    </div>
   );
 }

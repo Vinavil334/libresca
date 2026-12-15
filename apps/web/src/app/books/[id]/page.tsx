@@ -24,7 +24,7 @@ import { ButtonLink } from '@/components/button';
 import { CanopyHeader } from '@/components/canopy-header';
 import { BackIcon } from '@/components/icons';
 import { Mushroom } from '@/components/mushroom-rating';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { StatusPill } from '@/components/status-pill';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';

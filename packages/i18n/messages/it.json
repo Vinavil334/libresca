@@ -392,7 +392,8 @@
     "me": "Tu",
     "add": "Aggiungi un libro",
     "bosco": "Bosco",
-    "micelio": "Micelio"
+    "micelio": "Micelio",
+    "newFireflies": "{count, plural, one {# lucciola nuova} other {# lucciole nuove}}"
   },
   "statusPill": {
     "want": "Dispensa",
@@ -707,6 +708,14 @@
       "open": "Vai ai prestiti",
       "knocking": "{count, plural, one {Un amico bussa alla tana: ti chiede un libro.} other {# richieste di prestito aspettano una risposta.}}",
       "answer": "Rispondi"
+    },
+    "fireflies": "{count, plural, =0 {Lucciole} one {# lucciola nuova} other {# lucciole nuove}}",
+    "feed": {
+      "heading": "Cosa succede nel Bosco",
+      "empty": "Ancora niente: quando i tuoi amici cominciano o finiscono un libro, lo vedi qui.",
+      "read": "{name} ha finito «{title}»",
+      "reading": "{name} ha cominciato «{title}»",
+      "want": "{name} ha messo «{title}» in Dispensa"
     }
   },
   "visibility": {
@@ -931,5 +940,30 @@
     "empty": "Per ora nessun desiderio senza doppioni. Con il Micelio arriveranno anche i libri che potrebbero piacere a {name}.",
     "dear": "ci tiene molto",
     "error": "Non riusciamo a leggere i desideri adesso. Riprova tra un momento."
+  },
+  "fireflies": {
+    "title": "Lucciole",
+    "subtitle": "le tue notifiche · {count, plural, =0 {nessuna nuova} one {# nuova} other {# nuove}}",
+    "markSeen": "Segna come viste",
+    "fresh": "Nuove",
+    "earlier": "Prima",
+    "empty": "Nessuna lucciola per ora. Si accendono quando un amico ti cerca, ti presta un libro o ti manda una spora.",
+    "reply": "Rispondi",
+    "open": "Apri",
+    "error": "Non riusciamo a leggere le lucciole adesso. Riprova tra un momento.",
+    "failed": "Non è andata. Riprova tra un momento.",
+    "someone": "Qualcuno",
+    "kinds": {
+      "friend_request": "{name} bussa al tuo Bosco: vorrebbe essere tuo amico.",
+      "friend_accepted": "{name} ha detto di sì: ora siete amici.",
+      "friend_joined": "{name} è entrato con il tuo invito: ora siete amici.",
+      "loan_request": "{name} ti chiede «{title}».",
+      "loan_accepted": "{name} ti presta «{title}»: mettetevi d'accordo per prenderlo.",
+      "loan_lent": "{name} ti ha prestato «{title}».",
+      "loan_reminder": "{name} chiede: come va con «{title}»? Nessuna fretta.",
+      "loan_calm": "«{title}» è da {name}{months, plural, =0 {} one { da # mese} other { da # mesi}}. Nessuna fretta: se vuoi, puoi ricordarglielo.",
+      "spore": "{name} ti ha mandato una spora: «{title}».",
+      "spore_thanks": "{name} ti dice grazie per «{title}»."
+    }
   }
 }

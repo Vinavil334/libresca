@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 import { BookCover } from '@/components/book-cover';
 import { CanopyHeader } from '@/components/canopy-header';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 

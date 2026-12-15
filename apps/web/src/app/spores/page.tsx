@@ -6,7 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { CanopyHeader } from '@/components/canopy-header';
-import { AppShell } from '@/components/nav-bar';
+import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
 import { SporeActions } from './spore-actions';

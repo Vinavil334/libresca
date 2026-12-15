@@ -146,3 +146,11 @@ export {
   listGiftIdeas,
   saveWish,
 } from './wishes';
+export {
+  type FeedItem,
+  type Notification,
+  countNewNotifications,
+  listBoscoFeed,
+  listNotifications,
+  markNotificationsSeen,
+} from './notifications';
