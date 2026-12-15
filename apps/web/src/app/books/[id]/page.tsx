@@ -4,6 +4,7 @@ import {
   listLoans,
   listOwnFriends,
   getOwnSharing,
+  getOwnWish,
   getWork,
   listOwnCopies,
   listOwnReadings,
@@ -32,6 +33,7 @@ import { Bosco } from './bosco';
 import { OwnCopies } from './own-copies';
 import { OwnReadings } from './own-readings';
 import { OwnShelves } from './own-shelves';
+import { OwnWish } from './own-wish';
 import { ReceivedSpores } from './received-spores';
 import { SendSpore } from './send-spore';
 
@@ -68,7 +70,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   const languageName = (code: string | null) => (code ? (languageNames.of(code) ?? code) : null);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [copies, readings, shelves, onShelves, sharing, bosco, loans, myBosco, spores] = await Promise.all([
+  const [copies, readings, shelves, onShelves, sharing, bosco, loans, myBosco, spores, wish] = await Promise.all([
     listOwnCopies(client, work.id),
     listOwnReadings(client, work.id),
     listOwnShelves(client),
@@ -78,6 +80,7 @@ export default async function BookPage({ params, searchParams }: Props) {
     listLoans(client),
     userId ? listOwnFriends(client, userId) : null,
     listSpores(client),
+    getOwnWish(client, work.id),
   ]);
   const copyIds = new Set(copies.map((copy) => copy.id));
   const copyLoans = (loans ?? []).filter((loan) => copyIds.has(loan.copy_id));
@@ -224,6 +227,7 @@ export default async function BookPage({ params, searchParams }: Props) {
           defaultVisibility={visibility}
           loans={copyLoans}
           friends={friendChoices}
+          wish={<OwnWish workId={work.id} wish={wish} defaultVisibility={visibility} />}
         />
         <OwnReadings
           workId={work.id}

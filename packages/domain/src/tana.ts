@@ -47,6 +47,11 @@ export interface TanaShelfRow {
   work: TanaWork;
 }
 
+export interface TanaWishRow {
+  created_at: string;
+  work: TanaWork;
+}
+
 export interface TanaBook {
   workId: string;
   title: string;
@@ -69,6 +74,8 @@ export interface TanaBook {
   /** When the book first entered the Tana. */
   addedAt: string;
   shelfIds: string[];
+  /** Among the wishes: "Lo vorrei" (F2.7). */
+  wished: boolean;
 }
 
 /**
@@ -79,15 +86,22 @@ export function buildTana(
   copies: TanaCopyRow[],
   readings: TanaReadingRow[],
   shelfItems: TanaShelfRow[] = [],
+  wishes: TanaWishRow[] = [],
 ): TanaBook[] {
   const works = new Map<
     string,
-    { work: TanaWork; copies: TanaCopyRow[]; readings: TanaReadingRow[]; shelves: TanaShelfRow[] }
+    {
+      work: TanaWork;
+      copies: TanaCopyRow[];
+      readings: TanaReadingRow[];
+      shelves: TanaShelfRow[];
+      wishes: TanaWishRow[];
+    }
   >();
   const entry = (work: TanaWork) => {
     let found = works.get(work.id);
     if (!found) {
-      found = { work, copies: [], readings: [], shelves: [] };
+      found = { work, copies: [], readings: [], shelves: [], wishes: [] };
       works.set(work.id, found);
     }
     return found;
@@ -95,8 +109,9 @@ export function buildTana(
   for (const copy of copies) entry(copy.work).copies.push(copy);
   for (const reading of readings) entry(reading.work).readings.push(reading);
   for (const item of shelfItems) entry(item.work).shelves.push(item);
+  for (const wish of wishes) entry(wish.work).wishes.push(wish);
 
-  return [...works.values()].map(({ work, copies: owned, readings: read, shelves }) => {
+  return [...works.values()].map(({ work, copies: owned, readings: read, shelves, wishes: wished }) => {
     const sorted = sortReadings(read);
     const withCover = (editionId: string | null) =>
       work.editions.find((edition) => edition.id === editionId && edition.cover_source !== null);
@@ -119,8 +134,9 @@ export function buildTana(
       readCount: finished.length,
       ratingQuarter: sorted.find((reading) => reading.rating_quarter !== null)?.rating_quarter ?? null,
       lastFinishedOn: finished.find((reading) => reading.finished_on !== null)?.finished_on ?? null,
-      addedAt: [...owned, ...read, ...shelves].map((row) => row.created_at).sort()[0] ?? '',
+      addedAt: [...owned, ...read, ...shelves, ...wished].map((row) => row.created_at).sort()[0] ?? '',
       shelfIds: [...new Set(shelves.map((item) => item.shelf_id))],
+      wished: wished.length > 0,
     };
   });
 }
@@ -170,9 +186,9 @@ export function editionCoverUrl(edition: Omit<CoverEdition, 'id'> | null, supaba
   return coverUrl(source, edition.cover_id);
 }
 
-/** Filter chips: four on readings, two on copies (SCHERMATE_TANA.md). */
+/** Filter chips: four on readings, three on copies (SCHERMATE_TANA.md), wishes among them (F2.7). */
 export const tanaReadingFilters = ['reading', 'read', 'want', 'abandoned'] as const;
-export const tanaCopyFilters = ['owned', 'lendable'] as const;
+export const tanaCopyFilters = ['owned', 'lendable', 'wished'] as const;
 export const tanaFilters = [...tanaReadingFilters, ...tanaCopyFilters] as const;
 export type TanaFilter = (typeof tanaFilters)[number];
 
@@ -199,6 +215,8 @@ function hasFilter(book: TanaBook, filter: TanaFilter): boolean {
       return book.copies > 0;
     case 'lendable':
       return book.lendable;
+    case 'wished':
+      return book.wished;
   }
 }
 

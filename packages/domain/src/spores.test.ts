@@ -24,6 +24,7 @@ const entry = (over: Partial<BoscoEntry>): BoscoEntry => ({
   readCount: 0,
   ratingQuarter: null,
   review: null,
+  wishes: false,
   ...over,
 });
 

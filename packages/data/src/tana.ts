@@ -3,6 +3,7 @@ import {
   type TanaCopyRow,
   type TanaReadingRow,
   type TanaShelfRow,
+  type TanaWishRow,
   type TanaWork,
   buildTana,
   editionsWithoutCover,
@@ -49,10 +50,13 @@ export async function readAll<T>(
 }
 
 /** The rows behind the caller's Tana. RLS returns only the caller's rows; `null` when a query fails. */
-async function readOwnTanaRows(
-  client: LibrescaClient,
-): Promise<{ copies: TanaCopyRow[]; readings: TanaReadingRow[]; shelfItems: TanaShelfRow[] } | null> {
-  const [copies, readings, shelfItems] = await Promise.all([
+async function readOwnTanaRows(client: LibrescaClient): Promise<{
+  copies: TanaCopyRow[];
+  readings: TanaReadingRow[];
+  shelfItems: TanaShelfRow[];
+  wishes: TanaWishRow[];
+} | null> {
+  const [copies, readings, shelfItems, wishes] = await Promise.all([
     readAll((from, to) =>
       client
         .from('copies')
@@ -75,23 +79,25 @@ async function readOwnTanaRows(
         .order('work_id')
         .range(from, to),
     ),
+    readAll((from, to) => client.from('wishes').select(`created_at, ${workColumns}`).order('id').range(from, to)),
   ]);
-  if (!copies || !readings || !shelfItems) return null;
+  if (!copies || !readings || !shelfItems || !wishes) return null;
 
   return {
     copies: copies.map(({ edition, ...copy }) => ({ ...copy, edition_id: edition.id, work: toWork(edition.work) })),
     readings: readings.map(({ work, ...reading }) => ({ ...reading, work: toWork(work) })),
     shelfItems: shelfItems.map(({ work, ...item }) => ({ ...item, work: toWork(work) })),
+    wishes: wishes.map(({ work, ...wish }) => ({ ...wish, work: toWork(work) })),
   };
 }
 
 /**
- * The caller's Tana: one book per work they own, read, want to read or keep on a shelf.
+ * The caller's Tana: one book per work they own, read, want to read, keep on a shelf or wish for.
  * `null` when a query fails, so the page can tell an error from an empty Tana.
  */
 export async function listOwnTana(client: LibrescaClient): Promise<TanaBook[] | null> {
   const rows = await readOwnTanaRows(client);
-  return rows && buildTana(rows.copies, rows.readings, rows.shelfItems);
+  return rows && buildTana(rows.copies, rows.readings, rows.shelfItems, rows.wishes);
 }
 
 /** The editions of the caller's books shown without a cover, sorted by id (`editionsWithoutCover`). */

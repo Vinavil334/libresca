@@ -13,7 +13,7 @@ export function VisibilityChoice({
   value,
   onChange,
 }: {
-  kind: 'copy' | 'reading';
+  kind: 'copy' | 'reading' | 'wish';
   value: ShareableVisibility;
   onChange: (value: ShareableVisibility) => void;
 }) {
@@ -21,7 +21,7 @@ export function VisibilityChoice({
   const id = useId();
   return (
     <fieldset className="flex flex-col">
-      <legend className="mb-2 type-label text-text">{t('question')}</legend>
+      <legend className="mb-2 type-label text-text">{t(kind === 'wish' ? 'wishQuestion' : 'question')}</legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {shareableVisibilities.map((visibility) => (
           <label

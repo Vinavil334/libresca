@@ -6,18 +6,28 @@ import {
   type LendResult,
   type LoanRequestResult,
   type ReadingResult,
+  type WishResult,
   addCopy,
   addReading,
   deleteCopy,
   deleteReading,
+  deleteWish,
   lendCopy,
   requestLoan,
+  saveWish,
   updateCopy,
   updateEdition,
   updateReading,
   updateWork,
 } from '@libresca/data';
-import type { CopyInput, EditionEditInput, ManualLoanInput, ReadingInput, WorkEditInput } from '@libresca/domain';
+import type {
+  CopyInput,
+  EditionEditInput,
+  ManualLoanInput,
+  ReadingInput,
+  WishInput,
+  WorkEditInput,
+} from '@libresca/domain';
 import { revalidatePath } from 'next/cache';
 
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -123,4 +133,23 @@ export async function lendOwnCopy(
     revalidatePath('/loans');
   }
   return result;
+}
+
+/** "Lo vorrei" and its changes (F2.7). */
+export async function saveOwnWish(workId: string, input: WishInput): Promise<WishResult> {
+  const result = await saveWish(await createSupabaseServerClient(), workId, input);
+  if (result.ok) {
+    revalidatePath(`/books/${workId}`);
+    revalidatePath('/');
+  }
+  return result;
+}
+
+export async function removeOwnWish(workId: string): Promise<boolean> {
+  const removed = await deleteWish(await createSupabaseServerClient(), workId);
+  if (removed) {
+    revalidatePath(`/books/${workId}`);
+    revalidatePath('/');
+  }
+  return removed;
 }

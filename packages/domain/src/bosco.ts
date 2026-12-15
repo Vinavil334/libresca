@@ -43,11 +43,19 @@ export interface BoscoEntry {
   ratingQuarter: number | null;
   /** The most recent note of a reading, for "una riga delle sue note". */
   review: string | null;
+  /** Among their wishes: "lo desidera · un'idea per un regalo" (F2.7). */
+  wishes: boolean;
+}
+
+export interface BoscoWish {
+  user_id: string;
+  work_id: string;
 }
 
 /**
  * The friends who have a work, by the order of the block: first who can lend it now, then
- * who would lend it but has it out, then who owns it, then who has read it or is reading it; by name within each group.
+ * who would lend it but has it out, then who owns it, then who has read it or is reading it,
+ * then who wishes for it; by name within each group.
  */
 export function boscoForWork(
   workId: string,
@@ -55,6 +63,7 @@ export function boscoForWork(
   readings: readonly BoscoReading[],
   friends: readonly BoscoFriend[],
   locale = 'it',
+  wishes: readonly BoscoWish[] = [],
 ): BoscoEntry[] {
   const collator = new Intl.Collator(locale, { sensitivity: 'base' });
   const entries = friends.flatMap((friend) => {
@@ -62,7 +71,8 @@ export function boscoForWork(
     const read = sortReadings(
       readings.filter((reading) => reading.work_id === workId && reading.user_id === friend.id),
     );
-    if (owned.length === 0 && read.length === 0) return [];
+    const wished = wishes.some((wish) => wish.work_id === workId && wish.user_id === friend.id);
+    if (owned.length === 0 && read.length === 0 && !wished) return [];
     return [
       {
         friend,
@@ -73,10 +83,12 @@ export function boscoForWork(
         readCount: read.filter((reading) => reading.status === 'read').length,
         ratingQuarter: read.find((reading) => reading.rating_quarter !== null)?.rating_quarter ?? null,
         review: read.find((reading) => reading.review)?.review ?? null,
+        wishes: wished,
       },
     ];
   });
-  const rank = (entry: BoscoEntry) => (entry.askableCopyId ? 0 : entry.lendable ? 1 : entry.copies > 0 ? 2 : 3);
+  const rank = (entry: BoscoEntry) =>
+    entry.askableCopyId ? 0 : entry.lendable ? 1 : entry.copies > 0 ? 2 : entry.status ? 3 : 4;
   return entries.sort((a, b) => rank(a) - rank(b) || collator.compare(a.friend.name, b.friend.name));
 }
 

@@ -136,3 +136,13 @@ export {
   listSpores,
   sendSpores,
 } from './spores';
+export {
+  type FriendWishWithWork,
+  type Wish,
+  type WishResult,
+  deleteWish,
+  getOwnWish,
+  listFriendWishes,
+  listGiftIdeas,
+  saveWish,
+} from './wishes';

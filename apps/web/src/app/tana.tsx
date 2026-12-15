@@ -199,6 +199,15 @@ export function Tana({
                 onToggle={() => toggle(filter)}
               />
             ))}
+            {/* On a phone the copy chips stay hidden; the wishes keep a chip of their own (F2.7). */}
+            <span className="contents lg:hidden">
+              <Chip
+                label={tFilters('wished')}
+                count={counts.wished}
+                pressed={filters.includes('wished')}
+                onToggle={() => toggle('wished')}
+              />
+            </span>
           </div>
         </div>
         <div role="group" aria-labelledby="tana-copy-filters" className="hidden flex-col gap-2 lg:flex">

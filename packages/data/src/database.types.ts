@@ -798,6 +798,55 @@ export type Database = {
           },
         ];
       };
+      wishes: {
+        Row: {
+          created_at: string;
+          id: string;
+          note: string | null;
+          priority: number;
+          updated_at: string;
+          user_id: string;
+          visibility: Database['public']['Enums']['visibility'];
+          work_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          priority?: number;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+          work_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          priority?: number;
+          updated_at?: string;
+          user_id?: string;
+          visibility?: Database['public']['Enums']['visibility'];
+          work_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wishes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'wishes_work_id_fkey';
+            columns: ['work_id'];
+            isOneToOne: false;
+            referencedRelation: 'works';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       work_authors: {
         Row: {
           author_id: string;
@@ -948,6 +997,17 @@ export type Database = {
           review: string;
           started_on: string;
           status: Database['public']['Enums']['reading_status'];
+          user_id: string;
+          work_id: string;
+        }[];
+      };
+      friend_wishes: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: string;
+          note: string;
+          priority: number;
           user_id: string;
           work_id: string;
         }[];

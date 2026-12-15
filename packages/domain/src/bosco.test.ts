@@ -47,6 +47,25 @@ describe('boscoForWork', () => {
     });
   });
 
+  it('adds who wishes for it, last', () => {
+    const entries = boscoForWork('citta', copies, readings, friends, 'it', [
+      { user_id: 'elsa', work_id: 'citta' },
+      { user_id: 'nina', work_id: 'barone' },
+      { user_id: 'luca', work_id: 'barone' },
+    ]);
+    expect(entries.map((entry) => [entry.friend.id, entry.wishes])).toEqual([
+      ['marta', false],
+      ['nina', false],
+      ['luca', false],
+      ['elsa', true],
+    ]);
+    const barone = boscoForWork('barone', copies, readings, friends, 'it', [{ user_id: 'luca', work_id: 'barone' }]);
+    expect(barone.map((entry) => [entry.friend.id, entry.copies, entry.wishes])).toEqual([
+      ['nina', 1, false],
+      ['luca', 0, true],
+    ]);
+  });
+
   it('is empty when no friend has the book', () => {
     expect(boscoForWork('lezioni', copies, readings, friends)).toEqual([]);
   });

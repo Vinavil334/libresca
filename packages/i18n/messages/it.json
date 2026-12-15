@@ -232,7 +232,8 @@
         "failed": "Non siamo riusciti a mandarla. Riprova tra un momento."
       },
       "openLoans": "La ritrovi in Prestiti.",
-      "alreadyAsked": "L'hai chiesto a {name}: aspetta la risposta in Prestiti."
+      "alreadyAsked": "L'hai chiesto a {name}: aspetta la risposta in Prestiti.",
+      "wishes": "Lo desidera · un'idea per un regalo"
     }
   },
   "copies": {
@@ -417,7 +418,8 @@
       "want": "Dispensa",
       "abandoned": "Messi da parte",
       "owned": "Ce l'ho",
-      "lendable": "Si può prestare"
+      "lendable": "Si può prestare",
+      "wished": "Desideri"
     },
     "orderLabel": "Ordine",
     "orders": {
@@ -431,7 +433,7 @@
     "shown": "{shown} su {total}",
     "notOwned": "non ce l'hai",
     "noResults": {
-      "title": "{filter, select, reading {Nessun libro in lettura} read {Nessun libro letto} want {Nessun libro in Dispensa} abandoned {Nessun libro messo da parte} owned {Nessun libro che hai} lendable {Nessun libro da prestare} many {Nessun libro con questi filtri} other {Nessun libro}}",
+      "title": "{filter, select, reading {Nessun libro in lettura} read {Nessun libro letto} want {Nessun libro in Dispensa} abandoned {Nessun libro messo da parte} owned {Nessun libro che hai} lendable {Nessun libro da prestare} wished {Nessun desiderio} many {Nessun libro con questi filtri} other {Nessun libro}}",
       "query": " con «{query}»",
       "textRead": "Forse non l'hai ancora segnato come letto, oppure non è nella tua Tana.",
       "text": "Forse non è nella tua Tana, oppure è segnato in un altro modo.",
@@ -720,7 +722,12 @@
       "private": "Per gli amici non c'è. Il Micelio non la usa per i loro consigli."
     },
     "onlyYou": "Solo tu",
-    "notLendablePrivate": "Con «Solo tu» nessuno può chiedertela in prestito."
+    "notLendablePrivate": "Con «Solo tu» nessuno può chiedertela in prestito.",
+    "wish": {
+      "friends": "Lo vedono tra i tuoi desideri, per un regalo senza doppioni.",
+      "private": "Resta un promemoria per te. Per gli amici non c'è."
+    },
+    "wishQuestion": "Chi lo vede?"
   },
   "friendTana": {
     "title": "La Tana di {name}",
@@ -741,7 +748,15 @@
     "clear": "Togli i filtri",
     "empty": "{name} non condivide ancora nessun libro con gli amici.",
     "onlyShared": "Vedi solo quello che {name} condivide con gli amici.",
-    "error": "Non riusciamo a leggere questa Tana adesso. Riprova tra un momento."
+    "error": "Non riusciamo a leggere questa Tana adesso. Riprova tra un momento.",
+    "sides": {
+      "label": "La Tana o i desideri di {name}",
+      "tana": "La sua Tana",
+      "wishes": "I suoi desideri"
+    },
+    "gifts": "Idee regalo",
+    "wishesEmpty": "{name} non ha ancora desideri da mostrarti.",
+    "dear": "ci tiene molto"
   },
   "loans": {
     "title": "Prestiti",
@@ -885,5 +900,36 @@
       "heading": "Spore per questo libro"
     },
     "privacyAll": "Chi te le manda vede quando le metti in Dispensa, quando le finisci e il tuo grazie. «Non fa per me» resta tra te e la spora."
+  },
+  "wishes": {
+    "want": "Lo vorrei",
+    "heading": "Lo vorresti",
+    "text": "È tra i tuoi desideri.",
+    "dear": "ci tieni molto",
+    "noteLabel": "Una nota per chi ti fa un regalo",
+    "noteHint": "Facoltativa: un'edizione, una traduzione, la copertina rigida.",
+    "dearLabel": "Ci tengo molto",
+    "save": "Salva",
+    "add": "Mettilo tra i desideri",
+    "cancel": "Annulla",
+    "edit": "Modifica",
+    "remove": "Toglilo dai desideri",
+    "added": "Messo tra i desideri.",
+    "fulfilled": "Quando dici «Ce l'ho», esce dai desideri.",
+    "errors": {
+      "note_too_long": "La nota è troppo lunga: 500 caratteri al massimo.",
+      "visibility": "Scegli chi lo vede.",
+      "failed": "Non siamo riusciti a salvarlo. Riprova tra un momento."
+    }
+  },
+  "gifts": {
+    "title": "Un regalo per {name}",
+    "subtitle": "idee senza doppioni",
+    "back": "La Tana di {name}",
+    "heading": "I suoi desideri",
+    "rule": "Restano fuori i libri che {name} ha o ha già letto, tra quelli che mostra agli amici. {name} non vede che stai cercando un regalo.",
+    "empty": "Per ora nessun desiderio senza doppioni. Con il Micelio arriveranno anche i libri che potrebbero piacere a {name}.",
+    "dear": "ci tiene molto",
+    "error": "Non riusciamo a leggere i desideri adesso. Riprova tra un momento."
   }
 }
