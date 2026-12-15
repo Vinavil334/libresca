@@ -1,0 +1,301 @@
+[
+  {
+    "name": "similar taste and lenders",
+    "input": {
+      "userId": "me",
+      "ownReadings": [
+        {
+          "work_id": "x",
+          "status": "read",
+          "rating_quarter": 20
+        },
+        {
+          "work_id": "y",
+          "status": "read",
+          "rating_quarter": 6
+        },
+        {
+          "work_id": "z",
+          "status": "read",
+          "rating_quarter": 18
+        },
+        {
+          "work_id": "pantry",
+          "status": "want",
+          "rating_quarter": null
+        },
+        {
+          "work_id": "gone",
+          "status": "abandoned",
+          "rating_quarter": null
+        }
+      ],
+      "friendReadings": [
+        {
+          "user_id": "ada",
+          "work_id": "x",
+          "status": "read",
+          "rating_quarter": 20
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "x",
+          "status": "read",
+          "rating_quarter": 6
+        },
+        {
+          "user_id": "ada",
+          "work_id": "y",
+          "status": "read",
+          "rating_quarter": 6
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "y",
+          "status": "read",
+          "rating_quarter": 20
+        },
+        {
+          "user_id": "ada",
+          "work_id": "z",
+          "status": "read",
+          "rating_quarter": 18
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "z",
+          "status": "read",
+          "rating_quarter": 8
+        },
+        {
+          "user_id": "ada",
+          "work_id": "seta",
+          "status": "read",
+          "rating_quarter": 18
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "stoner",
+          "status": "read",
+          "rating_quarter": 18
+        },
+        {
+          "user_id": "carla",
+          "work_id": "stoner",
+          "status": "read",
+          "rating_quarter": 17
+        },
+        {
+          "user_id": "ada",
+          "work_id": "pantry",
+          "status": "read",
+          "rating_quarter": 16
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "pantry",
+          "status": "read",
+          "rating_quarter": 19
+        },
+        {
+          "user_id": "ada",
+          "work_id": "gone",
+          "status": "read",
+          "rating_quarter": 20
+        },
+        {
+          "user_id": "ada",
+          "work_id": "meh",
+          "status": "read",
+          "rating_quarter": 9
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "reread",
+          "status": "read",
+          "rating_quarter": 12
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "reread",
+          "status": "read",
+          "rating_quarter": 20
+        },
+        {
+          "user_id": "dario",
+          "work_id": "hidden",
+          "status": "read",
+          "rating_quarter": 20
+        },
+        {
+          "user_id": "ada",
+          "work_id": "spored",
+          "status": "read",
+          "rating_quarter": 20
+        },
+        {
+          "user_id": "carla",
+          "work_id": "unrated",
+          "status": "reading",
+          "rating_quarter": null
+        }
+      ],
+      "friendCopies": [
+        {
+          "owner_id": "carla",
+          "work_id": "stoner",
+          "is_lendable": true,
+          "on_loan": false
+        },
+        {
+          "owner_id": "ada",
+          "work_id": "seta",
+          "is_lendable": true,
+          "on_loan": true
+        },
+        {
+          "owner_id": "bruno",
+          "work_id": "pantry",
+          "is_lendable": true,
+          "on_loan": false
+        },
+        {
+          "owner_id": "dario",
+          "work_id": "seta",
+          "is_lendable": true,
+          "on_loan": false
+        }
+      ],
+      "helpingFriends": ["ada", "bruno", "carla"],
+      "excludedWorks": ["spored"]
+    },
+    "expected": [
+      {
+        "workId": "pantry",
+        "score": 2.019,
+        "reasons": [
+          {
+            "type": "friend_loved",
+            "friend_id": "bruno",
+            "rating_quarter": 19,
+            "similar_taste": false
+          },
+          {
+            "type": "friends_loved",
+            "count": 1
+          },
+          {
+            "type": "available_from",
+            "friend_id": "bruno"
+          }
+        ]
+      },
+      {
+        "workId": "stoner",
+        "score": 1.874,
+        "reasons": [
+          {
+            "type": "friend_loved",
+            "friend_id": "bruno",
+            "rating_quarter": 18,
+            "similar_taste": false
+          },
+          {
+            "type": "friends_loved",
+            "count": 1
+          },
+          {
+            "type": "available_from",
+            "friend_id": "carla"
+          }
+        ]
+      },
+      {
+        "workId": "seta",
+        "score": 1.476,
+        "reasons": [
+          {
+            "type": "friend_loved",
+            "friend_id": "ada",
+            "rating_quarter": 18,
+            "similar_taste": true
+          }
+        ]
+      },
+      {
+        "workId": "reread",
+        "score": 0.462,
+        "reasons": [
+          {
+            "type": "friend_loved",
+            "friend_id": "bruno",
+            "rating_quarter": 16,
+            "similar_taste": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "no own ratings",
+    "input": {
+      "userId": "me",
+      "ownReadings": [],
+      "friendReadings": [
+        {
+          "user_id": "ada",
+          "work_id": "a",
+          "status": "read",
+          "rating_quarter": 18
+        },
+        {
+          "user_id": "ada",
+          "work_id": "b",
+          "status": "read",
+          "rating_quarter": 14
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "a",
+          "status": "read",
+          "rating_quarter": 10
+        },
+        {
+          "user_id": "bruno",
+          "work_id": "c",
+          "status": "read",
+          "rating_quarter": 20
+        }
+      ],
+      "friendCopies": [],
+      "helpingFriends": ["ada", "bruno"],
+      "limit": 2
+    },
+    "expected": [
+      {
+        "workId": "c",
+        "score": 2.619,
+        "reasons": [
+          {
+            "type": "friend_loved",
+            "friend_id": "bruno",
+            "rating_quarter": 20,
+            "similar_taste": false
+          }
+        ]
+      },
+      {
+        "workId": "a",
+        "score": -0.603,
+        "reasons": [
+          {
+            "type": "friend_loved",
+            "friend_id": "ada",
+            "rating_quarter": 18,
+            "similar_taste": false
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -4,10 +4,12 @@ import {
   type MicelioCopy,
   type MicelioInput,
   type MicelioReading,
+  freshCandidates,
   residualRatings,
   socialRecommendations,
   tasteAffinity,
 } from './micelio';
+import fixtures from './micelio.fixtures.json';
 
 const me = 'me';
 const read = (user_id: string, work_id: string, rating_quarter: number | null): MicelioReading => ({
@@ -176,5 +178,53 @@ describe('socialRecommendations', () => {
       limit: 1,
     });
     expect(result.map((r) => r.workId)).toEqual(['many']);
+  });
+});
+
+describe('shared fixtures', () => {
+  // ml/ runs the same cases against the Python port of M0: both must give these lists.
+  it.each(fixtures)('$name', ({ input, expected }) => {
+    expect(
+      socialRecommendations({
+        ...input,
+        helpingFriends: new Set(input.helpingFriends),
+      } as unknown as MicelioInput),
+    ).toEqual(expected);
+  });
+});
+
+describe('freshCandidates', () => {
+  const loved = (friend_id: string) => ({ type: 'friend_loved', friend_id, rating_quarter: 18, similar_taste: true });
+
+  it('keeps the night list in order, with the reasons it understands', () => {
+    const result = freshCandidates(
+      [
+        { work_id: 'b', score: 1, reasons: [loved('ada'), { type: 'mystery' }, { type: 'in_pantry' }] },
+        { work_id: 'a', score: 2, reasons: [loved('ada')] },
+      ],
+      { ownReadings: [], friendIds: new Set(['ada']) },
+    );
+    expect(result).toEqual([
+      { workId: 'a', score: 2, reasons: [loved('ada')] },
+      { workId: 'b', score: 1, reasons: [loved('ada'), { type: 'in_pantry' }] },
+    ]);
+  });
+
+  it('drops what was read or excluded since, and reasons about people who are no longer friends', () => {
+    const result = freshCandidates(
+      [
+        { work_id: 'read', score: 3, reasons: [loved('ada')] },
+        { work_id: 'spored', score: 3, reasons: [loved('ada')] },
+        { work_id: 'gone', score: 3, reasons: [loved('bruno')] },
+        { work_id: 'lend', score: 1, reasons: [loved('ada'), { type: 'available_from', friend_id: 'bruno' }] },
+        { work_id: 'broken', score: 1, reasons: 'not a list' },
+      ],
+      {
+        ownReadings: [{ work_id: 'read', status: 'reading' }],
+        friendIds: new Set(['ada']),
+        excludedWorks: ['spored'],
+      },
+    );
+    expect(result).toEqual([{ workId: 'lend', score: 1, reasons: [loved('ada')] }]);
   });
 });

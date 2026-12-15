@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-import { type TestAccount, createAccount, deleteAccount, deleteWork, signIn, signInClient } from './support/accounts';
+import {
+  type TestAccount,
+  createAccount,
+  deleteAccount,
+  deleteWork,
+  signIn,
+  signInClient,
+  writeRecoCandidates,
+} from './support/accounts';
 
 const token = () => `micelio${Math.random().toString(36).slice(2, 8)}`;
 
@@ -101,6 +109,54 @@ test.describe('micelio', () => {
         { event: 'shown', surface: 'micelio', model_version: 'm0-social-1' },
         { event: 'opened', surface: 'micelio', model_version: null },
       ]);
+  });
+
+  test('shows the list grown overnight, checked against today', async ({ context, page, baseURL }) => {
+    // The night's list: one book Bruno loved, one Carla's (she is still a friend, but the
+    // reason naming a stranger is dropped), and one Ada has started since.
+    const [lovedId, mehId, hiddenId] = workIds;
+    const adaClient = (await signInClient(ada)).client;
+    expect((await adaClient.from('readings').insert({ work_id: mehId!, status: 'reading' })).error).toBeNull();
+    await writeRecoCandidates([
+      {
+        user_id: ada.id,
+        work_id: hiddenId!,
+        score: 3,
+        reasons: [{ type: 'friend_loved', friend_id: carla.id, rating_quarter: 20, similar_taste: true }],
+        model_version: 'm0-social-1',
+      },
+      {
+        user_id: ada.id,
+        work_id: mehId!,
+        score: 2,
+        reasons: [{ type: 'friend_loved', friend_id: bruno.id, rating_quarter: 16, similar_taste: false }],
+        model_version: 'm0-social-1',
+      },
+      {
+        user_id: ada.id,
+        work_id: lovedId!,
+        score: 1,
+        reasons: [
+          { type: 'friend_loved', friend_id: bruno.id, rating_quarter: 19, similar_taste: false },
+          { type: 'available_from', friend_id: 'aaaaaaaa-0000-0000-0000-00000000dead' },
+        ],
+        model_version: 'm0-social-1',
+      },
+    ]);
+
+    await signIn(context, ada, baseURL!);
+    await page.goto('/micelio');
+    await expect(page.getByText('cresciuti stanotte dai libri che gli amici hanno amato')).toBeVisible();
+    const cards = page
+      .getByRole('main')
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('link') });
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0).getByRole('link', { name: hidden })).toBeVisible();
+    await expect(cards.nth(0).getByText(`${carlaName}, che ha gusti simili ai tuoi`, { exact: false })).toBeVisible();
+    await expect(cards.nth(1).getByRole('link', { name: loved })).toBeVisible();
+    await expect(cards.nth(1).getByText('si può prestare', { exact: false })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: meh })).toHaveCount(0);
   });
 
   test('says it is still growing when there is nothing to recommend', async ({ context, page, baseURL }) => {

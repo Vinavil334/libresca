@@ -204,3 +204,74 @@ export function socialRecommendations(input: MicelioInput): Recommendation[] {
     .sort((a, b) => b.score - a.score || a.workId.localeCompare(b.workId))
     .slice(0, input.limit ?? 20);
 }
+
+/** A row of `reco_candidates`, as the nightly job wrote it. */
+export interface StoredCandidate {
+  work_id: string;
+  score: number;
+  reasons: unknown;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The reasons of a stored candidate that the app understands; anything else is dropped. */
+export function parseMicelioReasons(value: unknown): MicelioReason[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item): MicelioReason[] => {
+    if (!isRecord(item)) return [];
+    switch (item.type) {
+      case 'friend_loved':
+        return typeof item.friend_id === 'string' && typeof item.rating_quarter === 'number'
+          ? [
+              {
+                type: 'friend_loved',
+                friend_id: item.friend_id,
+                rating_quarter: item.rating_quarter,
+                similar_taste: item.similar_taste === true,
+              },
+            ]
+          : [];
+      case 'friends_loved':
+        return typeof item.count === 'number' && item.count > 0 ? [{ type: 'friends_loved', count: item.count }] : [];
+      case 'available_from':
+        return typeof item.friend_id === 'string' ? [{ type: 'available_from', friend_id: item.friend_id }] : [];
+      case 'in_pantry':
+        return [{ type: 'in_pantry' }];
+      default:
+        return [];
+    }
+  });
+}
+
+/**
+ * The nightly candidates, checked against today: a book read, started or set aside since
+ * the night, a spore received or a dismissal leave the list; a reason that names someone
+ * who is no longer a friend is dropped, and without "friend_loved" the book goes too, since
+ * every recommendation needs a reason the user can see.
+ */
+export function freshCandidates(
+  rows: readonly StoredCandidate[],
+  {
+    ownReadings,
+    friendIds,
+    excludedWorks = [],
+  }: {
+    ownReadings: readonly Pick<MicelioReading, 'work_id' | 'status'>[];
+    friendIds: ReadonlySet<string>;
+    excludedWorks?: Iterable<string>;
+  },
+): Recommendation[] {
+  const excluded = new Set(excludedWorks);
+  for (const reading of ownReadings) if (doneStatuses.has(reading.status)) excluded.add(reading.work_id);
+  return rows
+    .flatMap((row): Recommendation[] => {
+      if (excluded.has(row.work_id)) return [];
+      const reasons = parseMicelioReasons(row.reasons).filter(
+        (reason) => !('friend_id' in reason) || friendIds.has(reason.friend_id),
+      );
+      if (!reasons.some((reason) => reason.type === 'friend_loved')) return [];
+      return [{ workId: row.work_id, score: row.score, reasons: reasons.slice(0, 3) }];
+    })
+    .sort((a, b) => b.score - a.score || a.workId.localeCompare(b.workId));
+}

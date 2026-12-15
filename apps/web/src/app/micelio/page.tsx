@@ -138,7 +138,9 @@ export default async function MicelioPage() {
               <h2 id="micelio-heading" className="type-heading text-text">
                 {t('list.heading')}
               </h2>
-              <p className="type-small text-text-muted">{t('list.subtitle')}</p>
+              <p className="type-small text-text-muted">
+                {t(micelio.grownOvernight ? 'list.subtitleNight' : 'list.subtitle')}
+              </p>
             </div>
             <ul className="flex flex-col gap-4">
               {recommendations.map((item) => (

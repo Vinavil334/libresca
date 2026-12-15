@@ -172,7 +172,10 @@ Regole che costano poco ora e risparmiano una riscrittura dopo. Motivazioni in [
 - La regola che decide la pagina (login, attesa, app) è `redirectFor` in `packages/domain/src/access.ts`; nel web la applica `apps/web/src/proxy.ts` a ogni richiesta, verificando il token con `getClaims()`. Le policy usano `private.is_active()`.
 - Il primo account si attiva a mano dal SQL Editor di Supabase: `select private.activate_profile('email@esempio.it');`. La funzione non è eseguibile dall'API.
 - Tutte le tabelle hanno RLS attiva; la `secret key` di Supabase non arriva mai al browser.
-- Il worker `ml/` usa un ruolo Postgres dedicato, con scrittura limitata alle tabelle del recommender, non la chiave di servizio.
+- Il worker `ml/` usa un ruolo Postgres dedicato, `micelio_worker`, non la chiave di servizio. Il ruolo non legge nessuna tabella: chiama solo le funzioni dello schema `micelio` (non esposto dall'API), che danno le colonne che servono e scrivono solo `reco_candidates` (F3.2). Nasce senza login; per accendere il job notturno (`.github/workflows/micelio.yml`) il proprietario del progetto, una volta sola:
+  1. nel SQL Editor del progetto remoto lancia `alter role micelio_worker with login password '…';` con una password lunga e casuale;
+  2. salva in GitHub, tra i segreti della repo, `MICELIO_DATABASE_URL` con la stringa del pooler in modalità sessione e l'utente `micelio_worker.<project-ref>`: `postgresql://micelio_worker.<project-ref>:<password>@<host del pooler>:5432/postgres`.
+  Senza il segreto il workflow dice solo che il job è spento. In locale: `cd ml && MICELIO_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres?sslmode=disable' uv run python -m micelio.job --set-role micelio_worker`.
 - La logica di amicizia passa da una funzione `are_friends()` riusata nelle policy.
 
 ## Costi e limiti
