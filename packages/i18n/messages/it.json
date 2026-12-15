@@ -11,7 +11,8 @@
     "errors": {
       "start": "Non riusciamo a raggiungere Google. Riprova tra un momento.",
       "callback": "Il tarlo ha mangiato l'accesso a metà strada. Riprova tra un momento."
-    }
+    },
+    "bye": "Il tuo account non c'è più, e nemmeno la tua Tana. Grazie per i libri che hai portato nel Bosco."
   },
   "waiting": {
     "pending": {
@@ -482,6 +483,16 @@
       "csv": "Scarica il CSV",
       "json": "Scarica il JSON",
       "note": "Il CSV ha le colonne dell'export di Goodreads, così lo puoi portare in altre app o aprire in un foglio di calcolo. Il JSON è la copia completa."
+    },
+    "deleteAccount": {
+      "heading": "Account",
+      "action": "Elimina l'account",
+      "confirmTitle": "Eliminare l'account per sempre?",
+      "confirmBody": "Spariscono Tana, letture, prestiti e spore. Le schede del catalogo restano, senza il tuo nome. Non si torna indietro.",
+      "confirmExport": "Se vuoi tenerti una copia, scarica prima i tuoi dati.",
+      "confirm": "Elimina per sempre",
+      "cancel": "Ci ripenso",
+      "error": "Non riusciamo a eliminarlo adesso. Riprova tra un momento."
     },
     "handle": {
       "heading": "Il tuo @nome",

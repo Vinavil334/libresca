@@ -9,6 +9,7 @@ import { AppShell } from '@/components/app-shell';
 import { signOut } from '@/lib/auth-actions';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
+import { DeleteAccount } from './delete-account';
 import { ExportData } from './export-data';
 import { FindCovers } from './find-covers';
 import { HandleForm } from './handle-form';
@@ -43,11 +44,17 @@ export default async function MePage() {
         </ButtonLink>
         <FindCovers />
         <ExportData />
-        <form action={signOut}>
-          <Button type="submit" variant="secondary">
-            {tAuth('signOut')}
-          </Button>
-        </form>
+        <section aria-labelledby="account-heading" className="flex flex-col gap-3">
+          <h2 id="account-heading" className="type-heading text-text">
+            {t('deleteAccount.heading')}
+          </h2>
+          <form action={signOut}>
+            <Button type="submit" variant="secondary">
+              {tAuth('signOut')}
+            </Button>
+          </form>
+          <DeleteAccount />
+        </section>
       </main>
     </AppShell>
   );

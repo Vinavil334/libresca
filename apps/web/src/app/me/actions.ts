@@ -1,7 +1,8 @@
 'use server';
 
-import { type HandleResult, type OwnSharing, setOwnHandle, setOwnSharing } from '@libresca/data';
+import { type HandleResult, type OwnSharing, deleteOwnAccount, setOwnHandle, setOwnSharing } from '@libresca/data';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
@@ -22,4 +23,15 @@ export async function saveSharing(change: Partial<OwnSharing>): Promise<boolean>
   const saved = await setOwnSharing(client, userId, change);
   if (saved) revalidatePath('/me');
   return saved;
+}
+
+/** "Elimina l'account": deletes it for real, drops the session and says goodbye on the login page. */
+export async function deleteAccount(): Promise<boolean> {
+  const client = await createSupabaseServerClient();
+  const userId = await currentUserId(client);
+  if (!userId) return false;
+  if (!(await deleteOwnAccount(client))) return false;
+  // The user no longer exists: the sign-out call may fail, but it still clears the cookies.
+  await client.auth.signOut();
+  redirect('/login?bye=1');
 }
