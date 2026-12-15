@@ -42,7 +42,7 @@ Gli `b_u` correggono la generosità di ciascuno; lo shrinkage evita che un libro
 
 Affinità tra due amici: similarità sui voti residui dei libri in comune, ridotta verso zero quando i libri in comune sono pochi.
 
-In F3.1 M0 è `socialRecommendations` in `packages/domain/src/micelio.ts` (`m0-social-1`), calcolato a ogni visita del Micelio finché F3.2 non lo sposta nel job notturno. Le costanti (prior, soglie, spinte) sono lì con il loro perché.
+M0 è `socialRecommendations` in `packages/domain/src/micelio.ts` (`m0-social-1`), con le costanti (prior, soglie, spinte) e il loro perché. Dal F3.2 lo calcola ogni notte il worker in `ml/micelio/m0.py`, una traduzione fedele: i casi di `packages/domain/src/micelio.fixtures.json` girano in entrambi i test e devono dare le stesse liste. Chi cambia una delle due versioni cambia anche l'altra e rigenera i casi. L'app usa il calcolo TypeScript solo per chi il job non ha ancora raggiunto.
 
 ### M1 · Contenuto
 

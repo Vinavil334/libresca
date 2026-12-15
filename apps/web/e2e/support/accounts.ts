@@ -106,3 +106,18 @@ export async function accountExists(account: TestAccount): Promise<boolean> {
   const { data } = await admin().auth.admin.getUserById(account.id);
   return Boolean(data.user);
 }
+
+/** Writes nightly candidates as the Micelio's job would, with the service key. */
+export async function writeRecoCandidates(
+  rows: { user_id: string; work_id: string; score: number; reasons: unknown[]; model_version: string }[],
+): Promise<void> {
+  const { error } = await admin()
+    .from('reco_candidates')
+    .insert(
+      rows.map((row) => ({
+        ...row,
+        reasons: row.reasons as Database['public']['Tables']['reco_candidates']['Insert']['reasons'],
+      })),
+    );
+  if (error) throw new Error(error.message);
+}

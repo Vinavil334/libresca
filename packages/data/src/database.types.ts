@@ -739,6 +739,55 @@ export type Database = {
           },
         ];
       };
+      reco_candidates: {
+        Row: {
+          generated_at: string;
+          id: number;
+          model_version: string;
+          reasons: NonNullable<Json>;
+          score: number;
+          sources: string[];
+          user_id: string;
+          work_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          generated_at?: string;
+          id?: never;
+          model_version: string;
+          reasons: NonNullable<Json>;
+          score: number;
+          sources?: string[];
+          user_id: string;
+          work_id: string;
+        };
+        Update: {
+          generated_at?: string;
+          id?: never;
+          model_version?: string;
+          reasons?: NonNullable<Json>;
+          score?: number;
+          sources?: string[];
+          user_id?: string;
+          work_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reco_candidates_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reco_candidates_work_id_fkey';
+            columns: ['work_id'];
+            isOneToOne: false;
+            referencedRelation: 'works';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reco_events: {
         Row: {
           created_at: string;

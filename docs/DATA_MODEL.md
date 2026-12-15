@@ -91,7 +91,7 @@ La cache condivisa delle fonti aperte sta in `private.metadata_cache` (URL, risp
 | Tabella | Colonne principali | Note |
 |---|---|---|
 | `work_embeddings` | `work_id`, `model`, `embedding` | Il modello è esplicito: si possono ricalcolare senza confusione |
-| `reco_candidates` | `id`, `user_id`, `work_id`, `score`, `reasons`, `sources`, `model_version`, `generated_at` | Riscritta dal batch; `reasons` è JSON strutturato, non testo libero |
+| `reco_candidates` | `id`, `user_id`, `work_id`, `score`, `reasons`, `sources`, `model_version`, `generated_at` | Riscritta ogni notte dal worker con `micelio.replace_candidates` (tutte le righe di un `model_version` in un colpo); `reasons` è un array JSON di 1-3 motivi strutturati, non testo libero. La legge solo il proprietario; nessuno la scrive dall'app. L'app la ricontrolla con i fatti di oggi (`freshCandidates`) e, se per qualcuno non c'è ancora, calcola M0 al momento |
 | `reco_events` | `id`, `user_id`, `work_id`, `event`, `surface`, `model_version`, `created_at` | `shown`, `opened`, `saved`, `dismissed`, `started`, `finished`. Cresce soltanto: ognuno legge i propri, l'app scrive solo `shown` e `opened`, il resto lo scrivono i trigger su `readings` e `spores` |
 
 I log `reco_events` sono partiti in F2.9, prima del modello: i dati persi non si recuperano.

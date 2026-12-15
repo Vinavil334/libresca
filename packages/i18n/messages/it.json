@@ -858,7 +858,8 @@
     },
     "list": {
       "heading": "Dal Micelio",
-      "subtitle": "cresciuti dai libri che gli amici hanno amato"
+      "subtitle": "cresciuti dai libri che gli amici hanno amato",
+      "subtitleNight": "cresciuti stanotte dai libri che gli amici hanno amato"
     },
     "why": "Perché te lo consigliamo",
     "reasons": {

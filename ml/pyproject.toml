@@ -1,0 +1,21 @@
+[project]
+name = "libresca-micelio"
+version = "0.1.0"
+description = "The Micelio, Libresca's recommender: the nightly worker (docs/RECOMMENDER.md)"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "pg8000>=1.31",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.uv]
+package = false
