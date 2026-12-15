@@ -481,6 +481,80 @@ export type Database = {
           },
         ];
       };
+      loans: {
+        Row: {
+          borrower_id: string | null;
+          borrower_name: string | null;
+          copy_id: string;
+          created_at: string;
+          due_on: string | null;
+          id: string;
+          lender_id: string;
+          lent_on: string | null;
+          note: string | null;
+          reminded_at: string | null;
+          requested_at: string | null;
+          returned_on: string | null;
+          status: Database['public']['Enums']['loan_status'];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          borrower_id?: string | null;
+          borrower_name?: string | null;
+          copy_id: string;
+          created_at?: string;
+          due_on?: string | null;
+          id?: string;
+          lender_id: string;
+          lent_on?: string | null;
+          note?: string | null;
+          reminded_at?: string | null;
+          requested_at?: string | null;
+          returned_on?: string | null;
+          status: Database['public']['Enums']['loan_status'];
+          updated_at?: string;
+        };
+        Update: {
+          borrower_id?: string | null;
+          borrower_name?: string | null;
+          copy_id?: string;
+          created_at?: string;
+          due_on?: string | null;
+          id?: string;
+          lender_id?: string;
+          lent_on?: string | null;
+          note?: string | null;
+          reminded_at?: string | null;
+          requested_at?: string | null;
+          returned_on?: string | null;
+          status?: Database['public']['Enums']['loan_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'loans_borrower_id_fkey';
+            columns: ['borrower_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'loans_copy_id_fkey';
+            columns: ['copy_id'];
+            isOneToOne: false;
+            referencedRelation: 'copies';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'loans_lender_id_fkey';
+            columns: ['lender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_creature: string | null;
@@ -763,6 +837,7 @@ export type Database = {
     };
     Functions: {
       answer_friendship: { Args: { accept: boolean; requester: string }; Returns: boolean };
+      answer_loan: { Args: { accept: boolean; due?: string; loan: string }; Returns: boolean };
       create_edition: { Args: { entry: Json }; Returns: Json };
       create_invite: {
         Args: Record<PropertyKey, never>;
@@ -797,6 +872,7 @@ export type Database = {
           edition_id: string;
           id: string;
           is_lendable: boolean;
+          on_loan: boolean;
           owner_id: string;
           work_id: string;
         }[];
@@ -816,6 +892,7 @@ export type Database = {
           work_id: string;
         }[];
       };
+      hand_over_loan: { Args: { lent?: string; loan: string }; Returns: boolean };
       health_check: { Args: Record<PropertyKey, never>; Returns: boolean };
       invite_preview: {
         Args: { invite_code: string };
@@ -823,6 +900,31 @@ export type Database = {
           expires_at: string;
           inviter_name: string;
           state: string;
+        }[];
+      };
+      lend_copy: {
+        Args: { borrower?: string; borrower_name?: string; copy: string; due?: string; lent?: string };
+        Returns: string;
+      };
+      list_loans: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          borrower_id: string;
+          borrower_name: string;
+          copy_id: string;
+          created_at: string;
+          due_on: string;
+          edition_id: string;
+          id: string;
+          lender_id: string;
+          lender_name: string;
+          lent_on: string;
+          note: string;
+          reminded_at: string;
+          requested_at: string;
+          returned_on: string;
+          status: Database['public']['Enums']['loan_status'];
+          work_id: string;
         }[];
       };
       metadata_cache_get: { Args: { cache_url: string }; Returns: Json };
@@ -838,8 +940,11 @@ export type Database = {
         }[];
       };
       redeem_invite: { Args: { invite_code: string }; Returns: string };
+      remind_loan: { Args: { loan: string }; Returns: boolean };
       remove_friendship: { Args: { other: string }; Returns: boolean };
       request_friendship: { Args: { target: string }; Returns: string };
+      request_loan: { Args: { copy: string; note?: string }; Returns: string };
+      return_loan: { Args: { loan: string; returned?: string }; Returns: boolean };
       search_profiles: {
         Args: { max_results?: number; query: string };
         Returns: {
@@ -873,12 +978,14 @@ export type Database = {
       };
       update_edition: { Args: { changes: Json; target_edition_id: string }; Returns: undefined };
       update_work: { Args: { changes: Json; target_work_id: string }; Returns: undefined };
+      withdraw_loan_request: { Args: { loan: string }; Returns: boolean };
     };
     Enums: {
       contributor_role: 'translator' | 'editor' | 'illustrator' | 'introduction' | 'other';
       cover_source: 'openlibrary' | 'googlebooks' | 'upload' | 'generated';
       edition_format: 'hardcover' | 'paperback' | 'ebook' | 'audiobook' | 'other';
       friendship_status: 'pending' | 'accepted';
+      loan_status: 'requested' | 'accepted' | 'lent' | 'returned' | 'declined';
       metadata_source: 'openlibrary' | 'googlebooks' | 'sbn' | 'goodreads' | 'user';
       metadata_status: 'incomplete' | 'complete';
       profile_status: 'pending' | 'active' | 'suspended';
@@ -995,6 +1102,7 @@ export const Constants = {
       cover_source: ['openlibrary', 'googlebooks', 'upload', 'generated'],
       edition_format: ['hardcover', 'paperback', 'ebook', 'audiobook', 'other'],
       friendship_status: ['pending', 'accepted'],
+      loan_status: ['requested', 'accepted', 'lent', 'returned', 'declined'],
       metadata_source: ['openlibrary', 'googlebooks', 'sbn', 'goodreads', 'user'],
       metadata_status: ['incomplete', 'complete'],
       profile_status: ['pending', 'active', 'suspended'],
