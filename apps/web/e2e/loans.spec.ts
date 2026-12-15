@@ -45,7 +45,8 @@ test.describe('loans', () => {
     await bosco.getByRole('button', { name: `Chiedilo a ${adaName}` }).click();
     await bosco.getByLabel(`Due righe per ${adaName}`).fill('Me lo presti per le vacanze?');
     await bosco.getByRole('button', { name: 'Manda la richiesta' }).click();
-    await expect(bosco.getByText('Richiesta mandata.')).toBeVisible();
+    // The page refreshes with the request in place of the button.
+    await expect(bosco.getByText(`L'hai chiesto a ${adaName}: aspetta la risposta in Prestiti.`)).toBeVisible();
 
     const adaContext = await browser.newContext();
     await signIn(adaContext, ada, baseURL!);
