@@ -173,7 +173,7 @@ async function readBosco(
   const ids = [...new Set(workIds)].slice(0, 150);
   if (ids.length === 0) return { copies: [], readings: [], friends: [] };
   const [copies, readings] = await Promise.all([
-    client.rpc('friend_copies').select('owner_id, work_id, is_lendable').in('work_id', ids),
+    client.rpc('friend_copies').select('id, owner_id, work_id, is_lendable, on_loan').in('work_id', ids),
     client
       .rpc('friend_readings')
       .select('user_id, work_id, status, started_on, finished_on, rating_quarter, review, created_at')

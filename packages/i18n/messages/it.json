@@ -212,10 +212,27 @@
       "heading": "Nel tuo Bosco",
       "lendTitle": "Ce l'ha {name}",
       "lendText": "Si può prestare · è a casa sua",
-      "lendSoon": "Presto potrai chiederlo in prestito da qui.",
       "lendable": "Ce l'ha e lo presta",
       "owns": "Ce l'ha",
-      "openTana": "Apri la Tana di {name}"
+      "openTana": "Apri la Tana di {name}",
+      "ask": "Chiedilo a {name}",
+      "askTitle": "Chiedilo a {name}",
+      "askNote": "Due righe per {name}",
+      "askHint": "Facoltative. {name} vede la richiesta in Prestiti e può dirti di sì oppure «non ora».",
+      "send": "Manda la richiesta",
+      "cancel": "Annulla",
+      "asked": "Richiesta mandata.",
+      "travelling": "Si può prestare · ora è in viaggio",
+      "withYou": "Ce l'hai tu, in prestito da {name}.",
+      "errors": {
+        "already_asked": "L'hai già chiesto: aspetta la risposta.",
+        "travelling": "Nel frattempo è partito per un altro viaggio.",
+        "too_long": "Due righe bastano: accorcia un po' la nota.",
+        "not_found": "Questa copia non si può più chiedere.",
+        "failed": "Non siamo riusciti a mandarla. Riprova tra un momento."
+      },
+      "openLoans": "La ritrovi in Prestiti.",
+      "alreadyAsked": "L'hai chiesto a {name}: aspetta la risposta in Prestiti."
     }
   },
   "copies": {
@@ -250,7 +267,37 @@
       "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
     },
     "askHeading": "Ce l'hai?",
-    "chooseLater": "Poi scegli l'edizione che hai in mano."
+    "chooseLater": "Poi scegli l'edizione che hai in mano.",
+    "loan": {
+      "lend": "Prestalo a qualcuno",
+      "who": "A chi lo presti?",
+      "someoneElse": "Qualcun altro",
+      "name": "Come si chiama?",
+      "nameHint": "Non è nel Bosco: non riceve niente, è un promemoria solo per te.",
+      "lentOn": "Gliel'hai dato il",
+      "dueOn": "Torna entro",
+      "datesHint": "Non ricordi una data? Lasciala vuota: va bene così.",
+      "save": "Segna il prestito",
+      "cancel": "Annulla",
+      "toHandOver": "Da consegnare a {name}",
+      "at": "È da {name}",
+      "atCalm": "È da {name}, con calma",
+      "since": "dal {date, date, long}",
+      "returned": "È tornato",
+      "handOver": "L'ho dato",
+      "past": "È già stato da {name}, nel {year}.",
+      "requests": "{count, plural, one {# richiesta di prestito: rispondi in Prestiti.} other {# richieste di prestito: rispondi in Prestiti.}}",
+      "errors": {
+        "missing": "Scegli un amico o scrivi un nome.",
+        "too_long": "Il nome è un po' troppo lungo.",
+        "invalid_date": "Scrivi una data valida.",
+        "future_date": "Questa data non è ancora arrivata.",
+        "before_lent": "Il ritorno viene dopo la partenza.",
+        "travelling": "Questa copia è già in viaggio.",
+        "not_found": "Questa copia non c'è più: ricarica la pagina.",
+        "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
+      }
+    }
   },
   "readings": {
     "heading": "Le tue letture",
@@ -650,7 +697,14 @@
       "open": "Apri la Tana di {name}"
     },
     "noHandle": "senza @nome",
-    "mutual": "{count, plural, =0 {nessun amico in comune} one {# amico in comune} other {# amici in comune}}"
+    "mutual": "{count, plural, =0 {nessun amico in comune} one {# amico in comune} other {# amici in comune}}",
+    "loans": {
+      "heading": "I tuoi prestiti",
+      "summary": "{lent, plural, =0 {nessun libro prestato} one {# libro prestato} other {# libri prestati}} · {borrowed, plural, =0 {nessuno in prestito a te} one {# in prestito a te} other {# in prestito a te}}",
+      "open": "Vai ai prestiti",
+      "knocking": "{count, plural, one {Un amico bussa alla tana: ti chiede un libro.} other {# richieste di prestito aspettano una risposta.}}",
+      "answer": "Rispondi"
+    }
   },
   "visibility": {
     "question": "Chi la vede?",
@@ -687,5 +741,73 @@
     "empty": "{name} non condivide ancora nessun libro con gli amici.",
     "onlyShared": "Vedi solo quello che {name} condivide con gli amici.",
     "error": "Non riusciamo a leggere questa Tana adesso. Riprova tra un momento."
+  },
+  "loans": {
+    "title": "Prestiti",
+    "subtitle": "i libri in viaggio",
+    "sides": {
+      "label": "Quali prestiti",
+      "lent": "Li hai prestati · {count}",
+      "borrowed": "Te li hanno prestati · {count}"
+    },
+    "error": "Non riusciamo a leggere i prestiti adesso. Riprova tra un momento.",
+    "requests": {
+      "heading": "Bussano alla tana",
+      "knocks": "{name} bussa alla tana",
+      "due": "Quando dovrebbe tornare?",
+      "dueChoices": {
+        "none": "Nessuna fretta",
+        "month": "Fra un mese",
+        "threeMonths": "Fra tre mesi",
+        "date": "Scegli una data"
+      },
+      "dueDate": "Data di ritorno",
+      "accept": "Prestalo a {name}",
+      "notNow": "Non ora",
+      "acceptNote": "Lo segniamo da consegnare. Quando glielo dai, tocca «L'ho dato».",
+      "notNowNote": "Con «Non ora» {name} sa solo che per adesso non si può. Niente da spiegare."
+    },
+    "toHandOver": {
+      "heading": "Da consegnare",
+      "to": "Da consegnare a {name}",
+      "handOver": "L'ho dato"
+    },
+    "travelling": {
+      "heading": "In viaggio",
+      "at": "In viaggio da {name}",
+      "calm": "{name}, con calma",
+      "since": "dal {date, date, long}",
+      "for": "{months, plural, one {da # mese} other {da # mesi}}",
+      "noDate": "senza data",
+      "due": "torna entro il {date, date, long}",
+      "outside": "fuori dal Bosco",
+      "returned": "È tornato",
+      "remind": "Ricordalo a {name}",
+      "remindNote": "Nei suoi Prestiti compare: «Come va con {title}? Nessuna fretta.» Una volta sola, scritto da noi.",
+      "reminded": "Gliel'hai ricordato il {date, date, long}."
+    },
+    "back": {
+      "heading": "Tornati a casa · {count, plural, one {# libro} other {# libri}}",
+      "line": "da {name}, tornato il {date, date, long}"
+    },
+    "lendHint": "Hai prestato un libro a qualcuno? Segnalo dalla scheda del libro, con «Prestalo a qualcuno».",
+    "emptyLent": "Nessun libro in viaggio. Quando qualcuno ti chiede un libro, lo trovi qui.",
+    "borrowed": {
+      "asked": "Hai chiesto a {name}",
+      "withdraw": "Ritira la richiesta",
+      "toPickUp": "{name} te lo presta: passa a prenderlo",
+      "withYou": "Ce l'hai da {name}",
+      "declined": "{name} per ora non può prestarlo.",
+      "reminder": "{name} ti scrive: «Come va con {title}? Nessuna fretta.»",
+      "back": "di {name}, restituito il {date, date, long}"
+    },
+    "emptyBorrowed": "Nessun libro in prestito da un amico. Dalla scheda di un libro, «Chiedilo a…» manda la richiesta.",
+    "failed": "Non siamo riusciti a salvare. Riprova tra un momento.",
+    "errors": {
+      "invalid_date": "Scrivi una data valida.",
+      "past_date": "Questa data è già passata.",
+      "not_found": "Questo prestito è cambiato: ricarica la pagina.",
+      "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
+    }
   }
 }

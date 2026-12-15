@@ -3,17 +3,21 @@
 import {
   type CatalogEditResult,
   type CopyResult,
+  type LendResult,
+  type LoanRequestResult,
   type ReadingResult,
   addCopy,
   addReading,
   deleteCopy,
   deleteReading,
+  lendCopy,
+  requestLoan,
   updateCopy,
   updateEdition,
   updateReading,
   updateWork,
 } from '@libresca/data';
-import type { CopyInput, EditionEditInput, ReadingInput, WorkEditInput } from '@libresca/domain';
+import type { CopyInput, EditionEditInput, ManualLoanInput, ReadingInput, WorkEditInput } from '@libresca/domain';
 import { revalidatePath } from 'next/cache';
 
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -94,4 +98,29 @@ export async function saveCorrections(
   revalidatePath(`/books/${workId}`);
   revalidatePath('/');
   return editionResult.ok ? { ok: true } : { ok: false, part: 'edition', result: editionResult };
+}
+
+/** "Manda la richiesta": asks a friend for their copy of this book (F2.5). */
+export async function askForLoan(workId: string, copyId: string, note: string): Promise<LoanRequestResult> {
+  const result = await requestLoan(await createSupabaseServerClient(), copyId, note);
+  if (result === 'requested') {
+    revalidatePath(`/books/${workId}`);
+    revalidatePath('/loans');
+  }
+  return result;
+}
+
+/** "Segna il prestito": notes a loan of the user's copy (F2.5). */
+export async function lendOwnCopy(
+  workId: string,
+  copyId: string,
+  input: ManualLoanInput,
+  today: string,
+): Promise<LendResult> {
+  const result = await lendCopy(await createSupabaseServerClient(), copyId, input, today);
+  if (result.ok) {
+    revalidatePath(`/books/${workId}`);
+    revalidatePath('/loans');
+  }
+  return result;
 }

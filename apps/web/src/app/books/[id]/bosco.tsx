@@ -1,3 +1,4 @@
+import type { Loan } from '@libresca/data';
 import { type BoscoEntry, noteLine } from '@libresca/domain';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -5,6 +6,8 @@ import Link from 'next/link';
 import { Avatar } from '@/components/avatar';
 import { RatingNumber } from '@/components/mushroom-rating';
 import { StatusPill } from '@/components/status-pill';
+
+import { AskLoan } from './ask-loan';
 
 /** A friend and this book: what they own, where their reading stands, a line of their notes. */
 function FriendRow({ entry }: { entry: BoscoEntry }) {
@@ -36,14 +39,24 @@ function FriendRow({ entry }: { entry: BoscoEntry }) {
 
 /**
  * "Nel tuo Bosco" (F2.4; SCHERMATE_BOSCO.md): the friends who own this book or have read
- * it, who can lend it first. Asking for a loan arrives with F2.5.
+ * it, who can lend it first, with "Chiedilo a…" (F2.5).
  */
-export function Bosco({ entries }: { entries: BoscoEntry[] }) {
+export function Bosco({
+  workId,
+  entries,
+  borrowed,
+}: {
+  workId: string;
+  entries: BoscoEntry[];
+  /** The caller's open loans of this book as borrower: asked, to pick up or at home. */
+  borrowed: Loan[];
+}) {
   const t = useTranslations('book.bosco');
   if (entries.length === 0) return null;
   const [first, ...rest] = entries;
   const lender = first?.lendable ? first : null;
   const others = lender ? rest : entries;
+  const fromLender = lender && borrowed.find((loan) => loan.lender_id === lender.friend.id);
 
   return (
     <section aria-labelledby="bosco-heading" className="flex flex-col gap-3">
@@ -60,7 +73,7 @@ export function Bosco({ entries }: { entries: BoscoEntry[] }) {
             >
               {t('lendTitle', { name: lender.friend.name })}
             </Link>
-            <p className="type-small text-text">{t('lendText')}</p>
+            <p className="type-small text-text">{lender.askableCopyId ? t('lendText') : t('travelling')}</p>
             {lender.status && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <StatusPill status={lender.status} readCount={lender.readCount} />
@@ -68,7 +81,17 @@ export function Bosco({ entries }: { entries: BoscoEntry[] }) {
               </div>
             )}
             {lender.review && <p className="type-note wrap-break-word text-text">{noteLine(lender.review)}</p>}
-            <p className="type-small text-text-muted">{t('lendSoon')}</p>
+            {fromLender ? (
+              <p className="type-body text-text">
+                {fromLender.status === 'requested'
+                  ? t('alreadyAsked', { name: lender.friend.name })
+                  : t('withYou', { name: lender.friend.name })}
+              </p>
+            ) : (
+              lender.askableCopyId && (
+                <AskLoan workId={workId} copyId={lender.askableCopyId} name={lender.friend.name} />
+              )
+            )}
           </div>
         </div>
       )}

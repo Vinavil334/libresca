@@ -1,6 +1,8 @@
 import {
   type Edition,
   getBoscoForWork,
+  listLoans,
+  listOwnFriends,
   getOwnSharing,
   getWork,
   listOwnCopies,
@@ -63,14 +65,25 @@ export default async function BookPage({ params, searchParams }: Props) {
   const languageName = (code: string | null) => (code ? (languageNames.of(code) ?? code) : null);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [copies, readings, shelves, onShelves, sharing, bosco] = await Promise.all([
+  const [copies, readings, shelves, onShelves, sharing, bosco, loans, myBosco] = await Promise.all([
     listOwnCopies(client, work.id),
     listOwnReadings(client, work.id),
     listOwnShelves(client),
     listShelvesOfWork(client, work.id),
     userId ? getOwnSharing(client, userId) : null,
     getBoscoForWork(client, work.id),
+    listLoans(client),
+    userId ? listOwnFriends(client, userId) : null,
   ]);
+  const copyIds = new Set(copies.map((copy) => copy.id));
+  const copyLoans = (loans ?? []).filter((loan) => copyIds.has(loan.copy_id));
+  const borrowed = (loans ?? []).filter(
+    (loan) =>
+      loan.borrower_id === userId &&
+      loan.work_id === work.id &&
+      (loan.status === 'requested' || loan.status === 'accepted' || loan.status === 'lent'),
+  );
+  const friendChoices = (myBosco?.friends ?? []).map((friend) => ({ id: friend.id, name: friend.display_name }));
   const visibility = sharing?.defaultVisibility ?? defaultVisibility;
   const ownedEditions = new Set(copies.map((copy) => copy.edition_id));
   // The cover of the copy you hold comes first, then any edition with one.
@@ -186,8 +199,15 @@ export default async function BookPage({ params, searchParams }: Props) {
           </nav>
         )}
 
-        {!inTana && <Bosco entries={bosco ?? []} />}
-        <OwnCopies workId={work.id} copies={copies} editions={editionChoices} defaultVisibility={visibility} />
+        {!inTana && <Bosco workId={work.id} entries={bosco ?? []} borrowed={borrowed} />}
+        <OwnCopies
+          workId={work.id}
+          copies={copies}
+          editions={editionChoices}
+          defaultVisibility={visibility}
+          loans={copyLoans}
+          friends={friendChoices}
+        />
         <OwnReadings
           workId={work.id}
           title={work.title}
@@ -197,7 +217,7 @@ export default async function BookPage({ params, searchParams }: Props) {
           defaultVisibility={visibility}
         />
 
-        {inTana && <Bosco entries={bosco ?? []} />}
+        {inTana && <Bosco workId={work.id} entries={bosco ?? []} borrowed={borrowed} />}
 
         <OwnShelves
           workId={work.id}

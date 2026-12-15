@@ -21,9 +21,10 @@ const reading = (user_id: string, work_id: string, overrides: Partial<BoscoReadi
 });
 
 const copies = [
-  { owner_id: 'luca', work_id: 'citta', is_lendable: false },
-  { owner_id: 'marta', work_id: 'citta', is_lendable: true },
-  { owner_id: 'nina', work_id: 'barone', is_lendable: true },
+  { id: 'c1', owner_id: 'luca', work_id: 'citta', is_lendable: false, on_loan: false },
+  { id: 'c2', owner_id: 'marta', work_id: 'citta', is_lendable: true, on_loan: false },
+  { id: 'c3', owner_id: 'nina', work_id: 'barone', is_lendable: true, on_loan: false },
+  { id: 'c4', owner_id: 'nina', work_id: 'citta', is_lendable: true, on_loan: true },
 ];
 const readings = [
   reading('elsa', 'citta', { rating_quarter: 18, review: 'Labirintico.\nDa rileggere.' }),
@@ -34,10 +35,11 @@ const readings = [
 describe('boscoForWork', () => {
   it('puts who can lend first, then owners, then readers', () => {
     const entries = boscoForWork('citta', copies, readings, friends);
-    expect(entries.map((entry) => entry.friend.id)).toEqual(['marta', 'luca', 'elsa']);
-    expect(entries[0]).toMatchObject({ copies: 1, lendable: true, status: null });
-    expect(entries[1]).toMatchObject({ copies: 1, lendable: false, status: 'reading' });
-    expect(entries[2]).toMatchObject({
+    expect(entries.map((entry) => entry.friend.id)).toEqual(['marta', 'nina', 'luca', 'elsa']);
+    expect(entries[0]).toMatchObject({ copies: 1, lendable: true, askableCopyId: 'c2', status: null });
+    expect(entries[1]).toMatchObject({ lendable: true, askableCopyId: null });
+    expect(entries[2]).toMatchObject({ copies: 1, lendable: false, status: 'reading' });
+    expect(entries[3]).toMatchObject({
       copies: 0,
       readCount: 2,
       ratingQuarter: 18,
@@ -53,13 +55,15 @@ describe('boscoForWork', () => {
 describe('boscoNamesByWork', () => {
   it('names the friends of each work, owners first', () => {
     expect(boscoNamesByWork(copies, readings, friends)).toEqual({
-      citta: ['Marta', 'Luca', 'Élsa'],
+      citta: ['Marta', 'Nina', 'Luca', 'Élsa'],
       barone: ['Nina'],
     });
   });
 
   it('leaves out rows of people who are not among the friends', () => {
-    expect(boscoNamesByWork([{ owner_id: 'other', work_id: 'x', is_lendable: true }], [], friends)).toEqual({});
+    expect(
+      boscoNamesByWork([{ id: 'c9', owner_id: 'other', work_id: 'x', is_lendable: true, on_loan: false }], [], friends),
+    ).toEqual({});
   });
 });
 
