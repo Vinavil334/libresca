@@ -1,4 +1,4 @@
-import { type FriendProfile, listOpenInvites, listOwnFriends, searchProfiles } from '@libresca/data';
+import { type FriendProfile, countFriendBooks, listOpenInvites, listOwnFriends, searchProfiles } from '@libresca/data';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -22,13 +22,17 @@ const frame = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) bor
 const card = `${frame} bg-surface-raised`;
 
 /** A person: avatar, name and @handle; `children` holds the actions on the right. */
-function Person({ person, children }: { person: FriendProfile; children?: React.ReactNode }) {
+function Person({ person, detail, children }: { person: FriendProfile; detail?: string; children?: React.ReactNode }) {
   return (
     <li className="flex flex-wrap items-center gap-3">
       <Avatar name={person.display_name} />
       <span className="flex min-w-[0] flex-1 flex-col">
         <span className="type-body-strong wrap-break-word text-text">{person.display_name}</span>
-        {person.handle && <span className="type-small text-text-muted">@{person.handle}</span>}
+        {(person.handle || detail) && (
+          <span className="type-small text-text-muted">
+            {[person.handle && `@${person.handle}`, detail].filter(Boolean).join(' · ')}
+          </span>
+        )}
       </span>
       {children}
     </li>
@@ -50,10 +54,11 @@ export default async function FriendsPage({
   const query = (q ?? '').trim().slice(0, 80);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [bosco, invites, found] = await Promise.all([
+  const [bosco, invites, found, books] = await Promise.all([
     userId ? listOwnFriends(client, userId) : null,
     listOpenInvites(client),
     query.length >= 2 ? searchProfiles(client, query) : null,
+    countFriendBooks(client),
   ]);
 
   return (
@@ -176,7 +181,11 @@ export default async function FriendsPage({
                 </h2>
                 <ul className="flex flex-col gap-4">
                   {bosco.friends.map((person) => (
-                    <Person key={person.id} person={person}>
+                    <Person
+                      key={person.id}
+                      person={person}
+                      detail={books ? t('list.books', { count: books.get(person.id) ?? 0 }) : undefined}
+                    >
                       <RemoveFriend id={person.id} name={person.display_name} />
                     </Person>
                   ))}

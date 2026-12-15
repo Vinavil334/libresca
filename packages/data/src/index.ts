@@ -99,3 +99,13 @@ export {
   searchProfiles,
   setOwnHandle,
 } from './friends';
+export {
+  type FriendCopy,
+  type FriendReading,
+  type OwnSharing,
+  countFriendBooks,
+  getOwnSharing,
+  listFriendCopies,
+  listFriendReadings,
+  setOwnSharing,
+} from './sharing';

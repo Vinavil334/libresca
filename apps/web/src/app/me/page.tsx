@@ -1,4 +1,4 @@
-import { getOwnProfile } from '@libresca/data';
+import { getOwnProfile, getOwnSharing } from '@libresca/data';
 import { suggestHandle } from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -12,19 +12,22 @@ import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server
 import { ExportData } from './export-data';
 import { FindCovers } from './find-covers';
 import { HandleForm } from './handle-form';
+import { SharingSettings } from './sharing-settings';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('me');
   return { title: t('title') };
 }
 
-/** "Tu": for now the account, the library tools and the way out; the real profile arrives with F2.1. */
+/** "Tu": the account, who sees what, the library tools and the way out. */
 export default async function MePage() {
   const t = await getTranslations('me');
   const tAuth = await getTranslations('auth');
   const supabase = await createSupabaseServerClient();
   const userId = await currentUserId(supabase);
-  const profile = userId ? await getOwnProfile(supabase, userId) : null;
+  const [profile, sharing] = userId
+    ? await Promise.all([getOwnProfile(supabase, userId), getOwnSharing(supabase, userId)])
+    : [null, null];
 
   return (
     <AppShell>
@@ -34,6 +37,7 @@ export default async function MePage() {
           <p className="type-title wrap-break-word text-text">{t('greeting', { name: profile.display_name })}</p>
         )}
         {profile && <HandleForm handle={profile.handle} suggestion={suggestHandle(profile.display_name)} />}
+        {sharing && <SharingSettings initial={sharing} />}
         <ButtonLink href="/import" variant="secondary" className="self-start">
           {t('import')}
         </ButtonLink>

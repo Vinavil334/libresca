@@ -5,6 +5,7 @@ import {
   type ReadingInput,
   type ReadingIssue,
   type ReadingStatus,
+  type ShareableVisibility,
   finishesReading,
   isFinishedStatus,
   localDate,
@@ -21,10 +22,11 @@ import { MousePlaceholder } from '@/components/mouse-placeholder';
 import { MushroomRating, RatingInput } from '@/components/mushroom-rating';
 import { Sheet } from '@/components/sheet';
 import { StatusPill } from '@/components/status-pill';
+import { VisibilityChoice } from '@/components/visibility-choice';
 
 import { inputClasses } from '../../add/form-field';
 import { addOwnReading, removeOwnReading, saveOwnReading } from './actions';
-import type { EditionChoice } from './own-copies';
+import { type EditionChoice, shareable } from './own-copies';
 
 type Failure = Exclude<ReadingResult, { ok: true }>;
 
@@ -35,6 +37,7 @@ interface FormValues {
   ratingQuarter: number | null;
   review: string;
   editionId: string;
+  visibility: ShareableVisibility;
 }
 
 /** The book the readings belong to, for the sheet and the "Finito!" ticket. */
@@ -75,6 +78,7 @@ function valuesOf(reading: Reading): FormValues {
     finishedOn: reading.finished_on ?? '',
     ratingQuarter: reading.rating_quarter,
     review: reading.review ?? '',
+    visibility: shareable(reading.visibility),
     editionId: reading.edition_id ?? '',
   };
 }
@@ -299,6 +303,8 @@ function ReadingSheet({
           {issueText('review') && <p className="type-small text-danger">{issueText('review')}</p>}
         </div>
 
+        <VisibilityChoice kind="reading" value={values.visibility} onChange={(value) => set('visibility', value)} />
+
         {failure && failure.reason !== 'invalid' && (
           <p role="alert" className="type-body text-danger">
             {t(`errors.${failure.reason}`)}
@@ -410,12 +416,15 @@ export function OwnReadings({
   cover,
   readings,
   editions,
+  defaultVisibility,
 }: {
   workId: string;
   title: string;
   cover?: string | null;
   readings: Reading[];
   editions: EditionChoice[];
+  /** The owner's choice for new readings, from "Chi vede cosa". */
+  defaultVisibility: ShareableVisibility;
 }) {
   const t = useTranslations('readings');
   const datesOf = useReadingDates();
@@ -438,6 +447,7 @@ export function OwnReadings({
     ratingQuarter: null,
     review: '',
     editionId: defaultEdition,
+    visibility: defaultVisibility,
   });
 
   const run = (action: () => Promise<ReadingResult>, then?: (saved: Reading) => void) =>

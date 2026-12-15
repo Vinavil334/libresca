@@ -97,3 +97,17 @@ export function suggestHandle(displayName: string): string {
     .slice(0, handleMaxLength);
   return base.length >= handleMinLength ? base : `${base}_lettore`.replace(/^_/, '').slice(0, handleMaxLength);
 }
+
+/**
+ * How many different books each friend lets the caller see: copies and readings of the
+ * same work count once, as in the Tana. Keys are the friends' ids.
+ */
+export function booksPerPerson(rows: readonly { person: string; work: string }[]): Map<string, number> {
+  const works = new Map<string, Set<string>>();
+  for (const { person, work } of rows) {
+    const seen = works.get(person) ?? new Set<string>();
+    seen.add(work);
+    works.set(person, seen);
+  }
+  return new Map([...works].map(([person, seen]) => [person, seen.size]));
+}

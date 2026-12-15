@@ -485,8 +485,10 @@ export type Database = {
         Row: {
           avatar_creature: string | null;
           created_at: string;
+          default_visibility: Database['public']['Enums']['visibility'];
           display_name: string;
           handle: string | null;
+          helps_friend_recommendations: boolean;
           id: string;
           locale: string;
           status: Database['public']['Enums']['profile_status'];
@@ -496,8 +498,10 @@ export type Database = {
         Insert: {
           avatar_creature?: string | null;
           created_at?: string;
+          default_visibility?: Database['public']['Enums']['visibility'];
           display_name: string;
           handle?: string | null;
+          helps_friend_recommendations?: boolean;
           id: string;
           locale?: string;
           status?: Database['public']['Enums']['profile_status'];
@@ -506,8 +510,10 @@ export type Database = {
         Update: {
           avatar_creature?: string | null;
           created_at?: string;
+          default_visibility?: Database['public']['Enums']['visibility'];
           display_name?: string;
           handle?: string | null;
+          helps_friend_recommendations?: boolean;
           id?: string;
           locale?: string;
           status?: Database['public']['Enums']['profile_status'];
@@ -782,6 +788,33 @@ export type Database = {
           target_edition_id: string;
         };
         Returns: boolean;
+      };
+      friend_copies: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          acquired_on: string;
+          created_at: string;
+          edition_id: string;
+          id: string;
+          is_lendable: boolean;
+          owner_id: string;
+          work_id: string;
+        }[];
+      };
+      friend_readings: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          edition_id: string;
+          finished_on: string;
+          id: string;
+          rating_quarter: number;
+          review: string;
+          started_on: string;
+          status: Database['public']['Enums']['reading_status'];
+          user_id: string;
+          work_id: string;
+        }[];
       };
       health_check: { Args: Record<PropertyKey, never>; Returns: boolean };
       invite_preview: {
