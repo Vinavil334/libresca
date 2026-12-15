@@ -1,5 +1,6 @@
 import {
   type Edition,
+  getBoscoForWork,
   getOwnSharing,
   getWork,
   listOwnCopies,
@@ -24,6 +25,7 @@ import { StatusPill } from '@/components/status-pill';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
+import { Bosco } from './bosco';
 import { OwnCopies } from './own-copies';
 import { OwnReadings } from './own-readings';
 import { OwnShelves } from './own-shelves';
@@ -61,12 +63,13 @@ export default async function BookPage({ params, searchParams }: Props) {
   const languageName = (code: string | null) => (code ? (languageNames.of(code) ?? code) : null);
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
-  const [copies, readings, shelves, onShelves, sharing] = await Promise.all([
+  const [copies, readings, shelves, onShelves, sharing, bosco] = await Promise.all([
     listOwnCopies(client, work.id),
     listOwnReadings(client, work.id),
     listOwnShelves(client),
     listShelvesOfWork(client, work.id),
     userId ? getOwnSharing(client, userId) : null,
+    getBoscoForWork(client, work.id),
   ]);
   const visibility = sharing?.defaultVisibility ?? defaultVisibility;
   const ownedEditions = new Set(copies.map((copy) => copy.edition_id));
@@ -183,6 +186,7 @@ export default async function BookPage({ params, searchParams }: Props) {
           </nav>
         )}
 
+        {!inTana && <Bosco entries={bosco ?? []} />}
         <OwnCopies workId={work.id} copies={copies} editions={editionChoices} defaultVisibility={visibility} />
         <OwnReadings
           workId={work.id}
@@ -192,6 +196,8 @@ export default async function BookPage({ params, searchParams }: Props) {
           editions={editionChoices}
           defaultVisibility={visibility}
         />
+
+        {inTana && <Bosco entries={bosco ?? []} />}
 
         <OwnShelves
           workId={work.id}

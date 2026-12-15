@@ -40,11 +40,25 @@ function EditionButton({
   );
 }
 
+/** "Nel tuo Bosco: Marta e Luca", for a work some friends have. */
+function BoscoLine({ names }: { names?: string[] }) {
+  const t = useTranslations('add.results');
+  const format = useFormatter();
+  if (!names || names.length === 0) return null;
+  return (
+    <span className="type-small wrap-break-word text-text">
+      {t('bosco', { names: format.list(names, { type: 'conjunction' }) })}
+    </span>
+  );
+}
+
 function Candidate({
   candidate,
+  bosco,
   onChoose,
 }: {
   candidate: MatchedCandidate;
+  bosco?: Record<string, string[]>;
   onChoose: (candidate: MatchedCandidate, edition: CandidateEdition) => void;
 }) {
   const t = useTranslations('add.results');
@@ -74,6 +88,7 @@ function Candidate({
               {match.basis === 'identifier' ? t('inCatalog') : t('maybeInCatalog')}
             </Link>
           )}
+          {match && <BoscoLine names={bosco?.[match.workId]} />}
         </div>
       </div>
       <p className="mt-4 mb-2 type-small text-text-muted">{t('chooseEdition')}</p>
@@ -128,6 +143,7 @@ export function SearchResults({
                         )}
                       </span>
                     )}
+                    <BoscoLine names={results.bosco?.[work.id]} />
                   </span>
                 </Link>
               </li>
@@ -143,7 +159,7 @@ export function SearchResults({
           </h2>
           <ul className="flex flex-col gap-4">
             {results.candidates.map((candidate) => (
-              <Candidate key={candidate.key} candidate={candidate} onChoose={onChoose} />
+              <Candidate key={candidate.key} candidate={candidate} bosco={results.bosco} onChoose={onChoose} />
             ))}
           </ul>
         </section>
