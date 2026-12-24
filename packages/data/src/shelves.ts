@@ -1,6 +1,6 @@
 import { type ShelfNameIssue, validateShelfName } from '@libresca/domain';
 
-import type { LibrescaClient } from './client';
+import { type LibrescaClient, rowOrNull } from './client';
 import type { Tables } from './database.types';
 
 export type Shelf = Tables<'shelves'>;
@@ -24,10 +24,9 @@ export async function listOwnShelves(client: LibrescaClient): Promise<Shelf[] | 
   return error || !data ? null : data;
 }
 
-/** One of the caller's shelves; `null` when it is someone else's, missing, or the query fails. */
+/** One of the caller's shelves; `null` when it is someone else's or missing; throws when the query fails. */
 export async function getOwnShelf(client: LibrescaClient, shelfId: string): Promise<Shelf | null> {
-  const { data, error } = await client.from('shelves').select('*').eq('id', shelfId).maybeSingle();
-  return error ? null : data;
+  return rowOrNull(await client.from('shelves').select('*').eq('id', shelfId).maybeSingle());
 }
 
 export async function createShelf(client: LibrescaClient, name: string): Promise<ShelfResult> {

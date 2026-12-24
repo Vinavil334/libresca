@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../add/form-field';
 import { answer } from './actions';
@@ -23,7 +24,7 @@ export function SporeActions({ sporeId, status, name }: { sporeId: string; statu
 
   const run = (action: SporeAction, note?: string) =>
     start(async () => {
-      const result = await answer(sporeId, action, note);
+      const result = await attempt(answer(sporeId, action, note), 'failed');
       setError(result === 'done' ? null : result === 'too_long' ? t('thanksTooLong') : t('failed'));
       if (result === 'done') setThanking(false);
     });

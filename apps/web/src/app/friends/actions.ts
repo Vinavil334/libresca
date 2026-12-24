@@ -32,18 +32,21 @@ export async function withdrawInvite(code: string): Promise<boolean> {
   return done;
 }
 
-export async function answerRequest(requester: string, accept: boolean): Promise<void> {
-  await answerFriendship(await createSupabaseServerClient(), requester, accept);
+export async function answerRequest(requester: string, accept: boolean): Promise<boolean> {
+  const done = await answerFriendship(await createSupabaseServerClient(), requester, accept);
   refresh();
+  return done;
 }
 
-export async function askFriendship(target: string): Promise<void> {
-  await requestFriendship(await createSupabaseServerClient(), target);
+export async function askFriendship(target: string): Promise<boolean> {
+  const result = await requestFriendship(await createSupabaseServerClient(), target);
   refresh();
+  return result !== 'failed' && result !== 'not_found';
 }
 
 /** Ends a friendship or withdraws a request the caller made. */
-export async function leaveFriendship(other: string): Promise<void> {
-  await removeFriendship(await createSupabaseServerClient(), other);
+export async function leaveFriendship(other: string): Promise<boolean> {
+  const done = await removeFriendship(await createSupabaseServerClient(), other);
   refresh();
+  return done;
 }

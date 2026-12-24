@@ -109,6 +109,13 @@ describe('getWork', () => {
     expect(work?.editions).toEqual([{ id: 'e1', contributors: [] }]);
   });
 
+  it('tells a missing work, or an id that is not one, from a query that fails', async () => {
+    const answer = (code?: string) => fakeClient([{ data: null, error: code ? { code } : null }]).client;
+    expect(await getWork(answer(), 'w1')).toBeNull();
+    expect(await getWork(answer('22P02'), 'boh')).toBeNull();
+    await expect(getWork(answer('57014'), 'w1')).rejects.toThrow('Query failed: 57014');
+  });
+
   it('gives up on a merge chain that never ends', async () => {
     const loop = { data: { ...workRow, merged_into: 'w1', editions: [] }, error: null };
     const { client } = fakeClient(Array.from({ length: 10 }, () => loop));

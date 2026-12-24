@@ -40,7 +40,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const workIds = lookup.proposal.workExternalIds.flatMap((id) => (id.source === 'openlibrary' ? [id.value] : []));
   const matches = await findWorksByIdentifiers(auth.client, { openLibraryWorkIds: workIds, isbns: [] });
   const matchedId = workIds.map((id) => matches.openLibraryWorks[id]).find((id) => id !== undefined);
-  const work = matchedId ? await getWork(auth.client, matchedId) : null;
+  const work = matchedId ? await getWork(auth.client, matchedId).catch(() => null) : null;
 
   return reply({
     status: 'proposal',

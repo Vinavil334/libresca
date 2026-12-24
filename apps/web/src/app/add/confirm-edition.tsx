@@ -16,6 +16,7 @@ import { type FormEvent, useEffect, useId, useMemo, useRef, useState, useTransit
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/button';
 import { BackIcon } from '@/components/icons';
+import { attempt } from '@/lib/attempt';
 
 import { addEdition, discardCover } from './actions';
 import { type CoverPhoto, CoverPhotoField } from './cover-photo-field';
@@ -138,18 +139,21 @@ export function ConfirmEdition({
     event.preventDefault();
     if (match && sameWork === null) return setAskAnswer(true);
     startSaving(async () => {
-      const result = await addEdition({
-        proposal,
-        edits: {
-          ...edits,
-          authors: authors.map((author) => author.name),
-          translators: translators.map((translator) => translator.name),
-          coverPhoto: photo?.path,
-        },
-        workId: attach ? match?.workId : undefined,
-        copy: owned ? { isLendable: lendable } : undefined,
-        reading: readIt === 'none' ? undefined : readIt,
-      });
+      const result = await attempt(
+        addEdition({
+          proposal,
+          edits: {
+            ...edits,
+            authors: authors.map((author) => author.name),
+            translators: translators.map((translator) => translator.name),
+            coverPhoto: photo?.path,
+          },
+          workId: attach ? match?.workId : undefined,
+          copy: owned ? { isLendable: lendable } : undefined,
+          reading: readIt === 'none' ? undefined : readIt,
+        }),
+        { ok: false, reason: 'failed' },
+      );
       if (result.ok) return router.push(`/books/${result.workId}?added=${result.copyAdded ? 'tana' : 'catalog'}`);
       setFailure(result);
     });

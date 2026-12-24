@@ -1,6 +1,6 @@
 import { type CopyInput, type CopyIssue, type Visibility, validateCopy } from '@libresca/domain';
 
-import type { LibrescaClient } from './client';
+import { type LibrescaClient, rowsOrThrow } from './client';
 import type { Enums, Tables } from './database.types';
 
 // Compile-time guard: the domain's visibilities must match the database enum.
@@ -31,15 +31,17 @@ const editionColumns = 'edition:editions!inner(id, work_id, title, isbn13, publi
 
 /**
  * The caller's copies of any edition of a work, oldest first. RLS returns only the
- * caller's own rows, so no owner filter is needed. Empty when the query fails.
+ * caller's own rows, so no owner filter is needed. Throws when the query fails:
+ * an empty list would ask "Ce l'hai?" about a book the user owns.
  */
 export async function listOwnCopies(client: LibrescaClient, workId: string): Promise<CopyWithEdition[]> {
-  const { data, error } = await client
-    .from('copies')
-    .select(`*, ${editionColumns}`)
-    .eq('edition.work_id', workId)
-    .order('created_at', { ascending: true });
-  return error || !data ? [] : data;
+  return rowsOrThrow(
+    await client
+      .from('copies')
+      .select(`*, ${editionColumns}`)
+      .eq('edition.work_id', workId)
+      .order('created_at', { ascending: true }),
+  );
 }
 
 /** Adds a copy of an edition for the caller. `today` is the user's date, `YYYY-MM-DD`. */

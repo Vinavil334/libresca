@@ -8,6 +8,7 @@ import { useId, useState, useTransition } from 'react';
 
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../../add/form-field';
 import { sendSpore } from '../../spores/actions';
@@ -63,7 +64,7 @@ export function SendSpore({ workId, title, friends }: { workId: string; title: s
       className="flex flex-col gap-4 ruled"
       onSubmit={(event) => {
         event.preventDefault();
-        start(async () => setResult(await sendSpore(workId, chosen, note)));
+        start(async () => setResult(await attempt(sendSpore(workId, chosen, note), { ok: false, reason: 'failed' })));
       }}
     >
       <div className="flex flex-col gap-1">

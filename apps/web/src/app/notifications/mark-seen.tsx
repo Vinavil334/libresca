@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { markSeen } from './actions';
 
@@ -18,7 +19,7 @@ export function MarkSeen() {
         type="button"
         variant="secondary"
         disabled={busy}
-        onClick={() => start(async () => setFailed(!(await markSeen())))}
+        onClick={() => start(async () => setFailed(!(await attempt(markSeen(), false))))}
       >
         {t('markSeen')}
       </Button>

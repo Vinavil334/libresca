@@ -7,6 +7,7 @@ import { useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
 import { VisibilityChoice } from '@/components/visibility-choice';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../../add/form-field';
 import { removeOwnWish, saveOwnWish } from './actions';
@@ -49,7 +50,10 @@ export function OwnWish({
         onSubmit={(event) => {
           event.preventDefault();
           start(async () => {
-            const result = await saveOwnWish(workId, { note, dear, visibility });
+            const result = await attempt(saveOwnWish(workId, { note, dear, visibility }), {
+              ok: false,
+              issue: 'failed',
+            });
             if (result.ok) setEditing(false);
             else setError(t(`errors.${result.issue}`));
           });
@@ -131,7 +135,7 @@ export function OwnWish({
           disabled={busy}
           onClick={() =>
             start(async () => {
-              if (!(await removeOwnWish(workId))) setError(t('errors.failed'));
+              if (!(await attempt(removeOwnWish(workId), false))) setError(t('errors.failed'));
             })
           }
         >

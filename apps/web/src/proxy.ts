@@ -10,10 +10,10 @@ import { supabaseEnv } from './lib/supabase/env';
  * request to the only area its access allows (packages/domain/src/access.ts).
  */
 export async function proxy(request: NextRequest) {
-  const { url, key } = supabaseEnv();
+  const { url: supabaseUrl, key } = supabaseEnv();
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient<Database>(url, key, {
+  const supabase = createServerClient<Database>(supabaseUrl, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet, headers) => {
@@ -31,14 +31,16 @@ export async function proxy(request: NextRequest) {
   const target = redirectFor(access, request.nextUrl.pathname);
   if (!target) return response;
 
-  const redirect = NextResponse.redirect(new URL(target, request.url));
-  // Keep refreshed session cookies and their no-cache headers on the redirect too.
-  for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+  const url = new URL(target, request.url);
+  // While the profile cannot be read the address stays: trying again opens the page the person wanted.
+  const answer = access === 'unknown' ? NextResponse.rewrite(url, { request }) : NextResponse.redirect(url);
+  // Keep refreshed session cookies and their no-cache headers on the answer too.
+  for (const cookie of response.cookies.getAll()) answer.cookies.set(cookie);
   for (const header of ['cache-control', 'expires', 'pragma']) {
     const value = response.headers.get(header);
-    if (value) redirect.headers.set(header, value);
+    if (value) answer.headers.set(header, value);
   }
-  return redirect;
+  return answer;
 }
 
 export const config = {

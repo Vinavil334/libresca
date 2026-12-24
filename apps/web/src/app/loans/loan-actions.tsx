@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../add/form-field';
 import { answerRequest, handOver, markReturned, remind, withdrawRequest } from './actions';
@@ -40,7 +41,7 @@ export function LoanButton({
         type="button"
         variant={variant}
         disabled={busy}
-        onClick={() => start(async () => setFailed(!(await actions[action](loanId))))}
+        onClick={() => start(async () => setFailed(!(await attempt(actions[action](loanId), false))))}
       >
         {label}
       </Button>
@@ -65,7 +66,10 @@ export function AnswerRequest({ loanId, name }: { loanId: string; name: string }
 
   const answer = (accept: boolean) =>
     start(async () => {
-      const result = await answerRequest(loanId, accept ? { accept, due, date } : { accept }, today());
+      const result = await attempt(
+        answerRequest(loanId, accept ? { accept, due, date } : { accept }, today()),
+        'failed',
+      );
       setError(result === 'done' ? null : tErrors(result));
     });
 

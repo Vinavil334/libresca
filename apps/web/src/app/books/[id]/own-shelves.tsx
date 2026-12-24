@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useOptimistic, useState, useTransition } from 'react';
 
+import { attempt } from '@/lib/attempt';
+
 import { setBookOnShelf } from '../../shelves/actions';
 
 /**
@@ -30,7 +32,7 @@ export function OwnShelves({
     const on = !current.includes(shelfId);
     startSaving(async () => {
       setCurrent({ shelfId, on });
-      setFailed(!(await setBookOnShelf(shelfId, workId, on)));
+      setFailed(!(await attempt(setBookOnShelf(shelfId, workId, on), false)));
     });
   };
 
