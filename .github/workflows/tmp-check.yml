@@ -2,7 +2,16 @@ name: Temporary catalog check
 on: { push: { branches: ['tmp/catalog-seed-check'] } }
 permissions: { contents: read, actions: read }
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/catalog_seed/build.py --dump 2026-11-30 --out catalog-seed.jsonl.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: catalog-seed, path: catalog-seed.jsonl.gz, retention-days: 30 }
   check:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -12,7 +21,7 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - uses: astral-sh/setup-uv@v6
       - uses: actions/download-artifact@v4
-        with: { name: catalog-seed, run-id: 51553636262, github-token: '${{ github.token }}' }
+        with: { name: catalog-seed }
       - run: pnpm install --frozen-lockfile && pnpm exec supabase db start
       - working-directory: ml
         env: { SUPABASE_DB_URL: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres?sslmode=disable' }
