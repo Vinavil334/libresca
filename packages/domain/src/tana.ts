@@ -186,6 +186,18 @@ export function editionCoverUrl(edition: Omit<CoverEdition, 'id'> | null, supaba
   return coverUrl(source, edition.cover_id);
 }
 
+/**
+ * Editions with those in the reader's language first, then the most recent: the first is
+ * the likeliest to be the one in their hands. The catalog also has foreign editions.
+ */
+export function preferredEditions<T extends { language: string | null; published_year: number | null }>(
+  editions: readonly T[],
+  language: string,
+): T[] {
+  const foreign = (edition: T) => (edition.language === language ? 0 : 1);
+  return [...editions].sort((a, b) => foreign(a) - foreign(b) || (b.published_year ?? 0) - (a.published_year ?? 0));
+}
+
 /** Filter chips: four on readings, three on copies (SCHERMATE_TANA.md), wishes among them (F2.7). */
 export const tanaReadingFilters = ['reading', 'read', 'want', 'abandoned'] as const;
 export const tanaCopyFilters = ['owned', 'lendable', 'wished'] as const;

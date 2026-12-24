@@ -29,6 +29,40 @@ test.describe('adding a book', () => {
     await deleteAccount(account);
   });
 
+  test('a book of the catalog shows up at once, and the other sources wait for a tap', async ({ page }) => {
+    const word = token();
+    const { client } = await signInClient(account);
+    const { data } = await client.rpc('create_edition', {
+      entry: { work: { title: `Il bosco ${word}`, authors: [{ name: 'Ada Muskio' }] }, edition: {} },
+    });
+    workIds.push((data as { work_id: string }).work_id);
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/v1/books/search')) asked.push(new URL(request.url()).search);
+    });
+
+    await page.goto('/add');
+    const box = page.getByRole('searchbox', { name: 'Titolo, autore o ISBN' });
+    await box.fill(`bosco ${word} muskio`);
+    await page.getByRole('button', { name: 'Cerca', exact: true }).click();
+    const catalog = page.getByRole('region', { name: 'Già nel catalogo' });
+    await expect(catalog.getByRole('link', { name: `Il bosco ${word}` })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('1 risultato');
+    expect(asked).toEqual([expect.stringContaining('scope=catalog')]);
+
+    // The sources are off in the tests: asking them says so, and the catalog stays on screen.
+    await page.getByRole('button', { name: 'Cerca altrove' }).click();
+    await expect(page.getByText('Una fonte non risponde')).toBeVisible();
+    await expect(catalog.getByRole('link', { name: `Il bosco ${word}` })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cerca altrove' })).toHaveCount(0);
+
+    // A book the catalog does not have: the sources are asked without a tap.
+    await box.fill(`Un altro ${token()}`);
+    await page.getByRole('button', { name: 'Cerca', exact: true }).click();
+    await expect(page.getByText("Non l'abbiamo trovato da nessuna parte", { exact: false })).toBeVisible();
+    expect(asked).toHaveLength(4);
+  });
+
   test('an unknown ISBN opens the card with the code, and saving shows the book', async ({ page }) => {
     const isbn13 = randomIsbn13();
     const title = `Il sentiero dei funghi ${token()}`;

@@ -1,9 +1,9 @@
 'use client';
 
-import type { WorkWithAuthors } from '@libresca/data';
-import { bookHref } from '@libresca/domain';
+import type { FoundWork } from '@libresca/data';
+import { bookHref, editionCoverUrl, preferredEditions } from '@libresca/domain';
 import type { BookSearchResponse, CandidateEdition, MatchedCandidate } from '@libresca/metadata/client';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { BookCover } from '@/components/book-cover';
@@ -108,15 +108,29 @@ function Candidate({
 
 export function SearchResults({
   results,
+  supabaseUrl,
+  askingSources,
+  onElsewhere,
   onChoose,
   onManual,
 }: {
-  results: BookSearchResponse<WorkWithAuthors>;
+  results: BookSearchResponse<FoundWork>;
+  supabaseUrl: string;
+  /** The sources are being asked: what follows the catalog is still to come. */
+  askingSources: boolean;
+  onElsewhere: () => void;
   onChoose: (candidate: MatchedCandidate, edition: CandidateEdition) => void;
   onManual: () => void;
 }) {
   const t = useTranslations('add.results');
   const format = useFormatter();
+  const locale = useLocale();
+  const coverOf = (work: FoundWork) =>
+    preferredEditions(work.editions, locale)
+      .map((edition) => editionCoverUrl(edition, supabaseUrl))
+      .find((url) => url !== null);
+  // Every source skipped: the search stopped at the catalog, the rest is one tap away.
+  const catalogOnly = Object.values(results.sources).every((source) => source === 'skipped');
   const empty = results.catalog.length === 0 && results.candidates.length === 0;
   const sourceDown = Object.values(results.sources).includes('unavailable');
 
@@ -133,7 +147,7 @@ export function SearchResults({
             {results.catalog.map((work) => (
               <li key={work.id}>
                 <Link href={bookHref(work.id, 'search')} className={`${card} flex items-center gap-4`}>
-                  <BookCover title={work.title} size="small" />
+                  <BookCover title={work.title} url={coverOf(work)} size="small" />
                   <span className="flex min-w-[0] flex-col">
                     <span className="type-title-s wrap-break-word text-text">{work.title}</span>
                     {work.authors.length > 0 && (
@@ -166,12 +180,21 @@ export function SearchResults({
         </section>
       )}
 
-      <div className="flex flex-col items-start gap-2">
-        <p className="type-body text-text">{empty ? t('empty') : t('notThere')}</p>
-        <Button type="button" variant="secondary" onClick={onManual}>
-          {t('manual')}
-        </Button>
-      </div>
+      {!askingSources && (
+        <div className="flex flex-col items-start gap-2">
+          <p className="type-body text-text">{empty ? t('empty') : t('notThere')}</p>
+          <div className="flex flex-wrap gap-2">
+            {catalogOnly && (
+              <Button type="button" onClick={onElsewhere}>
+                {t('elsewhere')}
+              </Button>
+            )}
+            <Button type="button" variant="secondary" onClick={onManual}>
+              {t('manual')}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

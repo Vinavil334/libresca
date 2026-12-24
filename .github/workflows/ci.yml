@@ -56,6 +56,15 @@ jobs:
         run: |
           uv run --frozen pytest -q
           uv run --frozen python -m micelio.job --set-role micelio_worker
+      - name: Starter catalog, choosing and loading
+        env:
+          SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres?sslmode=disable
+        run: |
+          python3 -m unittest discover tools/catalog_seed
+          gzip -c tools/catalog_seed/sample.jsonl > /tmp/catalog-sample.jsonl.gz
+          cd ml
+          uv run --frozen --no-dev python ../tools/catalog_seed/load.py /tmp/catalog-sample.jsonl.gz | tee /tmp/loaded
+          grep -q '^1 works added, 0 already there, 0 refused' /tmp/loaded
       - name: Generated types match the migrations
         run: |
           pnpm db:types

@@ -23,18 +23,22 @@ export type IsbnLookupResponse<Edition = unknown> =
   | { status: 'not_found'; isbn13: string; sources: Record<SourceName, SourceStatus> };
 
 /**
- * Body of `GET /api/v1/books/search?q=` (200). `Work` is the catalog work type of the caller
- * (`WorkWithAuthors` in `@libresca/data`).
+ * Body of `GET /api/v1/books/search?q=[&scope=catalog]` (200). `Work` is the catalog work type of
+ * the caller (`FoundWork` in `@libresca/data`).
  *
  * - `catalog`: works already in the catalog matching the query, best first.
+ * - `answered`: the catalog alone answers the query (`catalogAnswers` in `@libresca/domain`):
+ *   the client offers to search elsewhere instead of doing it at once.
  * - `candidates`: works found by Open Library and Google Books. `catalogMatch` points to the
  *   catalog work they are (`identifier`) or probably are (`title_author`): the client offers
  *   that work first instead of creating a duplicate.
+ *   With `scope=catalog` the sources are not asked: they are all `skipped` and there are no candidates.
  * - `bosco`: the friends who have the catalog works above or the matched ones.
  */
 export interface BookSearchResponse<Work = unknown> {
   query: string;
   catalog: Work[];
+  answered: boolean;
   sources: Record<SearchSource, SourceStatus>;
   candidates: MatchedCandidate[];
   /** Names of the friends who own or have read each catalog work found, by work id ("Nel tuo Bosco"). */

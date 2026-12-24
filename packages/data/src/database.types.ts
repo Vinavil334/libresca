@@ -1063,6 +1063,7 @@ export type Database = {
           merged_into: string | null;
           original_language: string | null;
           original_title: string | null;
+          popularity: number;
           title: string;
           updated_at: string;
         };
@@ -1077,6 +1078,7 @@ export type Database = {
           merged_into?: string | null;
           original_language?: string | null;
           original_title?: string | null;
+          popularity?: number;
           title: string;
           updated_at?: string;
         };
@@ -1090,6 +1092,7 @@ export type Database = {
           merged_into?: string | null;
           original_language?: string | null;
           original_title?: string | null;
+          popularity?: number;
           title?: string;
           updated_at?: string;
         };
@@ -1306,6 +1309,7 @@ export type Database = {
           merged_into: string | null;
           original_language: string | null;
           original_title: string | null;
+          popularity: number;
           title: string;
           updated_at: string;
         }[];

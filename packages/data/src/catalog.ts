@@ -37,6 +37,16 @@ export interface WorkWithAuthors extends Work {
   authors: CatalogAuthor[];
 }
 
+/** What a search result needs of an edition: its title, and its cover. */
+export type FoundEdition = Pick<
+  Edition,
+  'title' | 'language' | 'published_year' | 'cover_source' | 'cover_id' | 'cover_path'
+>;
+
+export interface FoundWork extends WorkWithAuthors {
+  editions: FoundEdition[];
+}
+
 export interface EditionDetails extends Edition {
   contributors: Contributor[];
   work: WorkWithAuthors;
@@ -50,6 +60,7 @@ export interface WorkDetails extends WorkWithAuthors {
 const maxMergeHops = 5;
 
 const authorColumns = 'work_authors(position, author:authors(id, name, sort_name, alternate_names))';
+const foundEditionColumns = 'editions(title, language, published_year, cover_source, cover_id, cover_path)';
 const contributorColumns = 'contributors(name, role, position)';
 
 type AuthorLinks = { position: number; author: CatalogAuthor | null }[];
@@ -120,14 +131,14 @@ export async function getWork(client: LibrescaClient, workId: string): Promise<W
 }
 
 /**
- * Works matching a title, an edition title or an author name, ignoring case and accents,
- * best matches first. Queries shorter than two characters return nothing.
+ * Works matching a title, an edition title or an author name, or with every word of the query
+ * among them, ignoring case and accents: best matches first, then the best known. Queries shorter than two characters return nothing.
  */
-export async function searchWorks(client: LibrescaClient, query: string, maxResults = 20): Promise<WorkWithAuthors[]> {
+export async function searchWorks(client: LibrescaClient, query: string, maxResults = 20): Promise<FoundWork[]> {
   if (query.trim().length < 2) return [];
   const { data, error } = await client
     .rpc('search_works', { query, max_results: maxResults })
-    .select(`*, ${authorColumns}`);
+    .select(`*, ${authorColumns}, ${foundEditionColumns}`);
   if (error || !data) return [];
   return data.map(({ work_authors, ...work }) => ({ ...work, authors: toAuthors(work_authors) }));
 }

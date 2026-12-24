@@ -1,0 +1,48 @@
+name: Database migrations
+
+# Applies the migrations of main that the remote project does not have yet, for when there is
+# no computer at hand: Actions › Database migrations › Run workflow. By hand only, and it lists
+# them without applying anything unless "apply" is ticked.
+#
+# Needs the secret SUPABASE_DB_URL: the Session pooler connection string of the remote project,
+# with the database password (docs/ARCHITECTURE.md). The logs are public: file names only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply them (unticked = only list them)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: remote-database
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: Push migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/main'
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Check the secret
+        run: |
+          [ -n "$SUPABASE_DB_URL" ] || { echo "::error::The secret SUPABASE_DB_URL is not set (docs/ARCHITECTURE.md)."; exit 1; }
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: List what is missing
+        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL" --dry-run --yes
+      - name: Apply
+        if: inputs.apply
+        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL" --yes

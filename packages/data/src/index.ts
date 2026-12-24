@@ -15,6 +15,7 @@ export {
   type EditionDetails,
   type Work,
   type WorkDetails,
+  type FoundWork,
   type WorkWithAuthors,
   type WorksByIdentifier,
   createEdition,

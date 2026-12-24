@@ -115,6 +115,7 @@ export {
   editionsWithoutCover,
   foldText,
   matchesTana,
+  preferredEditions,
   sortTana,
   tanaCopyFilters,
   tanaCounts,
@@ -122,6 +123,7 @@ export {
   tanaOrders,
   tanaReadingFilters,
 } from './tana';
+export { type CatalogHit, catalogAnswers } from './catalog-search';
 export { type ShelfNameIssue, type ShelfNameValidation, shelfNameMaxLength, validateShelfName } from './shelves';
 export {
   type GoodreadsBook,

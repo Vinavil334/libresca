@@ -17,6 +17,7 @@ import {
   defaultVisibility,
   editionCoverUrl,
   parseRecoSurface,
+  preferredEditions,
   receivedSporesOf,
   recipientHint,
 } from '@libresca/domain';
@@ -74,9 +75,9 @@ export default async function BookPage({ params, searchParams }: Props) {
   const format = await getFormatter();
   const { url: supabaseUrl } = supabaseEnv();
 
-  const editions = [...work.editions].sort((a, b) => (b.published_year ?? 0) - (a.published_year ?? 0));
   const authors = work.authors.map((author) => author.name);
   const locale = await getLocale();
+  const editions = preferredEditions(work.editions, locale);
   const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
   const languageName = (code: string | null) => (code ? (languageNames.of(code) ?? code) : null);
   const client = await createSupabaseServerClient();
