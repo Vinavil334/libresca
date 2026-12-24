@@ -12,11 +12,11 @@ Ogni ricerca per titolo interrogava le fonti esterne, anche per i libri più fam
 
 Carichiamo una volta nel catalogo condiviso i libri più letti di Open Library, e la ricerca parte da lì. Le fonti esterne si chiamano solo quando il catalogo non risponde o quando la persona sceglie "Cerca altrove".
 
-- **Quali libri:** le 20.000 opere più segnate e votate su Open Library, più le 15.000 più lette tra quelle con un'edizione italiana; in parte sono le stesse. Senza la quota italiana i lettori di Open Library, in gran parte di lingua inglese, sceglierebbero per noi.
+- **Quali libri:** le 20.000 opere più segnate e votate su Open Library, più fino a 15.000 tra quelle con un'edizione italiana e almeno due lettori; in parte sono le stesse. Senza la quota italiana i lettori di Open Library, in gran parte di lingua inglese, sceglierebbero per noi.
 - **Quali edizioni:** al massimo tre italiane e una in un'altra lingua, solo con ISBN. Il titolo dell'opera è quello dell'edizione italiana, come quando la aggiunge una persona; il titolo straniero resta cercabile dall'altra edizione.
 - **Cosa non si salva:** i payload grezzi, le descrizioni copiate da Wikipedia, e le descrizioni oltre 1.500 caratteri si accorciano. Delle copertine si salva solo l'ID.
 - **Chi vince:** sempre ciò che hanno aggiunto le persone. `private.seed_catalog()` salta un'opera già presente per ID, per ISBN o per titolo e autore.
-- **Spazio:** il caricamento va dal libro più letto al meno letto e si ferma quando l'intero database raggiunge 250 MB.
+- **Spazio:** il caricamento va dal libro più letto al meno letto e si ferma quando l'intero database raggiunge 250 MB. Con il dump del 30 novembre 2026 sono circa 28.500 opere e 47.700 edizioni, in circa 83 MB.
 
 ## Alternative considerate
 
