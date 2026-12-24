@@ -1,0 +1,33 @@
+# ADR-0010: Catalogo di partenza dai dump di Open Library
+
+- **Stato:** Accettata
+- **Data:** 2026-12-24
+- **Completa:** [ADR-0008](0008-cascata-fonti-metadati.md)
+
+## Contesto
+
+Ogni ricerca per titolo interrogava le fonti esterne, anche per i libri più famosi, perché il catalogo conteneva solo ciò che qualcuno aveva aggiunto. L'utente vuole trovarli già pronti, senza riempire i 500 MB del piano gratuito di Supabase. I dati di Google Books non si possono conservare (ADR-0008); quelli di Open Library sì, e i dump mensili sono il modo previsto per usarne tanti.
+
+## Decisione
+
+Carichiamo una volta nel catalogo condiviso i libri più letti di Open Library, e la ricerca parte da lì. Le fonti esterne si chiamano solo quando il catalogo non risponde o quando la persona sceglie "Cerca altrove".
+
+- **Quali libri:** le 20.000 opere più segnate e votate su Open Library, più le 15.000 più lette tra quelle con un'edizione italiana; in parte sono le stesse. Senza la quota italiana i lettori di Open Library, in gran parte di lingua inglese, sceglierebbero per noi.
+- **Quali edizioni:** al massimo tre italiane e una in un'altra lingua, solo con ISBN. Il titolo dell'opera è quello dell'edizione italiana, come quando la aggiunge una persona; il titolo straniero resta cercabile dall'altra edizione.
+- **Cosa non si salva:** i payload grezzi, le descrizioni copiate da Wikipedia, e le descrizioni oltre 1.500 caratteri si accorciano. Delle copertine si salva solo l'ID.
+- **Chi vince:** sempre ciò che hanno aggiunto le persone. `private.seed_catalog()` salta un'opera già presente per ID, per ISBN o per titolo e autore.
+- **Spazio:** il caricamento va dal libro più letto al meno letto e si ferma quando l'intero database raggiunge 250 MB.
+
+## Alternative considerate
+
+- **Tutto Open Library:** decine di milioni di edizioni, fuori scala per il piano gratuito.
+- **Una tabella a parte, da cui copiare un libro quando qualcuno lo sceglie:** più compatta, ma con due ricerche, due modelli dei dati e un passaggio in più per chi aggiunge il libro.
+- **Scaricare i libri famosi dalle API:** Open Library vieta i download massivi via API, e per Google Books lo vietano i termini.
+
+## Conseguenze
+
+- Cercare un libro famoso è immediato, non consuma la quota di Google Books e funziona anche se le fonti sono ferme.
+- L'edizione che si ha in mano può mancare: si aggiunge con "Cerca altrove" o con lo scanner, e finisce sotto la stessa opera quando condivide l'ID di Open Library.
+- Le novità uscite dopo il dump passano ancora dalle fonti esterne. Il workflow "Starter catalog" si può rilanciare con un dump più recente: aggiunge solo ciò che manca.
+- Open Library contiene errori e doppioni. Le schede si correggono come le altre.
+- Se lo spazio servisse, si possono togliere le opere con `created_by` vuoto che nessuna copia, lettura, scaffale, prestito, spora o desiderio usa.
