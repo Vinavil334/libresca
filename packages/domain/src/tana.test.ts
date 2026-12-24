@@ -9,6 +9,7 @@ import {
   editionsWithoutCover,
   foldText,
   matchesTana,
+  preferredEditions,
   sortTana,
   tanaCounts,
 } from './tana';
@@ -211,5 +212,18 @@ describe('editionsWithoutCover', () => {
         [{ shelf_id: 's1', created_at: '2026-01-03', work: other }],
       ),
     ).toEqual(['e0', 'e4', 'e5']);
+  });
+});
+
+describe('preferredEditions', () => {
+  it("puts the reader's language first, then the most recent", () => {
+    const edition = (id: string, language: string | null, published_year: number | null) => ({
+      id,
+      language,
+      published_year,
+    });
+    const editions = [edition('en', 'en', 2024), edition('old', 'it', null), edition('it', 'it', 2010)];
+    expect(preferredEditions(editions, 'it').map(({ id }) => id)).toEqual(['it', 'old', 'en']);
+    expect(editions[0]?.id).toBe('en');
   });
 });

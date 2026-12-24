@@ -88,6 +88,9 @@ Dettagli in [ADR-0005](adr/0005-portabilita-mobile-e-pubblico.md), [ADR-0006](ad
 - [x] **F1.11** (S) Copertine dell'import: Google Books si chiede anche quando le fonti aperte trovano il libro ma non la copertina (SBN non ne ha, Open Library ha poche edizioni italiane), non solo quando non trovano nulla; "Copertine mancanti" nella pagina "Tu" (`POST /api/v1/covers/fill`, a passi) cerca la copertina dei libri della Tana che non ce l'hanno e la salva con `fill_edition_cover`, che non sostituisce mai una copertina o una foto
 - [ ] **F1.12** (M) Ricerca per titolo che raggruppa meglio: titoli normalizzati (senza "Ediz. …" e sottotitoli) per unire i risultati di Google Books; aggancio a Open Library anche per autore e titolo, non solo per ISBN; SBN nella ricerca per titolo; "Altre edizioni" caricate su richiesta. Prima, capire le edizioni sbagliate dagli esempi dell'utente
 - [ ] **F1.13** (M) Spike "ponte verso l'opera originale" per le traduzioni: titolo originale, lingua, anno di prima uscita, trama e generi presi dall'opera originale (Open Library per autore e titolo, titolo originale da SBN, Wikidata, Inventaire, thingISBN se attivo). Solo dati aggregati dall'export, poi ADR
+- [ ] **F1.14** (M) Catalogo di partenza e ricerca che parte dal catalogo ([ADR-0010](adr/0010-catalogo-di-partenza.md))
+  - [x] **F1.14a** Prima il catalogo: `/add` chiede `GET /api/v1/books/search?q=&scope=catalog`, mostra subito quello che c'è e interroga Open Library e Google Books solo se non basta (`catalogAnswers`) o con "Cerca altrove"; `search_works` trova titolo e autore insieme, usa gli indici anche con decine di migliaia di libri e a parità mette prima i più conosciuti; copertine nei risultati del catalogo; edizioni italiane per prime nella scheda libro
+  - [ ] **F1.14b** I libri più letti dai dump di Open Library, con una quota per quelli con un'edizione italiana (`tools/catalog_seed/`, workflow "Starter catalog"), fermandosi a un tetto di spazio. Il codice c'è; manca il caricamento sul progetto remoto, che aspetta il segreto `SUPABASE_DB_URL`
 - [x] **F1.10** (S) Copertina generata definitiva per i libri senza immagine, sul disegno della D2: tono stabile dal titolo, cappello di fungo al centro (color miele sul fondo rosso), terra in ombra, titolo in Fraunces in basso e autore in maiuscoletto da 80 px. Il testo scala con la copertina (container query, nuovi stili `type-cover` e `type-cover-author`); elenco a 48 px; se l'immagine di una fonte non si carica torna la copertina generata
 
 ## F2 · Il Bosco
@@ -144,7 +147,7 @@ Si valuta solo dopo un uso reale. Le due strade sono indipendenti. Qui i piccoli
 - [ ] **F5.5** (S) Termini d'uso e informativa privacy, con revisione legale
 - [ ] **F5.6** (M) Dominio e SMTP: email transazionali, login via email, notifiche
 - [ ] **F5.7** (M) Passaggio a Supabase Pro; Vercel Pro in caso di entrate o pubblicità
-- [ ] **F5.8** (M) Catalogo locale alimentato dai dump di Open Library, per reggere il traffico
+- [ ] **F5.8** (M) Allargare il catalogo di partenza (F1.14) con i dump di Open Library, per reggere il traffico
 - [ ] **F5.9** (M) Test di carico su policy RLS e job del recommender
 - [ ] **F5.10** (S) Impostare `signup_mode` su `open`
 
@@ -205,3 +208,4 @@ F0 non dipende dal design. Da F0.3 in poi la UI usa i token di `packages/tokens`
 | 2026-12-15 | Chiusa F3.1: il livello M0 vive in TypeScript nel dominio e si calcola a ogni visita, finché F3.2 non porta il job notturno; gli amici che spengono "I miei libri aiutano i consigli agli amici" restano fuori anche dal calcolo delle affinità | Decisioni prese durante F3.1 |
 | 2026-12-15 | Chiusa F2.10: cancellare l'account non toglie a chi ha prestato un libro il ricordo del prestito, che passa al nome della persona come un prestito fuori dall'app; il catalogo e le copertine restano senza il nome | Decisioni prese durante F2.10 |
 | 2026-12-15 | Chiusa F2.8: niente tabella `activity`, il feed del Bosco si calcola dalle letture che gli amici mostrano adesso, così cambiare la visibilità vale anche all'indietro; le lucciole le scrivono solo i trigger, "Con calma" si accende quando chi presta apre le lucciole invece che con un job pianificato | Decisioni prese durante F2.8 |
+| 2026-12-24 | Nuova F1.14, davanti alle statistiche: una versione ridotta di F5.8 si anticipa, con la ricerca che parte dal catalogo. Le migrazioni si possono applicare anche da GitHub (workflow "Database migrations"), senza PC | Richiesta dell'utente: trovare i libri famosi già pronti, senza riempire lo spazio gratuito |

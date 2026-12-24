@@ -51,6 +51,7 @@ test.describe('an active account', () => {
       sources: { openlibrary: 'unavailable', googlebooks: 'skipped' },
       candidates: [],
     });
+    expect(body.answered).toBe(true);
     expect(body.catalog).toEqual([
       expect.objectContaining({
         id: workId,
@@ -58,5 +59,16 @@ test.describe('an active account', () => {
         authors: [expect.objectContaining({ name: 'Ada Muskio' })],
       }),
     ]);
+
+    // The catalog alone: no source is asked.
+    const catalogOnly = await request.get(`${searchPath(`CITTA ${token}`)}&scope=catalog`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    expect(await catalogOnly.json()).toMatchObject({
+      answered: true,
+      sources: { openlibrary: 'skipped', googlebooks: 'skipped' },
+      candidates: [],
+      catalog: [{ id: workId }],
+    });
   });
 });

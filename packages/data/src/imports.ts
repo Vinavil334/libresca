@@ -195,7 +195,8 @@ async function catalogMatch(client: LibrescaClient, book: GoodreadsBook): Promis
   );
   if (!match) return null;
   const work = await getWork(client, match.id);
-  const edition = work?.editions[0];
+  // The work carries the title of one of its editions: that one, not a translation.
+  const edition = work?.editions.find((item) => item.title === work.title) ?? work?.editions[0];
   return work && edition ? { workId: work.id, editionId: edition.id } : null;
 }
 

@@ -37,6 +37,7 @@
       "placeholder": "Ce l'ho già? Cerca…",
       "submit": "Cerca",
       "loading": "Cerco tra gli scaffali…",
+      "elsewhere": "Cerco anche altrove…",
       "tooShort": "Scrivi almeno due lettere.",
       "invalidIsbn": "Questo ISBN non torna: controlla le cifre, a volte ne salta una."
     },
@@ -52,6 +53,7 @@
       "sourcesDown": "Una fonte non risponde: i risultati potrebbero essere pochi.",
       "manual": "Inseriscilo a mano",
       "notThere": "Non c'è quello che cerchi?",
+      "elsewhere": "Cerca altrove",
       "inCatalog": "È già nel catalogo",
       "maybeInCatalog": "Forse è già nel catalogo",
       "knownEditions": "{count, plural, one {# edizione conosciuta} other {# edizioni conosciute}}",

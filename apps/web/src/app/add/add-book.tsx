@@ -1,6 +1,6 @@
 'use client';
 
-import type { WorkWithAuthors } from '@libresca/data';
+import type { FoundWork } from '@libresca/data';
 import { parseBookQuery } from '@libresca/domain';
 import {
   type BookSearchResponse,
@@ -17,6 +17,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/button';
 import { ScanIcon, SearchIcon } from '@/components/icons';
+import { supabaseEnv } from '@/lib/supabase/env';
 
 import { BarcodeScanner } from './barcode-scanner';
 import { ConfirmEdition, type WorkMatch } from './confirm-edition';
@@ -47,6 +48,12 @@ async function getJson<T>(url: string): Promise<Fetched<T>> {
   }
 }
 
+function searchUrl(query: string, scope?: 'catalog'): string {
+  const params = new URLSearchParams({ q: query });
+  if (scope) params.set('scope', scope);
+  return `/api/v1/books/search?${params.toString()}`;
+}
+
 /**
  * The add screen: the barcode scanner, one search box for a title, an author or an ISBN,
  * the results, then the card to confirm. Searching and saving live in the packages and
@@ -60,13 +67,19 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery ?? '');
   const [loading, setLoading] = useState(false);
+  /** The catalog has answered and is on screen; the sources are still being asked. */
+  const [askingSources, setAskingSources] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [results, setResults] = useState<BookSearchResponse<WorkWithAuthors> | null>(null);
+  const [results, setResults] = useState<BookSearchResponse<FoundWork> | null>(null);
   const [confirming, setConfirming] = useState<Confirming | null>(null);
   const [scanning, setScanning] = useState(startScanning);
   const searchedInitial = useRef(false);
+  /** The latest search: an answer of an earlier one that arrives late is dropped. */
+  const latestSearch = useRef(0);
 
   async function lookUpIsbn(isbn13: string, match?: WorkMatch) {
+    latestSearch.current++;
+    setAskingSources(false);
     setLoading(true);
     setFailure(null);
     const answer = await getJson<IsbnLookupResponse<{ work_id: string }>>(`/api/v1/books/isbn/${isbn13}`);
@@ -113,12 +126,27 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
     if (parsed.kind === 'invalid_isbn') return setFailure('invalidIsbn');
     if (parsed.kind === 'isbn') return lookUpIsbn(parsed.isbn13);
 
+    // The catalog first, which is quick: the sources only when it does not have the book.
+    const search = ++latestSearch.current;
+    setAskingSources(false);
     setLoading(true);
     setFailure(null);
-    const answer = await getJson<BookSearchResponse<WorkWithAuthors>>(
-      `/api/v1/books/search?q=${encodeURIComponent(parsed.query)}`,
-    );
+    const answer = await getJson<BookSearchResponse<FoundWork>>(searchUrl(parsed.query, 'catalog'));
+    if (search !== latestSearch.current) return;
     setLoading(false);
+    if (!answer.ok) return setFailure(answer.failure);
+    setResults(answer.body);
+    if (!answer.body.answered) await askSources(parsed.query);
+  }
+
+  /** Adds what Open Library and Google Books find to the results on screen. */
+  async function askSources(searched: string) {
+    const search = ++latestSearch.current;
+    setAskingSources(true);
+    setFailure(null);
+    const answer = await getJson<BookSearchResponse<FoundWork>>(searchUrl(searched));
+    if (search !== latestSearch.current) return;
+    setAskingSources(false);
     if (!answer.ok) return setFailure(answer.failure);
     setResults(answer.body);
   }
@@ -214,9 +242,11 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
       <div role="status" aria-live="polite" className="type-body text-text-muted empty:hidden">
         {loading
           ? t('search.loading')
-          : results
-            ? t('results.summary', { count: results.catalog.length + results.candidates.length })
-            : ''}
+          : askingSources
+            ? t('search.elsewhere')
+            : results
+              ? t('results.summary', { count: results.catalog.length + results.candidates.length })
+              : ''}
       </div>
 
       {failure && !loading && (
@@ -228,6 +258,9 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
       {results && !loading && (
         <SearchResults
           results={results}
+          supabaseUrl={supabaseEnv().url}
+          askingSources={askingSources}
+          onElsewhere={() => void askSources(results.query)}
           onChoose={chooseEdition}
           onManual={() => setConfirming({ proposal: emptyProposal(), notice: 'manual' })}
         />

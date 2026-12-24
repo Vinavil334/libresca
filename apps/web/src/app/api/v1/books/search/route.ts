@@ -1,6 +1,6 @@
-import { type WorkWithAuthors, findWorksByIdentifiers, listBoscoNames, searchWorks } from '@libresca/data';
-import { searchQuery } from '@libresca/domain';
-import { type BookSearchResponse, identifiersOf, matchCatalog, searchBooks } from '@libresca/metadata';
+import { type FoundWork, findWorksByIdentifiers, listBoscoNames, searchWorks } from '@libresca/data';
+import { catalogAnswers, searchQuery } from '@libresca/domain';
+import { type BookSearch, type BookSearchResponse, identifiersOf, matchCatalog, searchBooks } from '@libresca/metadata';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { apiError, authenticateApi } from '@/lib/api/auth';
@@ -9,11 +9,17 @@ import { externalLookups, googleBooksKey, metadataHttp, quotaUserFor } from '@/l
 /** Catalog works returned with the external candidates. */
 const catalogResults = 10;
 
+/** What the sources answer when they are not asked. */
+const notAsked: BookSearch = { sources: { openlibrary: 'skipped', googlebooks: 'skipped' }, hits: [] };
+
 /**
  * GET /api/v1/books/search?q=: works in the catalog and works found by Open Library and
  * Google Books for free text, title or author. External candidates already in the catalog
  * point to their work, so the client can offer it instead of creating a duplicate; `bosco`
  * names the friends who have those works.
+ *
+ * With `scope=catalog` only the catalog is searched, which takes a moment and no quota;
+ * `answered` tells the client whether that is enough or the sources are worth asking.
  */
 export async function GET(request: NextRequest) {
   const auth = await authenticateApi(request);
@@ -21,15 +27,18 @@ export async function GET(request: NextRequest) {
 
   const query = searchQuery(request.nextUrl.searchParams.get('q'));
   if (!query) return apiError('invalid_query', 400);
-  if (!externalLookups.take(auth.userId)) return apiError('rate_limited', 429);
+  const catalogOnly = request.nextUrl.searchParams.get('scope') === 'catalog';
+  if (!catalogOnly && !externalLookups.take(auth.userId)) return apiError('rate_limited', 429);
 
   const [catalog, search] = await Promise.all([
     searchWorks(auth.client, query, catalogResults),
-    searchBooks(query, {
-      http: metadataHttp(),
-      googleBooksKey: googleBooksKey(),
-      quotaUser: quotaUserFor(auth.userId),
-    }),
+    catalogOnly
+      ? notAsked
+      : searchBooks(query, {
+          http: metadataHttp(),
+          googleBooksKey: googleBooksKey(),
+          quotaUser: quotaUserFor(auth.userId),
+        }),
   ]);
   const ids = await findWorksByIdentifiers(auth.client, identifiersOf(search.hits));
   const catalogRefs = catalog.map((work) => ({
@@ -44,9 +53,16 @@ export async function GET(request: NextRequest) {
     ...candidates.flatMap((candidate) => (candidate.catalogMatch ? [candidate.catalogMatch.workId] : [])),
   ]);
 
-  const body: BookSearchResponse<WorkWithAuthors> = {
+  const body: BookSearchResponse<FoundWork> = {
     query,
     catalog,
+    answered: catalogAnswers(
+      query,
+      catalog.map((work, index) => ({
+        titles: [work.title, ...work.editions.map((edition) => edition.title)],
+        authorNames: catalogRefs[index]?.authorNames ?? [],
+      })),
+    ),
     sources: search.sources,
     candidates,
     bosco,
