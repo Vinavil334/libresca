@@ -123,6 +123,15 @@ def clean(value: object) -> str:
     return " ".join(unicodedata.normalize("NFC", kept).split())
 
 
+def book_title(value: object, prefix: object = "") -> str:
+    """A title as it is printed: without catalogue marks such as "L' alchimista." or "The art of war ="."""
+    title = f"{clean(prefix)} {clean(value)}".strip()
+    title = re.sub(r"\s*\((italian|italiano|english|spanish|french|german)?\s*(edition|edizione)\)$", "", title, flags=re.I)
+    title = re.sub(r"\s*[=/:;,]+$", "", title)
+    title = re.sub(r"(?<=\w{3})(?<!\.)\.$", "", title)
+    return re.sub(r"\b(l|un|dell|all|nell|sull|dall|d) ?(['’]) (?=\w)", r"\1\2", title, flags=re.I)
+
+
 def match_key(value: str) -> str:
     """Lowercase, without accents or punctuation: for comparing, never for display."""
     plain = "".join(c for c in unicodedata.normalize("NFD", value) if not unicodedata.category(c).startswith("M"))
@@ -180,10 +189,9 @@ def is_latin(value: str) -> bool:
 def edition_row(edition: dict, popularity: int) -> dict | None:
     """What the catalog keeps of an edition, or None when it is not worth keeping."""
     code = isbn13(edition)
-    title = clean(edition.get("title"))
+    title = book_title(edition.get("title"), edition.get("title_prefix"))
     if not code or not title or len(title) > 500:
         return None
-    prefix = clean(edition.get("title_prefix"))
     lang = language(edition)
     if lang is None and code.startswith(ITALIAN_PREFIXES):
         lang = "it"
@@ -192,7 +200,7 @@ def edition_row(edition: dict, popularity: int) -> dict | None:
     covers = [c for c in edition.get("covers") or [] if isinstance(c, int) and c > 0]
     row = {
         "ol": edition["key"].rsplit("/", 1)[-1],
-        "title": f"{prefix} {title}" if prefix else title,
+        "title": title,
         "isbn13": code,
         "language": lang,
         "publisher": next((p for p in publishers if 0 < len(p) <= 200), None),
@@ -244,8 +252,17 @@ def sort_name(name: str) -> str:
     return f"{' '.join(words[start:])}, {' '.join(words[:start])}"
 
 
+def author_name(value: object) -> str:
+    """ "Palermo, Antonio." and "Stefano Baldi (1961 -)" as people write them."""
+    name = re.sub(r"\s*\((?:[^)]*\d{4}[^)]*)\)$", "", clean(value))
+    parts = name.split(", ")
+    if len(parts) == 2 and not re.search(r"\d|\b(jr|sr|ii|iii|phd|md|inc|ltd)\b", name, re.I):
+        name = f"{parts[1].rstrip('.') if len(parts[1].rstrip('.').split()[-1]) > 2 else parts[1]} {parts[0]}"
+    return name.strip()
+
+
 def author_row(author: dict) -> dict | None:
-    name = clean(author.get("name"))
+    name = author_name(author.get("name"))
     if not name or len(name) > 200:
         return None
     others = [clean(n) for n in [author.get("personal_name"), *(author.get("alternate_names") or [])]]
@@ -277,9 +294,14 @@ def author_row(author: dict) -> dict | None:
 
 def choose_editions(rows: list[dict]) -> list[dict]:
     """The best Italian editions first, then the best one in another language."""
-    ranked = sorted(rows, key=lambda row: (-row["rank"], row["ol"]))
+    ranked = []
+    for row in sorted(rows, key=lambda row: (-row["rank"], row["ol"])):
+        # Open Library may have the same edition twice.
+        if all(row["isbn13"] != other["isbn13"] for other in ranked):
+            ranked.append(row)
     italian = [row for row in ranked if is_italian(row)][:MAX_ITALIAN_EDITIONS]
-    others = [row for row in ranked if row["language"] != "it"]
+    # In another language, English is the one an Italian reader is likeliest to hold or type.
+    others = sorted((row for row in ranked if row["language"] != "it"), key=lambda row: row["language"] != "en")
     return italian + others[: MAX_OTHER_EDITIONS if italian else MAX_OTHER_EDITIONS + 1]
 
 
@@ -301,7 +323,7 @@ def compose(work: dict, editions: list[dict], authors: dict[str, dict], populari
     if not people or not editions:
         return None
     # As when a person adds a book: the work carries the title of the edition they would hold.
-    title = editions[0]["title"] if is_italian(editions[0]) else clean(work.get("title")) or editions[0]["title"]
+    title = editions[0]["title"] if is_italian(editions[0]) else book_title(work.get("title")) or editions[0]["title"]
     return {
         "ol": work["key"].rsplit("/", 1)[-1],
         "title": title[:500],
@@ -381,6 +403,7 @@ def main() -> None:
     parser.add_argument("--dump", required=True, help="date of the dump, for example 2026-11-30")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--top", type=int, default=20_000, help="most read works overall")
+    parser.add_argument("--min-italian", type=int, default=2, help="readers a work with an Italian edition needs")
     parser.add_argument("--top-italian", type=int, default=15_000, help="most read works with an Italian edition")
     args = parser.parse_args()
 
@@ -392,9 +415,9 @@ def main() -> None:
     # Editions decide which works are eligible, so keep some more than the works wanted.
     cut = heapq.nlargest(args.top * 2, popularity.values())
     minimum = max(3, cut[-1] if cut else 0)
-    print(f"{len(popularity):,} works logged; at least {minimum} readers, 1 with an Italian edition", flush=True)
+    print(f"{len(popularity):,} works logged; at least {minimum} readers, {args.min_italian} with an Italian edition", flush=True)
 
-    editions = collect_editions(dump("editions"), popularity, edition_popularity, minimum, 1)
+    editions = collect_editions(dump("editions"), popularity, edition_popularity, minimum, args.min_italian)
     italian = {key for key, rows in editions.items() if rows and is_italian(rows[0])}
     chosen = choose_works(popularity, italian, {key for key, rows in editions.items() if rows}, args.top, args.top_italian)
     print(f"{len(editions):,} works with editions, {len(italian):,} in Italian, {len(chosen):,} chosen", flush=True)

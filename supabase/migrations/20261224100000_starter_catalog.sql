@@ -123,9 +123,13 @@ begin
             where item ->> field is not null
           )
         )
+        -- The same ISBN twice in one entry: the first one stays.
+        on conflict (isbn13) do nothing
         returning id into new_edition;
-        insert into public.external_ids (edition_id, source, value)
-        values (new_edition, 'openlibrary', item ->> 'ol');
+        if new_edition is not null then
+          insert into public.external_ids (edition_id, source, value)
+          values (new_edition, 'openlibrary', item ->> 'ol');
+        end if;
       end loop;
       added := added + 1;
     exception
@@ -194,8 +198,15 @@ begin
     exit when found_ids = '{}';
   end loop;
 
-  -- Queries made only of short words ("It", "Io e te") have the phrase alone.
-  if coalesce(found_ids, '{}') = '{}' then
+  -- One or two letters are in nearly every title: "It" is a title, or how one begins.
+  if char_length(phrase) < 3 then
+    found_ids := array(
+      select w.id from public.works w
+      where private.search_text(w.title) like substr(phrase_like, 2, char_length(phrase_like) - 2)
+         or private.search_text(w.title) like substr(phrase_like, 2, char_length(phrase_like) - 2) || ' %'
+    );
+  -- Queries made only of short words ("Io e te") have the phrase alone.
+  elsif coalesce(found_ids, '{}') = '{}' then
     found_ids := array(
       select w.id from public.works w where private.search_text(w.title) like phrase_like
       union
@@ -221,23 +232,33 @@ begin
     );
   end if;
 
+  -- Ranking looks at every title: for a word that thousands share, only at the best known.
+  if cardinality(found_ids) > 300 then
+    found_ids := array(
+      select w.id from public.works w
+      where w.id = any (found_ids)
+      order by private.search_text(w.title) = phrase desc, w.popularity desc
+      limit 300
+    );
+  end if;
+
   return query
   select w.*
   from public.works w
   cross join lateral (
     select max(
       case
-        when t.title = phrase then 3
+        when t.own and t.title = phrase then 3
         when t.title like phrase_like then 2
         else 0
       end + extensions.word_similarity(phrase, t.title)
     ) as score
     from (
-      select private.search_text(w.title) as title
+      select private.search_text(w.title) as title, true as own
       union all
-      select private.search_text(e.title) from public.editions e where e.work_id = w.id
+      select private.search_text(e.title), false from public.editions e where e.work_id = w.id
       union all
-      select private.author_search_text(a.name, a.alternate_names)
+      select private.author_search_text(a.name, a.alternate_names), false
       from public.work_authors wa
       join public.authors a on a.id = wa.author_id
       where wa.work_id = w.id
