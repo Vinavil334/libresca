@@ -158,6 +158,9 @@ export function SearchResults({
                         )}
                       </span>
                     )}
+                    {!work.editions.some((edition) => edition.language === null || edition.language === locale) && (
+                      <span className="type-small text-text-muted">{t('foreignOnly')}</span>
+                    )}
                     <BoscoLine names={results.bosco?.[work.id]} />
                   </span>
                 </Link>

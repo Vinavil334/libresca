@@ -3,13 +3,15 @@ import { coverUrl, toIsbn13 } from '@libresca/domain';
 import type { CachePolicy, HttpClient } from './http';
 import { asArray, asObject, asStrings, keyId } from './json';
 import { extractYear, languageCode, matchKey, positiveInt, surnameKey, text } from './text';
+import { parseSbnSearch, sbnTextSearchUrl } from './sbn';
 import type { SourceStatus } from './types';
 
-/** The sources asked by a title search: SBN is kept for ISBN lookups, where its data matter most. */
-export type SearchSource = 'openlibrary' | 'googlebooks';
+/** The sources asked by a title search. */
+export type SearchSource = 'openlibrary' | 'googlebooks' | 'sbn';
 
 export interface CandidateCover {
-  source: SearchSource;
+  /** SBN has no covers. */
+  source: Exclude<SearchSource, 'sbn'>;
   id: string;
   url: string;
 }
@@ -17,7 +19,7 @@ export interface CandidateCover {
 /** An edition found by a search: enough to recognise it and to look it up by ISBN. */
 export interface CandidateEdition {
   source: SearchSource;
-  /** Open Library edition key or Google Books volume id. */
+  /** Open Library edition key, Google Books volume id or SBN BID. */
   editionId: string;
   /** Missing for editions without an ISBN: the client offers manual entry instead. */
   isbn13?: string;
@@ -33,7 +35,7 @@ export interface CandidateEdition {
  * edition with an ISBN leads to `GET /api/v1/books/isbn/{isbn}` for the full card.
  */
 export interface WorkCandidate {
-  /** Unique within a response, for list keys: `openlibrary:OL15W`, `googlebooks:<volume id>`. */
+  /** Unique within a response, for list keys: `openlibrary:OL15W`, `googlebooks:<volume id>`, `sbn:<BID>`. */
   key: string;
   title: string;
   authors: string[];
@@ -80,13 +82,13 @@ const openLibraryFields = [
   'editions.cover_i',
 ].join(',');
 
-/** `lang=it` makes Open Library put its best Italian edition of each work under `editions`. */
-export function openLibrarySearchUrl(query: string): string {
+/** `lang` makes Open Library put its best edition in that language of each work under `editions`. */
+export function openLibrarySearchUrl(query: string, language = 'it'): string {
   const params = new URLSearchParams({
     q: query,
     fields: openLibraryFields,
     limit: String(openLibraryLimit),
-    lang: 'it',
+    lang: language,
   });
   return `https://openlibrary.org/search.json?${params.toString()}`;
 }
@@ -115,7 +117,7 @@ function isbnsOf(values: unknown): string[] {
   return [...new Set(found)];
 }
 
-function cover(source: SearchSource, id: string | undefined): CandidateCover | undefined {
+function cover(source: CandidateCover['source'], id: string | undefined): CandidateCover | undefined {
   const url = id ? coverUrl(source, id) : null;
   return id && url ? { source, id, url } : undefined;
 }
@@ -174,16 +176,16 @@ export function parseOpenLibrarySearch(response: unknown): SearchHit[] {
   });
 }
 
-/** A Google Books volume: one edition, with the title and authors it was published under. */
-export interface GoogleBooksVolume {
+/** One edition found by Google Books or SBN, with the title and authors it was published under. */
+export interface FoundVolume {
   edition: CandidateEdition;
   title: string;
   authors: string[];
 }
 
 /** Volumes from a Google Books search, in its order of relevance. Nothing is kept as payload. */
-export function parseGoogleBooksSearch(response: unknown): GoogleBooksVolume[] {
-  return asArray(asObject(response).items).flatMap((item): GoogleBooksVolume[] => {
+export function parseGoogleBooksSearch(response: unknown): FoundVolume[] {
+  return asArray(asObject(response).items).flatMap((item): FoundVolume[] => {
     const volume = asObject(item);
     const id = text(volume.id);
     const info = asObject(volume.volumeInfo);
@@ -211,22 +213,30 @@ export function parseGoogleBooksSearch(response: unknown): GoogleBooksVolume[] {
   });
 }
 
-/** Same title and same first-author surname: how Google Books volumes are grouped. */
+/** Places gained by a candidate in the reader's language: enough to pass its original, not to ignore relevance. */
+const languageBonus = 5;
+
+/** Same title and same first-author surname: how the volumes are grouped. */
 function groupKey(title: string, authors: string[]): string {
   return `${matchKey(title)}|${surnameKey(authors[0] ?? '')}`;
 }
 
 /**
- * Joins the two result lists into works. A Google Books volume joins an Open Library work
+ * Joins the result lists into works. A volume of Google Books or SBN joins an Open Library work
  * only through a shared ISBN, so no work identity is ever claimed from a title alone.
  * Volumes left over are grouped by title and first author; they carry no work id.
- * Candidates keep the relevance order of their sources, Open Library first on a tie.
+ * Candidates keep the relevance order of their sources, Open Library first on a tie, but one
+ * with an edition in the reader's language moves up a few places, and shows that edition first.
  */
-export function mergeSearchResults(openLibrary: SearchHit[], googleBooks: GoogleBooksVolume[]): SearchHit[] {
+export function mergeSearchResults(
+  openLibrary: SearchHit[],
+  googleBooks: FoundVolume[],
+  { sbn = [], language = 'it' }: { sbn?: FoundVolume[]; language?: string } = {},
+): SearchHit[] {
   const ranked = openLibrary.map((hit, rank) => ({ hit: structuredClone(hit), rank, tie: 0 }));
   const byGroup = new Map<string, (typeof ranked)[number]>();
 
-  googleBooks.forEach((volume, rank) => {
+  const join = (volume: FoundVolume, rank: number, tie: number) => {
     const { edition } = volume;
     const isbn13 = edition.isbn13;
     const work = isbn13 ? ranked.find((entry) => entry.tie === 0 && entry.hit.isbns.includes(isbn13)) : undefined;
@@ -236,7 +246,7 @@ export function mergeSearchResults(openLibrary: SearchHit[], googleBooks: Google
     if (target) {
       const { hit } = target;
       if (!isbn13 || !hit.editions.some((known) => known.isbn13 === isbn13)) hit.editions.push(edition);
-      if (!hit.sources.includes('googlebooks')) hit.sources.push('googlebooks');
+      if (!hit.sources.includes(edition.source)) hit.sources.push(edition.source);
       if (isbn13 && !hit.isbns.includes(isbn13)) hit.isbns.push(isbn13);
       hit.cover ??= edition.cover;
       return;
@@ -244,22 +254,32 @@ export function mergeSearchResults(openLibrary: SearchHit[], googleBooks: Google
 
     const entry = {
       hit: {
-        key: `googlebooks:${edition.editionId}`,
+        key: `${edition.source}:${edition.editionId}`,
         title: volume.title,
         authors: volume.authors,
         cover: edition.cover,
         editions: [edition],
-        sources: ['googlebooks'] as SearchSource[],
+        sources: [edition.source],
         isbns: isbn13 ? [isbn13] : [],
       },
       rank,
-      tie: 1,
+      tie,
     };
     ranked.push(entry);
     byGroup.set(key, entry);
-  });
+  };
+  googleBooks.forEach((volume, rank) => join(volume, rank, 1));
+  sbn.forEach((volume, rank) => join(volume, rank, 2));
 
+  const readable = (edition: CandidateEdition) => edition.language === language;
   return ranked
+    .map(({ hit, rank, tie }) => {
+      const own = hit.editions.filter(readable);
+      if (own.length === 0) return { hit, rank, tie };
+      const editions = [...own, ...hit.editions.filter((edition) => !readable(edition))];
+      const cover = own.find((edition) => edition.cover)?.cover ?? hit.cover;
+      return { hit: { ...hit, cover, editions }, rank: rank - languageBonus, tie };
+    })
     .sort((a, b) => a.rank - b.rank || a.tie - b.tie)
     .slice(0, maxCandidates)
     .map((entry) => entry.hit);
@@ -270,18 +290,22 @@ const openData: CachePolicy = { kind: 'fixed', ttlMs: 10 * 60 * 1000 };
 const googleData: CachePolicy = { kind: 'header' };
 
 export interface SearchOptions {
+  /** The reader's language, `it` when missing. */
+  language?: string;
   http: HttpClient;
   /** Without a key Google Books is skipped. */
   googleBooksKey?: string;
   quotaUser?: string;
+  /** Also ask SBN, which knows most Italian editions: for a person who searches, not for imports. */
+  askSbn?: boolean;
 }
 
 function status(found: number): SourceStatus {
   return found > 0 ? 'found' : 'not_found';
 }
 
-async function searchOpenLibrary(query: string, http: HttpClient) {
-  const response = await http.getJson(openLibrarySearchUrl(query), openData);
+async function searchOpenLibrary(query: string, { http, language }: SearchOptions) {
+  const response = await http.getJson(openLibrarySearchUrl(query, language), openData);
   if (response.status !== 'ok') return { status: 'unavailable' as const, hits: [] };
   const hits = parseOpenLibrarySearch(response.data);
   return { status: status(hits.length), hits };
@@ -296,18 +320,27 @@ async function searchGoogleBooks(query: string, options: SearchOptions) {
   return { status: status(volumes.length), volumes };
 }
 
+async function searchSbn(query: string, { http, askSbn }: SearchOptions) {
+  if (!askSbn) return { status: 'skipped' as const, volumes: [] };
+  const response = await http.getJson(sbnTextSearchUrl(query), openData);
+  if (response.status !== 'ok') return { status: 'unavailable' as const, volumes: [] };
+  const volumes = parseSbnSearch(response.data);
+  return { status: status(volumes.length), volumes };
+}
+
 /**
- * Searches Open Library and Google Books in parallel for free text (title, author or
+ * Searches Open Library, Google Books and, when asked, SBN in parallel for free text (title, author or
  * both) and merges the results into works. A failing source never fails the search.
  * The query must already be validated with `searchQuery` from `@libresca/domain`.
  */
 export async function searchBooks(query: string, options: SearchOptions): Promise<BookSearch> {
-  const [openLibrary, googleBooks] = await Promise.all([
-    searchOpenLibrary(query, options.http),
+  const [openLibrary, googleBooks, sbn] = await Promise.all([
+    searchOpenLibrary(query, options),
     searchGoogleBooks(query, options),
+    searchSbn(query, options),
   ]);
   return {
-    sources: { openlibrary: openLibrary.status, googlebooks: googleBooks.status },
-    hits: mergeSearchResults(openLibrary.hits, googleBooks.volumes),
+    sources: { openlibrary: openLibrary.status, googlebooks: googleBooks.status, sbn: sbn.status },
+    hits: mergeSearchResults(openLibrary.hits, googleBooks.volumes, { sbn: sbn.volumes, language: options.language }),
   };
 }

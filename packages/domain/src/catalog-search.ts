@@ -6,6 +6,8 @@ export interface CatalogHit {
   titles: string[];
   /** Every name of every author, alternate names included. */
   authorNames: string[];
+  /** The languages of its editions, when known. */
+  languages: (string | null)[];
 }
 
 /** Works that must match before a vague search ("Ferrante", "rosa") counts as answered. */
@@ -36,13 +38,16 @@ function titleKeys(title: string): string[] {
  * (they stay one tap away). It does when some work is clearly the book in the query: all
  * the words are in its title and authors, and they give the whole title or at least two
  * telling words of it. A vaguer query, such as a surname, needs a few works.
+ *
+ * Works without an edition in the reader's language do not count: that edition is what they
+ * want, and the sources may have it.
  */
-export function catalogAnswers(query: string, hits: CatalogHit[]): boolean {
+export function catalogAnswers(query: string, hits: CatalogHit[], language: string): boolean {
   const asked = wordsOf(query);
   if (asked.length === 0) return false;
 
   let covering = 0;
-  for (const hit of hits) {
+  for (const hit of hits.filter(({ languages }) => languages.includes(language))) {
     const authorWords = new Set(hit.authorNames.flatMap(wordsOf));
     for (const title of hit.titles) {
       const titleWords = new Set(wordsOf(title));

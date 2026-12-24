@@ -18,6 +18,15 @@ Carichiamo una volta nel catalogo condiviso i libri più letti di Open Library, 
 - **Chi vince:** sempre ciò che hanno aggiunto le persone. `private.seed_catalog()` salta un'opera già presente per ID, per ISBN o per titolo e autore.
 - **Spazio:** il caricamento va dal libro più letto al meno letto e si ferma quando l'intero database raggiunge 250 MB. Con il dump del 30 novembre 2026 sono circa 28.500 opere e 47.700 edizioni, in circa 83 MB.
 
+### Le edizioni italiane (F1.15)
+
+Open Library conosce poche edizioni italiane: circa 18.000 delle 28.500 opere sono entrate senza. Per le più lette le cerchiamo in SBN (CC0, ADR-0008), con titolo e autore: SBN cerca anche nel titolo originale delle traduzioni, così "Gone Girl" trova "L'amore bugiardo".
+
+- **Ritmo:** una richiesta al secondo, 5.000 opere per volta, mai tutto il catalogo. Un'opera già cercata non si richiede per tre mesi.
+- **Quando ci fidiamo:** stesso autore e stesso titolo, oppure un traduttore indicato e un titolo originale di almeno due parole significative. La lingua italiana la conferma la scheda completa di SBN. Meglio un'edizione mancante che una sbagliata.
+- **Cosa cambia:** al massimo due edizioni italiane per opera; l'opera prende il titolo italiano, e quello originale resta cercabile dall'altra edizione. Un titolo corretto da una persona non si tocca.
+- **Limiti:** SBN non ha copertine e cataloga le novità con ritardo.
+
 ## Alternative considerate
 
 - **Tutto Open Library:** decine di milioni di edizioni, fuori scala per il piano gratuito.

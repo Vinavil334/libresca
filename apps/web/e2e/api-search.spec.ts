@@ -35,7 +35,10 @@ test.describe('an active account', () => {
     // A made-up word, so parallel runs and leftovers never match each other.
     const token = `spora${Math.random().toString(36).slice(2, 8)}`;
     const { data, error } = await client.rpc('create_edition', {
-      entry: { work: { title: `La città dei funghi ${token}`, authors: [{ name: 'Ada Muskio' }] }, edition: {} },
+      entry: {
+        work: { title: `La città dei funghi ${token}`, authors: [{ name: 'Ada Muskio' }] },
+        edition: { language: 'it' },
+      },
     });
     expect(error).toBeNull();
     workId = (data as { work_id: string }).work_id;

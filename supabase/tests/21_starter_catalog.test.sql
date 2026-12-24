@@ -2,7 +2,7 @@
 -- All books and people are invented.
 begin;
 
-select plan(22);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'ada@example.com'),
@@ -95,9 +95,15 @@ set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111", 
 
 select results_eq(
   $$ select title from public.search_works('zorfo') $$,
-  $$ values ('Zorfo'), ('Ritorno da Zorfo'), ('Il bosco di Zorfo'), ('La tàna di Zorfo') $$,
-  'the exact title first, then the best known'
+  $$ values ('Zorfo'), ('Il bosco di Zorfo'), ('Ritorno da Zorfo'), ('La tàna di Zorfo') $$,
+  'the exact title first, then those in the reader''s language, then the best known'
 );
+update public.profiles set locale = 'en' where id = '11111111-1111-1111-1111-111111111111';
+select results_eq(
+  $$ select title from public.search_works('zorfo lykene') $$, $$ values ('Il bosco di Zorfo'), ('Zorfo') $$,
+  'the language is the one of the reader''s profile'
+);
+update public.profiles set locale = 'it' where id = '11111111-1111-1111-1111-111111111111';
 select results_eq(
   $$ select title from public.search_works('zorfo lykene bosco') $$, $$ values ('Il bosco di Zorfo') $$,
   'words may be split between title and author, in any order'

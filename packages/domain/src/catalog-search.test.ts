@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { type CatalogHit, catalogAnswers } from './catalog-search';
+import { type CatalogHit, catalogAnswers as answers } from './catalog-search';
 
 const hit = (titles: string | string[], ...authorNames: string[]): CatalogHit => ({
   titles: [titles].flat(),
   authorNames,
+  languages: ['en', 'it'],
 });
+const catalogAnswers = (query: string, hits: CatalogHit[]) => answers(query, hits, 'it');
 const rose = hit(['Il nome della rosa', 'The Name of the Rose'], 'Umberto Eco');
 
 describe('catalogAnswers', () => {
@@ -43,6 +45,13 @@ describe('catalogAnswers', () => {
     const books = ['Uno', 'Due', 'Tre'].map((title) => hit(title, 'Elena Ferrante'));
     expect(catalogAnswers('elena ferrante', books.slice(0, 2))).toBe(false);
     expect(catalogAnswers('elena ferrante', books)).toBe(true);
+  });
+
+  it("is not answered by a book without an edition in the reader's language", () => {
+    const foreign = { ...hit('Zorfo', 'Ada Muskio'), languages: ['en', null] };
+    expect(answers('zorfo', [foreign], 'it')).toBe(false);
+    expect(answers('zorfo', [foreign], 'en')).toBe(true);
+    expect(answers('muskio', [foreign, foreign, foreign], 'it')).toBe(false);
   });
 
   it('is not answered by nothing', () => {

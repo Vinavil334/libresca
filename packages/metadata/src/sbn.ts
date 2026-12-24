@@ -1,7 +1,8 @@
-import { cleanText } from '@libresca/domain';
+import { cleanText, toIsbn13 } from '@libresca/domain';
 
 import { asArray, asObject, asStrings, without } from './json';
 import { roleFromLabel } from './roles';
+import type { FoundVolume } from './search';
 import { extractYear, invertName, languageCode, text } from './text';
 import type { SourceContributor, SourceRecord } from './types';
 
@@ -15,6 +16,11 @@ export function isItalianIsbn(isbn13: string): boolean {
 
 export function sbnSearchUrl(isbn13: string): string {
   return `${base}/search.json?isbn=${isbn13}`;
+}
+
+/** Free text. SBN also looks into the notes, where some translations name their original title. */
+export function sbnTextSearchUrl(query: string): string {
+  return `${base}/search.json?any=${encodeURIComponent(query)}`;
 }
 
 export function sbnFullUrl(bid: string): string {
@@ -38,7 +44,12 @@ function splitTitle(value: string): { title?: string; responsibility: string } {
   const full = slash < 0 ? value : value.slice(0, slash);
   const responsibility = slash < 0 ? '' : value.slice(slash + 3);
   const colon = full.indexOf(' : ');
-  return { title: text(colon < 0 ? full : full.slice(0, colon)), responsibility };
+  // SBN leaves a space after an elided article: "L' amore bugiardo".
+  const title = text(colon < 0 ? full : full.slice(0, colon))?.replace(
+    /(?<!\p{L})(l|un|dell|all|nell|sull|dall|d)(['’]) (?=\p{L})/giu,
+    '$1$2',
+  );
+  return { title, responsibility };
 }
 
 /** "edizione italiana a cura di Quirino Principe" gives an editor named Quirino Principe. */
@@ -63,6 +74,51 @@ function publisherFrom(publication: string): string | undefined {
   const colon = first.indexOf(' : ');
   const rest = colon < 0 ? first : first.slice(colon + 3);
   return text(rest.replace(/,?\s*\[?c?\.?\s*\d{4}\]?.*$/, ''));
+}
+
+/**
+ * The Italian editions of an SBN search, in its order of relevance: printed texts with an
+ * Italian ISBN. A search does not say the language of each book, and Italian publishers print
+ * foreign texts too: it is Italian when it names a translator, or when every book found is.
+ */
+export function parseSbnSearch(response: unknown): FoundVolume[] {
+  const { briefRecords, facetRecords } = asObject(response);
+  const languages = asArray(
+    asArray(facetRecords)
+      .map(asObject)
+      .find((facet) => facet.facetName === 'lingua')?.facetValues,
+  );
+  const allItalian = languages.length > 0 && languages.every((value) => asArray(value)[1] === 'ita');
+
+  return asArray(briefRecords).flatMap((item): FoundVolume[] => {
+    const record = asObject(item);
+    const bid = text(record.codiceIdentificativo);
+    const isbn13 = typeof record.isbn === 'string' ? toIsbn13(record.isbn) : null;
+    const { title, responsibility } = splitTitle(typeof record.titolo === 'string' ? record.titolo : '');
+    const printed = typeof record.tipo === 'string' && record.tipo.toLowerCase().startsWith('testo');
+    if (!printed || !bid || !title || !isbn13 || !isItalianIsbn(isbn13)) return [];
+
+    const author =
+      typeof record.autorePrincipale === 'string'
+        ? invertName(record.autorePrincipale)
+        : text(responsibility.split(/ ; |, /)[0]);
+    const publication = typeof record.pubblicazione === 'string' ? record.pubblicazione : '';
+    return [
+      {
+        title,
+        authors: author ? [author] : [],
+        edition: {
+          source: 'sbn',
+          editionId: bid,
+          isbn13,
+          title,
+          publisher: publisherFrom(publication),
+          publishedYear: extractYear(publication),
+          language: allItalian || /\b(tradu|trad\.)/i.test(responsibility) ? 'it' : undefined,
+        },
+      },
+    ];
+  });
 }
 
 /** Normalises an SBN full record. */
