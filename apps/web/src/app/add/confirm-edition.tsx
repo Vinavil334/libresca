@@ -13,10 +13,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
 
+import { Select } from '@/components/select';
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/button';
 import { BackIcon } from '@/components/icons';
-import { Select } from '@/components/select';
 
 import { addEdition, discardCover } from './actions';
 import { type CoverPhoto, CoverPhotoField } from './cover-photo-field';

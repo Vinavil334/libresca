@@ -11,9 +11,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useMemo, useState, useTransition } from 'react';
 
+import { Select } from '@/components/select';
 import { BookCover } from '@/components/book-cover';
 import { Button, ButtonLink } from '@/components/button';
-import { Select } from '@/components/select';
 
 import { type CoverPhoto, CoverPhotoField } from '../../../add/cover-photo-field';
 import { FormField, inputClasses as input } from '../../../add/form-field';
