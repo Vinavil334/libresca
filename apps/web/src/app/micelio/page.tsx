@@ -8,7 +8,7 @@ import { after } from 'next/server';
 import { AppShell } from '@/components/app-shell';
 import { BookCover } from '@/components/book-cover';
 import { buttonClasses } from '@/components/button';
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 import { supabaseEnv } from '@/lib/supabase/env';
 
@@ -17,8 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-const card =
-  'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4 text-text';
+const card = 'flex flex-col gap-3 ruled text-text';
 
 /** One recommendation: the book and "Perché te lo consigliamo", with at most three reasons. */
 async function RecommendationCard({
@@ -54,14 +53,14 @@ async function RecommendationCard({
         <div className="flex min-w-[0] flex-1 flex-col gap-1">
           <Link
             href={bookHref(item.workId, 'micelio')}
-            className="type-title-s wrap-break-word underline underline-offset-4"
+            className="type-title-s wrap-break-word underline decoration-2 underline-offset-4"
           >
             {item.work.title}
           </Link>
           {author && <p className="type-small text-text-muted">{author}</p>}
         </div>
       </div>
-      <section aria-label={t('why')} className="flex flex-col gap-1 rounded-card bg-why p-3">
+      <section aria-label={t('why')} className="flex flex-col gap-1 cut-corners bg-why p-3">
         <h3 className="type-label text-text">{t('why')}</h3>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           {item.reasons.map((r) => (
@@ -89,8 +88,8 @@ export default async function MicelioPage() {
   if (!micelio || !spores || !userId) {
     return (
       <AppShell>
-        <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
-        <main className="mx-auto w-full max-w-xl px-4 pb-8 sm:px-6">
+        <SceneHeader scene="micelio" title={t('title')} subtitle={t('subtitle')} />
+        <main className="mx-auto w-full max-w-xl px-4 pt-6 pb-8 sm:px-6">
           <p role="alert" className="type-body text-danger">
             {t('error')}
           </p>
@@ -117,17 +116,14 @@ export default async function MicelioPage() {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
-      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pb-8 sm:px-6">
-        <section
-          aria-labelledby="spores-heading"
-          className="flex flex-col gap-2 rounded-card border-(length:--border-ink) border-dashed border-border bg-ticket p-4 text-text"
-        >
+      <SceneHeader scene="micelio" title={t('title')} subtitle={t('subtitle')} />
+      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <section aria-labelledby="spores-heading" className="flex flex-col gap-2 on-paper frame-note p-3">
           <h2 id="spores-heading" className="type-heading">
             {t('spores.heading')}
           </h2>
           <p className="type-body">{fresh > 0 ? t('spores.fresh', { count: fresh }) : t('spores.none')}</p>
-          <Link href="/spores" className="self-start type-label text-link underline underline-offset-4">
+          <Link href="/spores" className="self-start type-label text-link underline decoration-2 underline-offset-4">
             {t('spores.all')}
           </Link>
         </section>

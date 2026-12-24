@@ -21,10 +21,7 @@ export function SporeSteps({ spore }: { spore: Pick<Spore, 'status'> }) {
             aria-current={index === reached ? 'step' : undefined}
             className={`inline-flex items-center gap-1 type-small ${done ? 'text-text' : 'text-text-muted'}`}
           >
-            <span
-              aria-hidden
-              className={`size-[0.75rem] rounded-pill border-(length:--border-ink) ${done ? 'border-border bg-accent' : 'border-text-muted'}`}
-            />
+            <span aria-hidden className={`size-3 border-2 ${done ? 'border-border bg-accent' : 'border-text-muted'}`} />
             {t(step)}
           </li>
         );
@@ -44,7 +41,7 @@ export function SporeBook({ spore, children }: { spore: Spore; children?: ReactN
       <div className="flex min-w-[0] flex-1 flex-col gap-1">
         <Link
           href={bookHref(spore.work_id, 'spore')}
-          className="type-title-s wrap-break-word underline underline-offset-4"
+          className="type-title-s wrap-break-word underline decoration-2 underline-offset-4"
         >
           {title}
         </Link>
@@ -67,7 +64,7 @@ export function SporeTicket({
   const t = useTranslations('spores');
   const format = useFormatter();
   return (
-    <article className="flex flex-col gap-3 rounded-card border-(length:--border-ink) border-dashed border-border bg-ticket p-4 text-text shadow-lift">
+    <article className="flex flex-col gap-3 on-paper frame-note p-3">
       <header className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h3 className="type-title-s wrap-break-word">{t('from', { name: spore.from_name })}</h3>
         <time dateTime={spore.created_at} className="type-small text-text-muted">

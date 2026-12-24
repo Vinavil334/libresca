@@ -27,7 +27,7 @@ test('the manifest describes an installable app with its icons', async ({ reques
 test('pages link the manifest, the icons and a theme color for day and night', async ({ page }) => {
   await page.goto('/login');
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
-  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveCount(1);
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
   await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
   await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute('content', 'yes');

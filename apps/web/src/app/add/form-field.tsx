@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export const inputClasses =
-  'min-h-[3rem] w-full rounded-card border-(length:--border-ink) border-border bg-surface-raised px-4 py-2 type-body text-text aria-[invalid=true]:border-danger';
+  'min-h-[3rem] w-full frame-field px-2 py-1 type-body text-text aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-danger';
 
 /** A labelled field with an optional source hint ("da SBN") and error text. */
 export function FormField({

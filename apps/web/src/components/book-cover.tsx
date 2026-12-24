@@ -1,7 +1,7 @@
 'use client';
 
-import { type CoverTone, coverTone } from '@libresca/domain';
-import { useState } from 'react';
+import { type CoverTone, coverEmblem, coverTone } from '@libresca/domain';
+import { type CSSProperties, useState } from 'react';
 
 /** `fill` takes the width of its container, as in a grid of covers. */
 type Size = 'small' | 'medium' | 'large' | 'fill';
@@ -14,23 +14,22 @@ const widths: Record<Size, string> = {
   fill: 'w-full',
 };
 
-/** The author is written on a generated cover only from 80px up (DESIGN_SYSTEM.md). */
-const showsAuthor: Record<Size, boolean> = { small: false, medium: true, large: true, fill: true };
+/** A generated cover carries its label from 80px up: smaller ones stand next to their title. */
+const showsLabel: Record<Size, boolean> = { small: false, medium: true, large: true, fill: true };
 
-const tones: Record<CoverTone, { frame: string; cap: string }> = {
-  canopy: { frame: 'bg-canopy text-on-canopy', cap: 'fill-cap' },
-  honey: { frame: 'bg-honey text-on-honey', cap: 'fill-cap' },
-  inverse: { frame: 'bg-inverse text-on-inverse', cap: 'fill-cap' },
-  // On the red ground a red cap would vanish: it turns honey.
-  accent: { frame: 'bg-accent text-on-accent', cap: 'fill-honey' },
+/** The cloth of the binding. */
+const tones: Record<CoverTone, string> = {
+  canopy: 'bg-canopy',
+  honey: 'bg-honey',
+  inverse: 'bg-wood',
+  accent: 'bg-accent',
 };
 
 /**
- * A 2:3 cover with the ink outline (DESIGN_SYSTEM.md, "Copertine"). Real covers load
- * straight from their source, whole and unfiltered; without one, or when the image does
- * not load, the generated cover of F1.10: a tone stable for the title, a mushroom cap
- * in the middle, shaded ground below, the title in Fraunces at the bottom and the author
- * from 80px up. The text scales with the cover, which is a size container.
+ * A 2:3 cover (DESIGN_SYSTEM.md, "Copertine"). Real covers load straight from their source,
+ * whole and unfiltered; without one, or when the image does not load, a book bound in
+ * cloth: a tone and a small object stable for the title, and a paper label with title and
+ * author from 80px up. The text scales with the cover, which is a size container.
  *
  * `alt`: the description when the cover stands for the book; leave it empty when the
  * title is written next to it, so screen readers do not hear it twice.
@@ -49,7 +48,7 @@ export function BookCover({
   alt?: string;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
-  const frame = `${widths[size]} aspect-[2/3] shrink-0 overflow-hidden rounded-cover border-(length:--border-ink) border-border`;
+  const frame = `${widths[size]} aspect-[2/3] shrink-0 overflow-hidden border-(length:--border-ink) border-border`;
 
   if (url && failed !== url) {
     return (
@@ -66,29 +65,27 @@ export function BookCover({
     );
   }
 
-  const tone = tones[coverTone(title)];
+  const label = showsLabel[size];
   return (
     <div
       role={alt ? 'img' : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}
-      className={`${frame} ${tone.frame} relative @container`}
+      // The binding is the same by day and by night, like a real one.
+      className={`${frame} on-paper ${tones[coverTone(title)]} @container relative`}
     >
-      <svg
-        viewBox="0 0 100 150"
-        preserveAspectRatio="none"
-        className="absolute inset-[0] size-full"
-        aria-hidden
-        focusable="false"
-      >
-        <rect x="0" y="108" width="100" height="42" className="fill-shadow opacity-25" />
-        <path d="M24 72 A26 26 0 0 1 76 72 Z" className={tone.cap} />
-      </svg>
-      <div className="absolute inset-[0] flex flex-col justify-end gap-[2px] p-[8%]">
-        <span className="relative type-cover line-clamp-4 wrap-break-word hyphens-auto">{title}</span>
-        {author && showsAuthor[size] && (
-          <span className="relative type-cover-author line-clamp-2 uppercase opacity-85">{author}</span>
+      <div className="absolute inset-y-[0] left-[0] w-[9%] border-r-2 border-shadow/40 bg-shadow/20" />
+      <div className="absolute inset-y-[0] right-[0] left-[9%] flex flex-col items-center justify-between p-[7%]">
+        {label && (
+          <div className="flex w-full flex-col gap-[3cqw] bg-surface p-[6%] text-center">
+            <span className="line-clamp-4 type-cover wrap-break-word hyphens-auto">{title}</span>
+            {author && <span className="line-clamp-2 type-cover-author text-text-muted">{author}</span>}
+          </div>
         )}
+        <span
+          style={{ '--sprite': coverEmblem(title) } as CSSProperties}
+          className={`emblem ${label ? 'my-auto w-[34cqw]' : 'my-auto w-[1.5rem]'}`}
+        />
       </div>
     </div>
   );

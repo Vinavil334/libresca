@@ -30,7 +30,7 @@ interface CopyValues {
 export const shareable = (visibility: string): ShareableVisibility =>
   isShareableVisibility(visibility) ? visibility : 'friends';
 
-const card = 'rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4';
+const card = 'ruled';
 
 /** The user's date, so "today" means the same day for them and for validation. */
 const today = () => localDate(new Date());

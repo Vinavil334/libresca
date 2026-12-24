@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/button';
 
-const card = 'rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4 shadow-card';
+const card = 'ruled';
 
 function EditionButton({
   edition,
@@ -32,7 +32,7 @@ function EditionButton({
         type="button"
         onClick={() => onChoose(edition)}
         aria-label={t('chooseEditionLabel', { details })}
-        className="flex min-h-[2.75rem] w-full items-center gap-3 rounded-card border-(length:--border-rule) border-rule px-3 py-2 text-left type-small text-text hover:border-border"
+        className="flex min-h-[2.75rem] w-full items-center gap-3 frame-chip px-1 text-left type-small text-text"
       >
         <BookCover title={edition.title ?? ''} url={edition.cover?.url} size="small" />
         <span className="wrap-break-word">{details}</span>
@@ -85,7 +85,10 @@ function Candidate({
               .join(' · ')}
           </p>
           {match && (
-            <Link href={bookHref(match.workId, 'search')} className="type-label text-link underline underline-offset-4">
+            <Link
+              href={bookHref(match.workId, 'search')}
+              className="type-label text-link underline decoration-2 underline-offset-4"
+            >
               {match.basis === 'identifier' ? t('inCatalog') : t('maybeInCatalog')}
             </Link>
           )}

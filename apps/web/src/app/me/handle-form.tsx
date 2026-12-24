@@ -10,7 +10,7 @@ import { Button } from '@/components/button';
 import { inputClasses } from '../add/form-field';
 import { saveHandle } from './actions';
 
-const card = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4';
+const card = 'flex flex-col gap-3 ruled';
 
 /** "Il tuo @nome": how friends find the account in "Cerca qualcuno" (F2.1). */
 export function HandleForm({ handle, suggestion }: { handle: string | null; suggestion: string }) {

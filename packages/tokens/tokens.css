@@ -1,13 +1,13 @@
-/* Libresca · Sottobosco — generated from tokens.json by packages/tokens/scripts/build-css.mjs. Do not edit by hand. */
+/* Libresca · Radura — generated from tokens.json by packages/tokens/scripts/build-css.mjs. Do not edit by hand. */
 
-:root, [data-theme="giorno"] {
-  --color-surface: #f4ecdd;
-  --color-surface-raised: #fffaf1;
+:root, [data-theme="giorno"], .on-paper {
+  --color-surface: #fffaf1;
+  --color-surface-raised: #f4ecdd;
   --color-text: #2d2433;
   --color-text-muted: #5e5463;
-  --color-border: #2d2433;
-  --color-rule: #d9cdba;
-  --color-shadow: #2d2433;
+  --color-border: #211a26;
+  --color-rule: #c3b8c4;
+  --color-shadow: #211a26;
   --color-accent: #b8492f;
   --color-on-accent: #fffaf1;
   --color-link: #9e3d26;
@@ -17,6 +17,10 @@
   --color-honey: #edb54a;
   --color-on-honey: #2d2433;
   --color-ticket: #f6ddb0;
+  --color-wood: #6b4a35;
+  --color-on-wood: #fffaf1;
+  --color-on-wood-muted: #f6ddb0;
+  --color-night: #1f3320;
   --color-why: #eef2e2;
   --color-inverse: #2d2433;
   --color-on-inverse: #fff6e6;
@@ -24,24 +28,17 @@
   --color-warning: #8a5a0b;
   --color-danger: #8a2a1a;
   --color-focus: #9e3d26;
-  --color-cap: var(--color-accent);
-  --color-stem: #f2e4cc;
-  --color-firefly: #edb54a;
-  --color-mouse: #a99aa8;
-  --color-mouse-inner: #e9b7a8;
-  --shadow-card: 3px 3px 0 #2d2433;
-  --shadow-lift: 5px 5px 0 #2d2433;
-  --shadow-glow: 0 0 0 0 #edb54a;
+  --shadow-card: 4px 4px 0 rgba(33, 26, 38, 0.22);
 }
 
 [data-theme="notte"] {
-  --color-surface: #211a26;
-  --color-surface-raised: #2d2433;
+  --color-surface: #2d2433;
+  --color-surface-raised: #211a26;
   --color-text: #f4ecdd;
   --color-text-muted: #c3b8c4;
-  --color-border: #e8dcc8;
-  --color-rule: #4a3e4f;
-  --color-shadow: #0b080d;
+  --color-border: #a99aa8;
+  --color-rule: #5e5463;
+  --color-shadow: #130e17;
   --color-accent: #f0896b;
   --color-on-accent: #211a26;
   --color-link: #f5a286;
@@ -50,7 +47,7 @@
   --color-canopy-soft: #3b5a37;
   --color-honey: #f2c46a;
   --color-on-honey: #211a26;
-  --color-ticket: #3a2e2a;
+  --color-ticket: #f6ddb0;
   --color-why: #2a3427;
   --color-inverse: #f4ecdd;
   --color-on-inverse: #211a26;
@@ -58,23 +55,18 @@
   --color-warning: #f2c46a;
   --color-danger: #ffb4a8;
   --color-focus: #f2c46a;
-  --color-stem: #f4ecdd;
-  --color-firefly: #f7db7a;
-  --color-mouse: #b5a6b8;
-  --shadow-card: 3px 3px 0 #0b080d;
-  --shadow-lift: 5px 5px 0 #0b080d;
-  --shadow-glow: 0 0 10px 4px rgba(247, 219, 122, 0.5);
+  --shadow-card: 4px 4px 0 rgba(19, 14, 23, 0.7);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="giorno"]) {
-    --color-surface: #211a26;
-    --color-surface-raised: #2d2433;
+    --color-surface: #2d2433;
+    --color-surface-raised: #211a26;
     --color-text: #f4ecdd;
     --color-text-muted: #c3b8c4;
-    --color-border: #e8dcc8;
-    --color-rule: #4a3e4f;
-    --color-shadow: #0b080d;
+    --color-border: #a99aa8;
+    --color-rule: #5e5463;
+    --color-shadow: #130e17;
     --color-accent: #f0896b;
     --color-on-accent: #211a26;
     --color-link: #f5a286;
@@ -83,7 +75,7 @@
     --color-canopy-soft: #3b5a37;
     --color-honey: #f2c46a;
     --color-on-honey: #211a26;
-    --color-ticket: #3a2e2a;
+    --color-ticket: #f6ddb0;
     --color-why: #2a3427;
     --color-inverse: #f4ecdd;
     --color-on-inverse: #211a26;
@@ -91,12 +83,7 @@
     --color-warning: #f2c46a;
     --color-danger: #ffb4a8;
     --color-focus: #f2c46a;
-    --color-stem: #f4ecdd;
-    --color-firefly: #f7db7a;
-    --color-mouse: #b5a6b8;
-    --shadow-card: 3px 3px 0 #0b080d;
-    --shadow-lift: 5px 5px 0 #0b080d;
-    --shadow-glow: 0 0 10px 4px rgba(247, 219, 122, 0.5);
+    --shadow-card: 4px 4px 0 rgba(19, 14, 23, 0.7);
   }
 }
 
@@ -108,94 +95,87 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --radius-cover: 6px;
-  --radius-card: 18px;
-  --radius-square: 22px;
-  --radius-sheet: 30px;
-  --radius-pill: 999px;
+  --radius-cover: 0px;
+  --radius-card: 0px;
   --border-ink: 2px;
-  --border-rule: 1.5px;
-  --border-dash: dashed;
   --motion-gentle: 220ms;
   --motion-quick: 120ms;
   --motion-slow: 420ms;
-  --ease-gentle: cubic-bezier(0.3, 0.7, 0.4, 1);
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --font-display: Fraunces, "Iowan Old Style", Georgia, serif;
-  --font-body: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease-gentle: steps(4, end);
+  --ease-pop: steps(5, end);
+  --font-display: Sottobosco, "Courier New", monospace;
+  --font-body: Literata, "Iowan Old Style", Georgia, serif;
 }
 
 .type-display-xl {
   font-family: var(--font-display);
-  font-size: 44px;
-  line-height: 44px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
-}
-
-.type-display-l {
-  font-family: var(--font-display);
-  font-size: 40px;
-  line-height: 40px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
-}
-
-.type-title {
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 24px;
-  font-weight: 600;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
-}
-
-.type-title-s {
-  font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 20px;
-  font-weight: 600;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
-}
-
-.type-cover {
-  font-family: var(--font-display);
-  font-size: max(7px, 16cqw);
-  line-height: 1;
-  font-weight: 600;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 400;
 }
 
 .type-heading {
   font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 600;
-  font-style: italic;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 400;
 }
 
-.type-note {
+.type-button {
   font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 26px;
+  font-size: 24px;
+  line-height: 28px;
   font-weight: 400;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
+.type-nav {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+.type-display-l {
+  font-family: var(--font-body);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.type-title {
+  font-family: var(--font-body);
+  font-size: 21px;
+  line-height: 27px;
+  font-weight: 700;
+}
+
+.type-title-s {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 650;
 }
 
 .type-body {
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 24px;
+  line-height: 25px;
   font-weight: 400;
 }
 
 .type-body-strong {
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 22px;
-  font-weight: 700;
+  line-height: 24px;
+  font-weight: 650;
+}
+
+.type-label {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 650;
 }
 
 .type-small {
@@ -205,32 +185,24 @@
   font-weight: 400;
 }
 
-.type-label {
+.type-note {
   font-family: var(--font-body);
-  font-size: 12.5px;
-  line-height: 16px;
-  font-weight: 800;
+  font-size: 17px;
+  line-height: 27px;
+  font-weight: 400;
+  font-style: italic;
 }
 
-.type-nav {
+.type-cover {
   font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 14px;
+  font-size: max(7px, 12.5cqw);
+  line-height: 1.12;
   font-weight: 700;
 }
 
 .type-cover-author {
   font-family: var(--font-body);
   font-size: max(6px, 8.5cqw);
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-.type-stamp {
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  line-height: 1.15;
+  font-weight: 400;
 }

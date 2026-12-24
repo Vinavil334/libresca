@@ -53,7 +53,7 @@ export function OwnShelves({
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => toggle(shelf.id)}
-                  className={`inline-flex min-h-[2.75rem] items-center rounded-pill border-(length:--border-ink) border-border px-4 type-label ${pressed ? 'bg-honey text-on-honey' : 'bg-surface-raised text-text'}`}
+                  className={`inline-flex min-h-[2.75rem] items-center px-1 type-label ${pressed ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
                 >
                   {shelf.name}
                 </button>
@@ -67,7 +67,7 @@ export function OwnShelves({
           {t('failed')}
         </p>
       )}
-      <Link href="/shelves" className="self-start type-label text-link underline underline-offset-4">
+      <Link href="/shelves" className="self-start type-label text-link underline decoration-2 underline-offset-4">
         {t('manage')}
       </Link>
     </section>

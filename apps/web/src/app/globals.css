@@ -1,16 +1,32 @@
 @import 'tailwindcss';
 @import '@libresca/tokens/tokens.css';
 @import '@libresca/tokens/tailwind.css';
+@import './pixel.css';
 
 @layer base {
+  /* The browser draws calendars, radios and scrollbars for the same time of day as the page. */
+  :root {
+    color-scheme: light dark;
+  }
+
+  .on-paper {
+    color-scheme: light;
+  }
+
   body {
     background-color: var(--color-surface);
     color: var(--color-text);
     font-family: var(--font-body);
+    accent-color: var(--color-accent);
   }
 
   :focus-visible {
-    outline: var(--border-ink) solid var(--color-focus);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-honey);
+    color: var(--color-on-honey);
   }
 }

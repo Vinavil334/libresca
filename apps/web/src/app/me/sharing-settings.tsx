@@ -7,7 +7,7 @@ import { useId, useState, useTransition } from 'react';
 
 import { saveSharing } from './actions';
 
-const card = 'flex flex-col gap-4 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4';
+const card = 'flex flex-col gap-4 ruled';
 
 /**
  * "Chi vede cosa" (SCHERMATE_BOSCO.md, "Tu e la privacy"): the default for new books and
@@ -41,18 +41,14 @@ export function SharingSettings({ initial }: { initial: OwnSharing }) {
         <p id={`${id}-default`} className="type-label text-text">
           {t('defaultLabel')}
         </p>
-        <div
-          role="group"
-          aria-labelledby={`${id}-default`}
-          className="inline-flex self-start rounded-pill border-(length:--border-ink) border-border bg-surface p-1"
-        >
+        <div role="group" aria-labelledby={`${id}-default`} className="inline-flex flex-wrap gap-1 self-start">
           {shareableVisibilities.map((visibility) => (
             <button
               key={visibility}
               type="button"
               aria-pressed={settings.defaultVisibility === visibility}
               onClick={() => settings.defaultVisibility !== visibility && change({ defaultVisibility: visibility })}
-              className={`min-h-[2.5rem] rounded-pill px-4 type-label ${settings.defaultVisibility === visibility ? 'bg-inverse text-on-inverse' : 'text-text'}`}
+              className={`min-h-[2.5rem] px-2 type-label ${settings.defaultVisibility === visibility ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
             >
               {tVisibility(visibility)}
             </button>

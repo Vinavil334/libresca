@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { BackIcon } from '@/components/icons';
+import { BarePage } from '@/components/page-frame';
+import { SceneHeader } from '@/components/scene-header';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -20,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * "Correggi la scheda": the work and one of its editions, as a task screen without the
- * canopy (SCHERMATE_TANA.md). The edition of the user's copy comes first.
+ * scene (SCHERMATE_TANA.md). The edition of the user's copy comes first.
  */
 export default async function EditBookPage({ params, searchParams }: Props) {
   const client = await createSupabaseServerClient();
@@ -39,8 +41,9 @@ export default async function EditBookPage({ params, searchParams }: Props) {
   if (!edition) notFound();
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <header className="flex flex-col gap-2">
+    <BarePage>
+      <SceneHeader scene="shelves" title={t('title')} />
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-5 pb-8 sm:px-6">
         <Link
           href={`/books/${work.id}`}
           className="inline-flex min-h-[2.75rem] items-center gap-1 self-start type-label text-link"
@@ -48,34 +51,33 @@ export default async function EditBookPage({ params, searchParams }: Props) {
           <BackIcon />
           {t('back')}
         </Link>
-        <h1 className="type-display-l text-text">{t('title')}</h1>
         <p className="type-body text-text-muted">{t('intro')}</p>
-      </header>
-      <EditBook
-        key={edition.id}
-        work={{
-          id: work.id,
-          title: work.title,
-          authors: work.authors.map((author) => ({ id: author.id, name: author.name })),
-          firstPublishedYear: work.first_published_year,
-          description: work.description,
-        }}
-        edition={{
-          id: edition.id,
-          title: edition.title === work.title ? null : edition.title,
-          publisher: edition.publisher,
-          publishedYear: edition.published_year,
-          pageCount: edition.page_count,
-          format: edition.format,
-          language: edition.language,
-          translators: edition.contributors.filter((c) => c.role === 'translator').map((c) => c.name),
-          coverUrl: editionCoverUrl(edition, url),
-        }}
-        editions={editions.map((item) => ({
-          id: item.id,
-          label: [item.publisher ?? item.title, item.published_year, item.isbn13].filter(Boolean).join(' · '),
-        }))}
-      />
-    </main>
+        <EditBook
+          key={edition.id}
+          work={{
+            id: work.id,
+            title: work.title,
+            authors: work.authors.map((author) => ({ id: author.id, name: author.name })),
+            firstPublishedYear: work.first_published_year,
+            description: work.description,
+          }}
+          edition={{
+            id: edition.id,
+            title: edition.title === work.title ? null : edition.title,
+            publisher: edition.publisher,
+            publishedYear: edition.published_year,
+            pageCount: edition.page_count,
+            format: edition.format,
+            language: edition.language,
+            translators: edition.contributors.filter((c) => c.role === 'translator').map((c) => c.name),
+            coverUrl: editionCoverUrl(edition, url),
+          }}
+          editions={editions.map((item) => ({
+            id: item.id,
+            label: [item.publisher ?? item.title, item.published_year, item.isbn13].filter(Boolean).join(' · '),
+          }))}
+        />
+      </main>
+    </BarePage>
   );
 }

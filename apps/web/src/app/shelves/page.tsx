@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { BookCover } from '@/components/book-cover';
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -27,7 +27,7 @@ export default async function ShelvesPage() {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle', { count: shelves?.length ?? 0 })} />
+      <SceneHeader scene="shelves" title={t('title')} subtitle={t('subtitle', { count: shelves?.length ?? 0 })} />
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
         <NewShelf />
         {!shelves || !books ? (
@@ -42,10 +42,7 @@ export default async function ShelvesPage() {
               const held = books.filter((book) => book.shelfIds.includes(shelf.id));
               return (
                 <li key={shelf.id}>
-                  <Link
-                    href={`/shelves/${shelf.id}`}
-                    className="flex items-center gap-4 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4 shadow-card"
-                  >
+                  <Link href={`/shelves/${shelf.id}`} className="flex items-center gap-4 ruled">
                     {held.length > 0 && (
                       <span aria-hidden className="flex min-w-[5.5rem]">
                         {held.slice(0, 3).map((book, index) => (

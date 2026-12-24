@@ -11,8 +11,7 @@
     "build": "node scripts/copy-zxing-wasm.mjs && next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:e2e": "playwright test",
-    "icons": "node scripts/build-icons.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@libresca/data": "workspace:*",

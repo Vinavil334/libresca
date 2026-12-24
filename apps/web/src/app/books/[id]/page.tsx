@@ -30,7 +30,7 @@ import { cache } from 'react';
 
 import { BookCover } from '@/components/book-cover';
 import { ButtonLink } from '@/components/button';
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneStrip, signLinkClasses } from '@/components/scene-header';
 import { BackIcon } from '@/components/icons';
 import { Mushroom } from '@/components/mushroom-rating';
 import { AppShell } from '@/components/app-shell';
@@ -58,11 +58,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: work?.title };
 }
 
-const tile =
-  'flex min-h-[4.5rem] flex-col justify-center gap-1 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-3 shadow-card';
+const tile = 'flex min-h-[4.5rem] cut-corners flex-col justify-center gap-1 bg-surface-raised p-3 hover:bg-why';
 
 /**
- * The book card (SCHERMATE_TANA.md): low canopy, the cover over it with the rating
+ * The book card (SCHERMATE_TANA.md): a strip of meadow, the cover over it with the rating
  * badge, two tiles that sum up copies and readings and lead to their blocks, the
  * blocks themselves, the notes, what the book is about and its editions.
  */
@@ -145,27 +144,24 @@ export default async function BookPage({ params, searchParams }: Props) {
 
   return (
     <AppShell>
-      <CanopyHeader low>
-        <Link href="/" className="inline-flex min-h-[2.75rem] items-center gap-1 self-start type-label">
+      <SceneStrip>
+        <Link href="/" className={signLinkClasses}>
           <BackIcon />
           {t('back')}
         </Link>
-        <Link
-          href={`/books/${work.id}/edit`}
-          className="inline-flex min-h-[2.75rem] items-center type-label underline underline-offset-4"
-        >
+        <Link href={`/books/${work.id}/edit`} className={signLinkClasses}>
           {t('edit')}
         </Link>
-      </CanopyHeader>
+      </SceneStrip>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 pb-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 pt-6 pb-8 sm:px-6">
         <header className="relative flex flex-col gap-4">
-          <div className="-mt-[3.5rem] flex items-end gap-4">
-            <div className="rounded-cover shadow-lift">
+          <div className="z-[2] -mt-[5rem] flex items-end gap-4">
+            <div className="shadow-card">
               <BookCover title={work.title} author={authors[0]} url={cover} size="large" />
             </div>
             {rating !== null && (
-              <span className="mb-2 inline-flex items-center gap-1 rounded-pill border-(length:--border-ink) border-border bg-honey py-1 pr-3 pl-2 type-label text-on-honey">
+              <span className="mb-2 inline-flex items-center gap-1 frame-chip-on px-1 type-label text-on-honey">
                 <Mushroom />
                 {tReadings('rating.value', { count: rating / 4 })}
               </span>
@@ -185,10 +181,7 @@ export default async function BookPage({ params, searchParams }: Props) {
         </header>
 
         {(added || found) && (
-          <p
-            role="status"
-            className="rounded-card border-(length:--border-ink) border-border bg-ticket p-4 type-body text-text"
-          >
+          <p role="status" className="on-paper frame-note p-3 type-body">
             {added === 'tana' ? t('addedToTana') : added ? t('addedToCatalog') : t('found')}
           </p>
         )}
@@ -296,10 +289,7 @@ export default async function BookPage({ params, searchParams }: Props) {
           </h2>
           <ul className="flex flex-col gap-3">
             {editions.map((edition) => (
-              <li
-                key={edition.id}
-                className="flex items-center gap-4 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-3"
-              >
+              <li key={edition.id} className="flex items-center gap-4 ruled">
                 <BookCover
                   title={edition.title ?? work.title}
                   url={editionCoverUrl(edition, supabaseUrl)}
@@ -307,7 +297,7 @@ export default async function BookPage({ params, searchParams }: Props) {
                 />
                 <div className="flex min-w-[0] flex-col">
                   {ownedEditions.has(edition.id) && (
-                    <span className="mb-1 self-start rounded-pill border-(length:--border-ink) border-border bg-canopy-soft px-2 type-small text-text">
+                    <span className="mb-1 cut-corners self-start bg-canopy-soft px-2 py-1 type-label text-text">
                       {t('yourCopy')}
                     </span>
                   )}

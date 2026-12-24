@@ -26,7 +26,7 @@ export function VisibilityChoice({
         {shareableVisibilities.map((visibility) => (
           <label
             key={visibility}
-            className="flex min-h-[3rem] items-start gap-2 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-3 text-text has-checked:bg-honey has-checked:text-on-honey"
+            className="flex min-h-[3rem] cursor-pointer items-start gap-3 frame-chip p-1 text-text has-checked:frame-chip-on has-checked:text-on-honey"
           >
             <input
               type="radio"

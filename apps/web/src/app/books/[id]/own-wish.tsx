@@ -45,7 +45,7 @@ export function OwnWish({
     return (
       <form
         aria-label={t('want')}
-        className="flex flex-col gap-4 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4"
+        className="flex flex-col gap-4 ruled"
         onSubmit={(event) => {
           event.preventDefault();
           start(async () => {
@@ -108,7 +108,7 @@ export function OwnWish({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-card border-(length:--border-ink) border-border bg-canopy-soft p-4 text-text">
+    <div className="flex flex-col gap-2 cut-corners bg-canopy-soft p-4 text-text">
       <p className="type-title-s">{t('heading')}</p>
       <p className="type-small">
         {t('text')}

@@ -49,7 +49,7 @@ export function CopyLoan({
   return (
     <div className="flex flex-col gap-2">
       {open?.status === 'accepted' && (
-        <div className="flex flex-col gap-2 rounded-card border-(length:--border-ink) border-border bg-honey p-3 text-on-honey">
+        <div className="flex flex-col gap-2 on-paper frame-note-honey p-3">
           <p className="type-body-strong">{t('toHandOver', { name: name(open) })}</p>
           <div className="self-start">
             <LoanButton loanId={open.id} action="handOver" label={t('handOver')} />
@@ -57,7 +57,7 @@ export function CopyLoan({
         </div>
       )}
       {open?.status === 'lent' && (
-        <div className="flex flex-col gap-2 rounded-card border-(length:--border-ink) border-dashed border-border bg-ticket p-3 text-text">
+        <div className="flex flex-col gap-2 on-paper frame-note p-3">
           <p className="type-body-strong">
             {isCalm(open, today()) ? t('atCalm', { name: name(open) }) : t('at', { name: name(open) })}
           </p>
@@ -68,7 +68,7 @@ export function CopyLoan({
         </div>
       )}
       {requests > 0 && (
-        <Link href="/loans" className="type-small text-link underline underline-offset-4">
+        <Link href="/loans" className="type-small text-link underline decoration-2 underline-offset-4">
           {t('requests', { count: requests })}
         </Link>
       )}
@@ -119,7 +119,7 @@ function LendForm({
   return (
     <form
       noValidate
-      className="flex flex-col gap-4 rounded-card border-(length:--border-ink) border-border bg-surface p-3"
+      className="flex flex-col gap-4 ruled"
       onSubmit={(event) => {
         event.preventDefault();
         start(async () => {

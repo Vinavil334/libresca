@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/components/button';
+import { BarePage } from '@/components/page-frame';
+import { SceneHeader } from '@/components/scene-header';
 import { signInWithGoogle } from '@/lib/auth-actions';
 
 const errorKeys = ['start', 'callback'] as const;
@@ -12,27 +14,26 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const errorKey = errorKeys.find((key): key is ErrorKey => key === error);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 p-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="type-display-xl text-text">{t('title')}</h1>
-        <p className="type-heading text-text-muted">{t('intro')}</p>
-      </div>
-      <p className="type-body text-text">{t('body')}</p>
-      {bye && !errorKey && (
-        <p role="status" className="type-body text-text">
-          {t('bye')}
-        </p>
-      )}
-      {errorKey && (
-        <p role="alert" className="type-body text-danger">
-          {t(`errors.${errorKey}`)}
-        </p>
-      )}
-      <form action={signInWithGoogle}>
-        <Button type="submit" className="w-full sm:w-auto">
-          {t('google')}
-        </Button>
-      </form>
-    </main>
+    <BarePage>
+      <SceneHeader tall scene="tana" title={t('title')} subtitle={t('intro')} />
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+        <p className="type-body text-text">{t('body')}</p>
+        {bye && !errorKey && (
+          <p role="status" className="type-body text-text">
+            {t('bye')}
+          </p>
+        )}
+        {errorKey && (
+          <p role="alert" className="type-body text-danger">
+            {t(`errors.${errorKey}`)}
+          </p>
+        )}
+        <form action={signInWithGoogle}>
+          <Button type="submit" className="w-full sm:w-auto">
+            {t('google')}
+          </Button>
+        </form>
+      </main>
+    </BarePage>
   );
 }

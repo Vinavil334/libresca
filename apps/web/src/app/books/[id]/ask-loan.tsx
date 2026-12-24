@@ -27,7 +27,7 @@ export function AskLoan({ workId, copyId, name }: { workId: string; copyId: stri
     return (
       <p role="status" className="type-body text-text">
         {t('asked')}{' '}
-        <Link href="/loans?side=borrowed" className="text-link underline underline-offset-4">
+        <Link href="/loans?side=borrowed" className="text-link underline decoration-2 underline-offset-4">
           {t('openLoans')}
         </Link>
       </p>

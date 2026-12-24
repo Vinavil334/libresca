@@ -3,26 +3,17 @@
 import { maxRatingQuarter, ratingMushrooms, tapRating } from '@libresca/domain';
 import { useFormatter, useTranslations } from 'next-intl';
 
-const cap = 'M2 18C2 8 10 2 20 2s18 6 18 16Z';
 const mushrooms = maxRatingQuarter / 4;
 
 /**
- * One mushroom cap, filled by quarters from the left (0 to 4). The filling is the same
- * cap drawn inside a narrower nested <svg>, which clips it: no clip path ids to collide.
+ * One mushroom, coloured by quarters from the left (0 to 4) over a blank one. The drawing
+ * is 12 pixels wide, so a quarter is 3: `small` shows them at 2px each, otherwise at 3px.
  */
-export function Mushroom({ quarters = 4 }: { quarters?: number }) {
-  // The cap runs from x 2 to 38: each quarter is 9 units wide.
-  const width = quarters >= 4 ? 40 : 2 + 9 * quarters;
+export function Mushroom({ quarters = 4, small = false }: { quarters?: number; small?: boolean }) {
   return (
-    <svg viewBox="0 0 40 20" className="h-[1.25rem] w-[2.5rem]" aria-hidden focusable="false">
-      <path d={cap} className="fill-surface" />
-      {quarters > 0 && (
-        <svg x="0" y="0" width={width} height="20" viewBox={`0 0 ${width} 20`}>
-          <path d={cap} className="fill-cap" />
-        </svg>
-      )}
-      <path d={cap} className="fill-none stroke-border" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
+    <span aria-hidden className={`mushroom-blank shrink-0 ${small ? 'h-[1rem] w-[1.5rem]' : 'h-[1.5rem] w-[2.25rem]'}`}>
+      <span className="mushroom" style={{ width: `${Math.min(4, quarters) * 25}%` }} />
+    </span>
   );
 }
 
@@ -53,8 +44,8 @@ export function RatingNumber({ ratingQuarter }: { ratingQuarter: number }) {
   const format = useFormatter();
   const value = ratingMushrooms(ratingQuarter);
   return (
-    <span role="img" aria-label={t('value', { count: value })} className="inline-flex items-center gap-1">
-      <Mushroom />
+    <span role="img" aria-label={t('value', { count: value })} className="inline-flex items-center gap-2">
+      <Mushroom small />
       <span aria-hidden className="type-label text-text">
         {format.number(value)}
       </span>
@@ -96,7 +87,7 @@ export function RatingInput({
                 type="button"
                 aria-label={t('tap', { count: ratingMushrooms(next) })}
                 onClick={() => onChange(next)}
-                className="grid size-[2.75rem] place-items-center rounded-card"
+                className="grid size-[2.75rem] place-items-center"
               >
                 <Mushroom quarters={quartersOf(current, i)} />
               </button>

@@ -21,7 +21,7 @@ export interface ReviewItem {
 type StartError = 'empty' | 'not_goodreads' | 'too_large' | 'failed' | 'network' | 'unreadable';
 type Parsed = Extract<GoodreadsParse, { ok: true }>;
 
-const card = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4';
+const card = 'flex flex-col gap-3 ruled';
 const today = () => localDate(new Date());
 
 async function postJson(url: string, body: BodyInit, contentType: string): Promise<Response | null> {
@@ -152,7 +152,7 @@ export function ImportGoodreads({ latest, review }: { latest: ImportProgress | n
             type="file"
             accept=".csv,text/csv"
             onChange={(event) => void chooseFile(event)}
-            className="type-body text-text file:mr-4 file:min-h-[3rem] file:rounded-pill file:border-(length:--border-ink) file:border-border file:bg-surface-raised file:px-6 file:type-label file:text-text"
+            className="type-body text-text file:mr-4 file:min-h-[3rem] file:frame-button-wood file:px-3 file:type-button file:text-on-wood"
           />
         </div>
       )}
@@ -195,7 +195,7 @@ function Summary({ parsed, onStart, onAnother }: { parsed: Parsed; onStart: () =
         </div>
       )}
       {parsed.issues.length > 0 && (
-        <details className="rounded-card border-(length:--border-rule) border-rule p-3">
+        <details className="ruled">
           <summary className="min-h-[2.75rem] cursor-pointer content-center type-label text-text">
             {t('issues', { count: parsed.issues.length })}
           </summary>
@@ -277,7 +277,7 @@ function ProgressCard({
         aria-valuemax={total}
         aria-valuenow={handled}
         aria-valuetext={t('progress.status', { done: handled, total })}
-        className="h-[0.75rem] w-full overflow-hidden rounded-pill border-(length:--border-ink) border-border bg-surface"
+        className="h-4 w-full overflow-hidden border-2 border-border bg-surface-raised"
       >
         <div
           className="h-full bg-honey transition-[width] duration-(--motion-gentle) ease-gentle motion-reduce:transition-none"
@@ -338,10 +338,7 @@ function Review({ jobId, items }: { jobId: string; items: ReviewItem[] }) {
             </div>
             <ul className="flex flex-col gap-2">
               {item.candidates.map((candidate) => (
-                <li
-                  key={candidate.key}
-                  className="flex items-center gap-3 rounded-card border-(length:--border-rule) border-rule p-2"
-                >
+                <li key={candidate.key} className="flex items-center gap-3 ruled">
                   <BookCover title={candidate.title} url={candidate.coverUrl} size="small" />
                   <div className="flex min-w-[0] flex-1 flex-col">
                     <span className="type-body-strong wrap-break-word text-text">{candidate.title}</span>

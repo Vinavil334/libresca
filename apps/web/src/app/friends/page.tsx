@@ -15,13 +15,14 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { Button, ButtonLink } from '@/components/button';
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
 import { inputClasses } from '../add/form-field';
 import { answerRequest, askFriendship, leaveFriendship } from './actions';
 import { Avatar } from '@/components/avatar';
+import { Creature } from '@/components/creature';
 import { RatingNumber } from '@/components/mushroom-rating';
 import { Invites } from './invites';
 import { RemoveFriend } from './remove-friend';
@@ -31,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-const frame = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border p-4';
-const card = `${frame} bg-surface-raised`;
+const honey = 'on-paper flex flex-col gap-3 frame-note-honey p-3';
+const card = 'flex flex-col gap-4 ruled';
 
 /** A person: avatar, name and @handle; `href` links the name, `children` holds the actions on the right. */
 function Person({
@@ -49,9 +50,12 @@ function Person({
   return (
     <li className="flex flex-wrap items-center gap-3">
       <Avatar name={person.display_name} />
-      <span className="flex min-w-[0] flex-1 flex-col">
+      <span className="flex min-w-[9rem] flex-1 flex-col">
         {href ? (
-          <Link href={href} className="type-body-strong wrap-break-word text-link underline underline-offset-4">
+          <Link
+            href={href}
+            className="type-body-strong wrap-break-word text-link underline decoration-2 underline-offset-4"
+          >
             {person.display_name}
           </Link>
         ) : (
@@ -98,16 +102,13 @@ export default async function FriendsPage({
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle', { count: bosco?.friends.length ?? 0 })} />
+      <SceneHeader scene="bosco" title={t('title')} subtitle={t('subtitle', { count: bosco?.friends.length ?? 0 })} />
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
         <Link
           href="/notifications"
-          className="inline-flex min-h-[2.75rem] items-center gap-2 self-end rounded-pill border-(length:--border-ink) border-border bg-surface-raised px-3 type-label text-text"
+          className="inline-flex min-h-[2.75rem] items-center gap-2 self-end type-label text-link underline decoration-2 underline-offset-4"
         >
-          <span
-            aria-hidden
-            className={`size-[0.75rem] rounded-pill border-(length:--border-ink) border-border ${fireflies > 0 ? 'bg-honey' : 'bg-surface'}`}
-          />
+          <Creature name="firefly" alive={fireflies > 0} className="-my-2 w-[3rem]" />
           {t('fireflies', { count: fireflies })}
         </Link>
         {joined && (
@@ -116,7 +117,7 @@ export default async function FriendsPage({
           </p>
         )}
         {loanGroups && loanGroups.lent.requests.length > 0 && (
-          <div className={`${frame} bg-honey text-on-honey`}>
+          <div className={honey}>
             <p className="type-body-strong">{t('loans.knocking', { count: loanGroups.lent.requests.length })}</p>
             <ButtonLink href="/loans" className="self-start">
               {t('loans.answer')}
@@ -146,7 +147,7 @@ export default async function FriendsPage({
         ) : (
           <>
             {bosco.incoming.length > 0 && (
-              <section aria-labelledby="knocking-heading" className={`${frame} bg-honey text-on-honey`}>
+              <section aria-labelledby="knocking-heading" className={honey}>
                 <h2 id="knocking-heading" className="type-heading">
                   {t('knocking.heading')}
                 </h2>
@@ -275,7 +276,7 @@ export default async function FriendsPage({
                 {feed.length === 0 ? (
                   <p className="type-body text-text-muted">{t('feed.empty')}</p>
                 ) : (
-                  <ul className="flex flex-col divide-y divide-border">
+                  <ul className="flex flex-col divide-y-2 divide-dotted divide-rule">
                     {feed.map((item) => (
                       <li key={item.readingId}>
                         <Link

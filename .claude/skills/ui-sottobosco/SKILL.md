@@ -14,7 +14,7 @@ Se esiste `docs/design/DESIGN_SYSTEM.md`, è la fonte principale. In caso contra
 - Riusa i componenti esistenti prima di crearne di nuovi.
 - I componenti restano sottili: logica e dati stanno in `packages/`, così l'app mobile potrà riusarli.
 - Usa solo token semantici: niente colori, font o spaziature scritte a mano.
-- Le creature sono originali e arrivano da `public/creatures/`. Non improvvisare personaggi definitivi e non imitare personaggi esistenti.
+- I disegni e le creature arrivano da `tools/pixel_art/build.py` e si usano con le classi di `apps/web/src/app/pixel.css`. Non improvvisare personaggi definitivi e non imitare personaggi esistenti.
 
 ## Ogni schermata include
 

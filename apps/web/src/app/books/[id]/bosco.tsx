@@ -20,7 +20,7 @@ function FriendRow({ entry }: { entry: BoscoEntry }) {
         <Link
           href={`/friends/${friend.id}`}
           aria-label={t('openTana', { name: friend.name })}
-          className="type-body-strong wrap-break-word text-link underline underline-offset-4"
+          className="type-body-strong wrap-break-word text-link underline decoration-2 underline-offset-4"
         >
           {friend.name}
         </Link>
@@ -65,12 +65,12 @@ export function Bosco({
         {t('heading')}
       </h2>
       {lender && (
-        <div className="flex items-start gap-3 rounded-card border-(length:--border-ink) border-border bg-why p-4">
+        <div className="flex items-start gap-3 cut-corners bg-why p-4">
           <Avatar name={lender.friend.name} />
           <div className="flex min-w-[0] flex-1 flex-col gap-1">
             <Link
               href={`/friends/${lender.friend.id}`}
-              className="type-title-s wrap-break-word text-text underline underline-offset-4"
+              className="type-title-s wrap-break-word text-text underline decoration-2 underline-offset-4"
             >
               {t('lendTitle', { name: lender.friend.name })}
             </Link>
@@ -97,7 +97,7 @@ export function Bosco({
         </div>
       )}
       {others.length > 0 && (
-        <ul className="flex flex-col gap-4 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4">
+        <ul className="flex flex-col gap-4 ruled">
           {others.map((entry) => (
             <FriendRow key={entry.friend.id} entry={entry} />
           ))}

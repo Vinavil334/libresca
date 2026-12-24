@@ -2,6 +2,8 @@ import { getOwnProfile } from '@libresca/data';
 import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/components/button';
+import { BarePage } from '@/components/page-frame';
+import { SceneHeader } from '@/components/scene-header';
 import { signOut } from '@/lib/auth-actions';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
@@ -15,15 +17,17 @@ export default async function WaitingPage() {
   const state = profile?.status === 'suspended' ? 'suspended' : 'pending';
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 p-6">
-      <h1 className="type-display-xl text-text">{t(`${state}.title`)}</h1>
-      <p className="type-body text-text">{t(`${state}.body`)}</p>
-      {profile && <p className="type-small text-text-muted">{t('signedInAs', { name: profile.display_name })}</p>}
-      <form action={signOut}>
-        <Button type="submit" variant="quiet">
-          {tAuth('signOut')}
-        </Button>
-      </form>
-    </main>
+    <BarePage>
+      <SceneHeader scene="loans" title={t(`${state}.title`)} />
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+        <p className="type-body text-text">{t(`${state}.body`)}</p>
+        {profile && <p className="type-small text-text-muted">{t('signedInAs', { name: profile.display_name })}</p>}
+        <form action={signOut}>
+          <Button type="submit" variant="quiet">
+            {tAuth('signOut')}
+          </Button>
+        </form>
+      </main>
+    </BarePage>
   );
 }

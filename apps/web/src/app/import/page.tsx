@@ -3,7 +3,7 @@ import type { GoodreadsBook } from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -38,7 +38,7 @@ export default async function ImportPage() {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
+      <SceneHeader scene="add" title={t('title')} subtitle={t('subtitle')} />
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
         <ImportGoodreads latest={progress} review={items} />
       </main>

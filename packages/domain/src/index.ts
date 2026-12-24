@@ -53,6 +53,7 @@ export {
 } from './access';
 export { type BookQuery, parseBookQuery } from './book-query';
 export { type CoverTone, coverTone, coverTones } from './covers';
+export { type Creature, coverEmblem, coverEmblemCount, creatureForName, creatures, friendCreatures } from './creatures';
 export {
   coverBucket,
   coverPhotoMaxBytes,

@@ -95,7 +95,7 @@ export function NewShelf() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t('cancel')}
-                className="grid size-[2.75rem] shrink-0 place-items-center rounded-pill text-text"
+                className="grid size-[2.75rem] shrink-0 place-items-center text-text"
               >
                 <CloseIcon />
               </button>
@@ -153,7 +153,7 @@ export function EditShelf({ shelfId, name: currentName }: { shelfId: string; nam
           setConfirmDelete(false);
           setOpen(true);
         }}
-        className="inline-flex min-h-[2.75rem] items-center type-label underline underline-offset-4"
+        className="inline-flex min-h-[2.75rem] items-center type-label underline decoration-2 underline-offset-4"
       >
         {t('edit')}
       </button>
@@ -168,7 +168,7 @@ export function EditShelf({ shelfId, name: currentName }: { shelfId: string; nam
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t('cancel')}
-                className="grid size-[2.75rem] shrink-0 place-items-center rounded-pill text-text"
+                className="grid size-[2.75rem] shrink-0 place-items-center text-text"
               >
                 <CloseIcon />
               </button>

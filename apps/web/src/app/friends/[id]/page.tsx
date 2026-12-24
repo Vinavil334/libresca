@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader, SceneStrip } from '@/components/scene-header';
 import { BackIcon } from '@/components/icons';
 import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
@@ -50,7 +50,7 @@ export default async function FriendTanaPage({ params, searchParams }: Props) {
   if (found === 'not_friends') notFound();
 
   const back = (
-    <Link href="/friends" className="inline-flex min-h-[2.75rem] items-center gap-1 self-start type-label">
+    <Link href="/friends" className="inline-flex min-h-[2.75rem] items-center gap-1 self-start type-label text-link">
       <BackIcon />
       {t('back')}
     </Link>
@@ -59,8 +59,8 @@ export default async function FriendTanaPage({ params, searchParams }: Props) {
   if (found === 'failed') {
     return (
       <AppShell>
-        <CanopyHeader low>{back}</CanopyHeader>
-        <main className="mx-auto w-full max-w-2xl px-4 pb-8 sm:px-6">
+        <SceneStrip>{back}</SceneStrip>
+        <main className="mx-auto w-full max-w-2xl px-4 pt-6 pb-8 sm:px-6">
           <p role="alert" className="type-body text-danger">
             {t('error')}
           </p>
@@ -77,7 +77,7 @@ export default async function FriendTanaPage({ params, searchParams }: Props) {
     <Link
       href={value === 'tana' ? `/friends/${friendId}` : `/friends/${friendId}?side=wishes`}
       aria-current={side === value ? 'page' : undefined}
-      className={`inline-flex min-h-[2.5rem] items-center rounded-pill px-4 type-label ${side === value ? 'bg-inverse text-on-inverse' : 'text-text'}`}
+      className={`inline-flex min-h-[2.5rem] items-center px-2 type-label ${side === value ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
     >
       {label}
     </Link>
@@ -85,29 +85,25 @@ export default async function FriendTanaPage({ params, searchParams }: Props) {
 
   return (
     <AppShell>
-      <CanopyHeader
+      <SceneHeader
+        scene="tana"
         title={t('title', { name })}
         subtitle={t('subtitle', { count: books.length, since: new Date(found.since) })}
       />
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {back}
           <Link
             href={`/friends/${friendId}/gifts`}
-            className="inline-flex min-h-[2.75rem] items-center type-label text-link underline underline-offset-4"
+            className="inline-flex min-h-[2.75rem] items-center type-label text-link underline decoration-2 underline-offset-4"
           >
             {t('gifts')}
           </Link>
         </div>
         {found.readByBoth > 0 && (
-          <p className="rounded-card border-(length:--border-ink) border-border bg-why p-4 type-body text-text">
-            {t('inCommon', { count: found.readByBoth })}
-          </p>
+          <p className="cut-corners bg-why p-4 type-body text-text">{t('inCommon', { count: found.readByBoth })}</p>
         )}
-        <nav
-          aria-label={t('sides.label', { name })}
-          className="inline-flex self-start rounded-pill border-(length:--border-ink) border-border bg-surface-raised p-1"
-        >
+        <nav aria-label={t('sides.label', { name })} className="inline-flex flex-wrap gap-1 self-start">
           {tab('tana', t('sides.tana'))}
           {tab('wishes', t('sides.wishes'))}
         </nav>
