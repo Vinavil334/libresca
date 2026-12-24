@@ -1,0 +1,9 @@
+name: Temporary archive.org speed
+on: { push: { branches: ['tmp/archive-speed'] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: for i in 1 2; do curl -sL -m 25 -o /dev/null -w '%{speed_download} %{size_download} %{url_effective}\n' https://archive.org/download/ol_dump_2026-11-30/ol_dump_editions_2026-11-30.txt.gz || true; done
