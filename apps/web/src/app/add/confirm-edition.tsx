@@ -16,6 +16,7 @@ import { type FormEvent, useEffect, useId, useMemo, useRef, useState, useTransit
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/button';
 import { BackIcon } from '@/components/icons';
+import { Select } from '@/components/select';
 
 import { addEdition, discardCover } from './actions';
 import { type CoverPhoto, CoverPhotoField } from './cover-photo-field';
@@ -326,11 +327,11 @@ export function ConfirmEdition({
             hint={hint('format', proposal.format)}
             error={issueText('format')}
           >
-            <select
+            <Select
               id={`${id}-format`}
               value={edits.format}
               onChange={(event) => set('format')(event.target.value)}
-              className={input}
+              className={`${input} pr-[2.75rem]`}
             >
               <option value="">{t('formats.none')}</option>
               {editionFormats.map((format) => (
@@ -338,7 +339,7 @@ export function ConfirmEdition({
                   {t(`formats.${format}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
 
           <FormField
@@ -347,11 +348,11 @@ export function ConfirmEdition({
             hint={hint('language', proposal.language)}
             error={issueText('language')}
           >
-            <select
+            <Select
               id={`${id}-language`}
               value={edits.language}
               onChange={(event) => set('language')(event.target.value)}
-              className={input}
+              className={`${input} pr-[2.75rem]`}
             >
               <option value="">{t('languageUnknown')}</option>
               {languages.map((language) => (
@@ -359,7 +360,7 @@ export function ConfirmEdition({
                   {language.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
 
           <NameListField

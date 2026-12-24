@@ -67,7 +67,10 @@ export function OwnShelves({
           {t('failed')}
         </p>
       )}
-      <Link href="/shelves" className="self-start type-label text-link underline decoration-2 underline-offset-4">
+      <Link
+        href="/shelves"
+        className="inline-flex min-h-[2.75rem] items-center self-start type-label text-link underline decoration-2 underline-offset-4"
+      >
         {t('manage')}
       </Link>
     </section>

@@ -20,6 +20,7 @@ import { ButtonLink, buttonClasses } from '@/components/button';
 import { Creature } from '@/components/creature';
 import { SearchIcon } from '@/components/icons';
 import { RatingNumber } from '@/components/mushroom-rating';
+import { Select } from '@/components/select';
 import { StatusPill } from '@/components/status-pill';
 
 type View = 'list' | 'grid';
@@ -101,7 +102,7 @@ function BookTile({ book }: { book: TanaEntry }) {
         {/* Each tile holds its piece of the shelf, wide enough to join the next one. */}
         <span aria-hidden className="-mx-[0.375rem] -mt-2 plank lg:-mx-[0.625rem]" />
         <span className="flex flex-col">
-          <span className="type-title-s line-clamp-3 wrap-break-word text-text">{book.title}</span>
+          <span className="type-title-s line-clamp-3 wrap-break-word hyphens-auto text-text">{book.title}</span>
           {book.authors.length > 0 && (
             <span className="type-small line-clamp-2 wrap-break-word text-text-muted">
               {format.list(book.authors, { type: 'conjunction' })}
@@ -281,18 +282,18 @@ export function Tana({
               <label htmlFor="tana-order" className="sr-only">
                 {t('orderLabel')}
               </label>
-              <select
+              <Select
                 id="tana-order"
                 value={order}
                 onChange={(event) => setOrder(event.target.value as TanaOrder)}
-                className="min-h-[2.75rem] frame-chip px-1 type-label text-text"
+                className="min-h-[2.75rem] frame-chip pr-[2.25rem] pl-1 type-label text-text"
               >
                 {tanaOrders.map((value) => (
                   <option key={value} value={value}>
                     {t(`orders.${value}`)}
                   </option>
                 ))}
-              </select>
+              </Select>
               {shelves && (
                 <Link href="/shelves" className={buttonClasses('quiet', 'min-h-[2.75rem] lg:hidden')}>
                   {t('filterGroups.shelves')}

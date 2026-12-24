@@ -117,6 +117,31 @@ test.describe('the Bosco', () => {
     await carlaContext.close();
   });
 
+  test('the bar keeps the Bosco lit on loans, and an invite can be copied by hand', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const ada = await createAccount('active');
+    try {
+      await signIn(context, ada, baseURL!);
+      await page.goto('/loans');
+      await expect(page.getByRole('link', { name: 'Bosco', exact: true })).toHaveAttribute('aria-current', 'page');
+
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'share', { value: undefined });
+        Object.defineProperty(navigator, 'clipboard', { value: undefined });
+      });
+      await page.goto('/friends');
+      await page.getByRole('button', { name: 'Crea un invito' }).click();
+      await page.getByRole('button', { name: 'Copia il link' }).click();
+      await expect(page.getByText('La copia non è riuscita')).toBeVisible();
+      await expect(page.locator('code', { hasText: `${new URL(baseURL!).origin}/invite/` })).toBeVisible();
+    } finally {
+      await deleteAccount(ada);
+    }
+  });
+
   test('the handle is set from the "Tu" page', async ({ page, context, baseURL }) => {
     const elsa = await createAccount('active');
     accounts.push(elsa);

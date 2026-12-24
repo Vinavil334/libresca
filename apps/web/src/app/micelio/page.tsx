@@ -123,7 +123,10 @@ export default async function MicelioPage() {
             {t('spores.heading')}
           </h2>
           <p className="type-body">{fresh > 0 ? t('spores.fresh', { count: fresh }) : t('spores.none')}</p>
-          <Link href="/spores" className="self-start type-label text-link underline decoration-2 underline-offset-4">
+          <Link
+            href="/spores"
+            className="inline-flex min-h-[2.75rem] items-center self-start type-label text-link underline decoration-2 underline-offset-4"
+          >
             {t('spores.all')}
           </Link>
         </section>

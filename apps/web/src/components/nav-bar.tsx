@@ -26,6 +26,8 @@ export function NavBar({ newFireflies = 0 }: { newFireflies?: number }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const inTana = pathname === '/' || pathname.startsWith('/books') || pathname.startsWith('/shelves');
+  const inBosco = ['/friends', '/loans', '/notifications'].some((place) => pathname.startsWith(place));
+  const inMe = pathname === '/me' || pathname.startsWith('/import');
   const current = (active: boolean) => (active ? ('page' as const) : undefined);
 
   return (
@@ -44,7 +46,7 @@ export function NavBar({ newFireflies = 0 }: { newFireflies?: number }) {
           </Link>
         </li>
         <li>
-          <Link href="/friends" aria-current={current(pathname.startsWith('/friends'))} className={tab}>
+          <Link href="/friends" aria-current={current(inBosco)} className={tab}>
             <span className="relative">
               <Place sprite={1} />
               {newFireflies > 0 && (
@@ -74,7 +76,7 @@ export function NavBar({ newFireflies = 0 }: { newFireflies?: number }) {
           </Link>
         </li>
         <li>
-          <Link href="/me" aria-current={current(pathname === '/me')} className={tab}>
+          <Link href="/me" aria-current={current(inMe)} className={tab}>
             <Place sprite={3} />
             {t('me')}
           </Link>
