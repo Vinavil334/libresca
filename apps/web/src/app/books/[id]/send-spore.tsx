@@ -37,7 +37,7 @@ export function SendSpore({ workId, title, friends }: { workId: string; title: s
     return (
       <p role="status" className="type-body text-text">
         {t('sent', { count: result.sent })}{' '}
-        <Link href="/spores?side=sent" className="text-link underline underline-offset-4">
+        <Link href="/spores?side=sent" className="text-link underline decoration-2 underline-offset-4">
           {t('openSpores')}
         </Link>
       </p>
@@ -60,7 +60,7 @@ export function SendSpore({ workId, title, friends }: { workId: string; title: s
   return (
     <form
       aria-labelledby={`${id}-heading`}
-      className="flex flex-col gap-4 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4 shadow-lift"
+      className="flex flex-col gap-4 ruled"
       onSubmit={(event) => {
         event.preventDefault();
         start(async () => setResult(await sendSpore(workId, chosen, note)));
@@ -77,7 +77,7 @@ export function SendSpore({ workId, title, friends }: { workId: string; title: s
         <ul className="flex flex-wrap gap-2">
           {friends.map((friend) => (
             <li key={friend.id}>
-              <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 rounded-pill border-(length:--border-ink) border-border bg-surface py-1 pr-3 pl-1 has-checked:bg-canopy-soft">
+              <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 frame-chip pr-2 has-checked:frame-chip-on has-checked:text-on-honey">
                 <input
                   type="checkbox"
                   className="sr-only"

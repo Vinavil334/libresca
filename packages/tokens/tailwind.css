@@ -1,4 +1,4 @@
-/* Libresca · Sottobosco — Tailwind theme generated from tokens.json by packages/tokens/scripts/build-css.mjs. Do not edit by hand. */
+/* Libresca · Radura — Tailwind theme generated from tokens.json by packages/tokens/scripts/build-css.mjs. Do not edit by hand. */
 
 @theme inline reference {
   --color-*: initial;
@@ -25,6 +25,10 @@
   --color-honey: var(--color-honey);
   --color-on-honey: var(--color-on-honey);
   --color-ticket: var(--color-ticket);
+  --color-wood: var(--color-wood);
+  --color-on-wood: var(--color-on-wood);
+  --color-on-wood-muted: var(--color-on-wood-muted);
+  --color-night: var(--color-night);
   --color-why: var(--color-why);
   --color-inverse: var(--color-inverse);
   --color-on-inverse: var(--color-on-inverse);
@@ -32,21 +36,11 @@
   --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
   --color-focus: var(--color-focus);
-  --color-cap: var(--color-cap);
-  --color-stem: var(--color-stem);
-  --color-firefly: var(--color-firefly);
-  --color-mouse: var(--color-mouse);
-  --color-mouse-inner: var(--color-mouse-inner);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --radius-cover: var(--radius-cover);
   --radius-card: var(--radius-card);
-  --radius-square: var(--radius-square);
-  --radius-sheet: var(--radius-sheet);
-  --radius-pill: var(--radius-pill);
   --shadow-card: var(--shadow-card);
-  --shadow-lift: var(--shadow-lift);
-  --shadow-glow: var(--shadow-glow);
   --ease-gentle: var(--ease-gentle);
   --ease-pop: var(--ease-pop);
   --spacing-1: var(--space-1);

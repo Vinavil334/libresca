@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { after } from 'next/server';
 import type { ReactNode } from 'react';
 
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
@@ -61,8 +61,8 @@ export default async function SporesPage({ searchParams }: Props) {
   if (!spores || !userId) {
     return (
       <AppShell>
-        <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
-        <main className="mx-auto w-full max-w-xl px-4 pb-8 sm:px-6">
+        <SceneHeader scene="micelio" title={t('title')} subtitle={t('subtitle')} />
+        <main className="mx-auto w-full max-w-xl px-4 pt-6 pb-8 sm:px-6">
           <p role="alert" className="type-body text-danger">
             {t('error')}
           </p>
@@ -86,7 +86,7 @@ export default async function SporesPage({ searchParams }: Props) {
     <Link
       href={value === 'received' ? '/spores' : '/spores?side=sent'}
       aria-current={side === value ? 'page' : undefined}
-      className={`inline-flex min-h-[2.5rem] items-center rounded-pill px-4 type-label ${side === value ? 'bg-inverse text-on-inverse' : 'text-text'}`}
+      className={`inline-flex min-h-[2.5rem] items-center px-2 type-label ${side === value ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
     >
       {label}
     </Link>
@@ -94,12 +94,9 @@ export default async function SporesPage({ searchParams }: Props) {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
-      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pb-8 sm:px-6">
-        <nav
-          aria-label={t('sides.label')}
-          className="inline-flex self-start rounded-pill border-(length:--border-ink) border-border bg-surface-raised p-1"
-        >
+      <SceneHeader scene="micelio" title={t('title')} subtitle={t('subtitle')} />
+      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <nav aria-label={t('sides.label')} className="inline-flex flex-wrap gap-1 self-start">
           {tab('received', t('sides.received', { count: receivedCount }))}
           {tab('sent', t('sides.sent', { count: sent.length }))}
         </nav>
@@ -110,7 +107,7 @@ export default async function SporesPage({ searchParams }: Props) {
               <section
                 key={spore.id}
                 aria-label={t('finished', { title: spore.work?.title ?? '' })}
-                className="flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-honey p-4 text-on-honey"
+                className="flex flex-col gap-3 on-paper frame-note-honey p-3"
               >
                 <SporeBook spore={spore}>
                   <p className="type-body-strong">{t('finished', { title: spore.work?.title ?? '' })}</p>
@@ -150,17 +147,14 @@ export default async function SporesPage({ searchParams }: Props) {
             ) : (
               <ul className="flex flex-col gap-4">
                 {sent.map((spore) => (
-                  <li
-                    key={spore.id}
-                    className="flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4 text-text"
-                  >
+                  <li key={spore.id} className="flex flex-col gap-3 ruled text-text">
                     <SporeBook spore={spore}>
                       <p className="type-body-strong">{t('to', { name: spore.to_name })}</p>
                       {spore.note && <p className="type-note wrap-break-word whitespace-pre-line">{spore.note}</p>}
                     </SporeBook>
                     <SporeSteps spore={spore} />
                     {spore.thanks_note && (
-                      <figure className="flex flex-col gap-1 rounded-card bg-ticket p-3">
+                      <figure className="flex flex-col gap-1 cut-corners bg-ticket p-3">
                         <figcaption className="type-small text-text-muted">
                           {t('thanksFrom', { name: spore.to_name })}
                         </figcaption>

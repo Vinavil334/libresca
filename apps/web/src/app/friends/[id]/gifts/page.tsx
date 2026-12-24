@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { cache } from 'react';
 
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { BackIcon } from '@/components/icons';
 import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
@@ -55,11 +55,11 @@ export default async function GiftsPage({ params }: Props) {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title', { name })} subtitle={t('subtitle')} />
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pb-8 sm:px-6">
+      <SceneHeader scene="gifts" title={t('title', { name })} subtitle={t('subtitle')} />
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
         <Link
           href={`/friends/${friendId}`}
-          className="inline-flex min-h-[2.75rem] items-center gap-1 self-start type-label"
+          className="inline-flex min-h-[2.75rem] items-center gap-1 self-start type-label text-link"
         >
           <BackIcon />
           {t('back', { name })}

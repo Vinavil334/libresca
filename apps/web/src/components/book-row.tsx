@@ -10,7 +10,7 @@ import { StatusPill } from './status-pill';
 export type TanaEntry = TanaBook & { coverUrl: string | null };
 
 /**
- * A row of the Tana (DESIGN_SYSTEM.md, BookRow): cover, title, author, one status and
+ * A row of the Tana (DESIGN_SYSTEM.md, BookRow), as a line of a ledger: cover, title, author, one status and
  * the rating. A book read but not owned says so next to the author, unless `note` says otherwise.
  */
 export function BookRow({
@@ -31,13 +31,12 @@ export function BookRow({
   const byline = [authors, extra].filter(Boolean).join(' · ');
   return (
     <li>
-      <Link
-        href={bookHref(book.workId, from)}
-        className="flex items-center gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-3 shadow-card transition-[transform,box-shadow] duration-(--motion-gentle) ease-gentle active:translate-y-1 active:shadow-none motion-reduce:transition-none motion-reduce:active:translate-none"
-      >
+      <Link href={bookHref(book.workId, from)} className="group flex items-center gap-4 ruled py-4 text-text">
         <BookCover title={book.title} url={book.coverUrl} size="small" />
         <div className="flex min-w-[0] flex-1 flex-col gap-1">
-          <p className="type-title-s wrap-break-word text-text">{book.title}</p>
+          <p className="type-title-s wrap-break-word decoration-2 underline-offset-4 group-hover:underline">
+            {book.title}
+          </p>
           {byline && <p className="type-small wrap-break-word text-text-muted">{byline}</p>}
           {(book.status || book.ratingQuarter !== null) && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

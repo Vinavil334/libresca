@@ -4,8 +4,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { ButtonLink } from '@/components/button';
-import { CanopyHeader } from '@/components/canopy-header';
-import { MousePlaceholder } from '@/components/mouse-placeholder';
+import { SceneHeader } from '@/components/scene-header';
+import { Creature } from '@/components/creature';
 import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -22,7 +22,7 @@ async function EmptyTana() {
   const t = await getTranslations('tana.empty');
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-6 px-4 pt-8 pb-8 text-center sm:px-6">
-      <MousePlaceholder className="w-[10rem]" />
+      <Creature name="reader" alive className="w-[6rem]" />
       <div className="flex flex-col gap-2">
         <h2 className="type-title text-text">{t('title')}</h2>
         <p className="type-body text-text">{t('text')}</p>
@@ -33,7 +33,7 @@ async function EmptyTana() {
           {t('search')}
         </ButtonLink>
       </div>
-      <div className="flex w-full flex-col gap-2 rounded-card border-(length:--border-ink) border-dashed border-border bg-ticket p-4 text-left">
+      <div className="flex w-full flex-col gap-2 on-paper frame-note p-3 text-left">
         <p className="type-body-strong text-text">{t('importTitle')}</p>
         <p className="type-body text-text">{t('importText')}</p>
         <ButtonLink href="/import" variant="secondary" className="self-start">
@@ -59,7 +59,8 @@ export default async function TanaPage() {
 
   return (
     <AppShell>
-      <CanopyHeader
+      <SceneHeader
+        scene="tana"
         title={t('title')}
         subtitle={entries && entries.length > 0 ? t('subtitle', { count: entries.length }) : t('subtitleEmpty')}
       />

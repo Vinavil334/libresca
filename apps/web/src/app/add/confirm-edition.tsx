@@ -181,7 +181,7 @@ export function ConfirmEdition({
       </div>
 
       {match && (
-        <div className="flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-ticket p-4">
+        <div className="flex flex-col gap-3 on-paper frame-note p-3">
           {match.basis === 'identifier' ? (
             <p className="type-body text-text">
               {matchTitle ? t('sameWork', { title: matchTitle }) : t('sameWorkUnknown')}
@@ -387,7 +387,7 @@ export function ConfirmEdition({
           )}
 
           {proposal.description && (
-            <details className="rounded-card border-(length:--border-rule) border-rule p-3">
+            <details className="ruled">
               <summary className="min-h-[2.75rem] cursor-pointer content-center type-label text-text">
                 {t('description')}
               </summary>
@@ -400,7 +400,7 @@ export function ConfirmEdition({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4">
+      <div className="flex flex-col gap-1 ruled">
         <label className="flex min-h-[2.75rem] items-center gap-3 text-text">
           <input
             type="checkbox"

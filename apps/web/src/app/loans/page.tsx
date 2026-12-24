@@ -6,7 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { BookCover } from '@/components/book-cover';
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
@@ -20,9 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Props = { searchParams: Promise<{ side?: string }> };
 
-const frame = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border p-4';
-const ticket = `${frame} border-dashed bg-ticket text-text`;
-const honey = `${frame} bg-honey text-on-honey`;
+const plain = 'flex flex-col gap-3 ruled';
+const ticket = 'on-paper flex flex-col gap-3 frame-note p-3';
+const honey = 'on-paper flex flex-col gap-3 frame-note-honey p-3';
 
 /** A book in a loan card: cover, title linking to the book page, and what is said of the loan. */
 function LoanBook({ loan, children }: { loan: Loan; children?: ReactNode }) {
@@ -33,7 +33,10 @@ function LoanBook({ loan, children }: { loan: Loan; children?: ReactNode }) {
     <div className="flex items-start gap-3">
       <BookCover title={title} url={editionCoverUrl(edition, url)} size="small" />
       <div className="flex min-w-[0] flex-1 flex-col gap-1">
-        <Link href={`/books/${loan.work_id}`} className="type-title-s wrap-break-word underline underline-offset-4">
+        <Link
+          href={`/books/${loan.work_id}`}
+          className="type-title-s wrap-break-word underline decoration-2 underline-offset-4"
+        >
           {title}
         </Link>
         {children}
@@ -80,8 +83,8 @@ export default async function LoansPage({ searchParams }: Props) {
   if (!loans || !userId) {
     return (
       <AppShell>
-        <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
-        <main className="mx-auto w-full max-w-xl px-4 pb-8 sm:px-6">
+        <SceneHeader scene="loans" title={t('title')} subtitle={t('subtitle')} />
+        <main className="mx-auto w-full max-w-xl px-4 pt-6 pb-8 sm:px-6">
           <p role="alert" className="type-body text-danger">
             {t('error')}
           </p>
@@ -100,7 +103,7 @@ export default async function LoansPage({ searchParams }: Props) {
     <Link
       href={value === 'lent' ? '/loans' : '/loans?side=borrowed'}
       aria-current={side === value ? 'page' : undefined}
-      className={`inline-flex min-h-[2.5rem] items-center rounded-pill px-4 type-label ${side === value ? 'bg-inverse text-on-inverse' : 'text-text'}`}
+      className={`inline-flex min-h-[2.5rem] items-center px-2 type-label ${side === value ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
     >
       {label}
     </Link>
@@ -108,12 +111,9 @@ export default async function LoansPage({ searchParams }: Props) {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
-      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pb-8 sm:px-6">
-        <nav
-          aria-label={t('sides.label')}
-          className="inline-flex self-start rounded-pill border-(length:--border-ink) border-border bg-surface-raised p-1"
-        >
+      <SceneHeader scene="loans" title={t('title')} subtitle={t('subtitle')} />
+      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <nav aria-label={t('sides.label')} className="inline-flex flex-wrap gap-1 self-start">
           {tab('lent', t('sides.lent', { count: lentCount }))}
           {tab('borrowed', t('sides.borrowed', { count: borrowedCount }))}
         </nav>
@@ -257,7 +257,7 @@ export default async function LoansPage({ searchParams }: Props) {
                   </li>
                 ))}
                 {borrowed.asked.map((loan) => (
-                  <li key={loan.id} className={`${frame} bg-surface-raised text-text`}>
+                  <li key={loan.id} className={plain}>
                     <LoanBook loan={loan}>
                       <p className="type-body">{t('borrowed.asked', { name: name(loan) })}</p>
                       {loan.note && <p className="type-note wrap-break-word">{loan.note}</p>}
@@ -268,7 +268,7 @@ export default async function LoansPage({ searchParams }: Props) {
                   </li>
                 ))}
                 {borrowed.declined.map((loan) => (
-                  <li key={loan.id} className={`${frame} bg-surface-raised text-text`}>
+                  <li key={loan.id} className={plain}>
                     <LoanBook loan={loan}>
                       <p className="type-body">{t('borrowed.declined', { name: name(loan) })}</p>
                     </LoanBook>

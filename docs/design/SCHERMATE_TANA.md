@@ -1,5 +1,7 @@
 # Schermate della Tana (D2)
 
+> **Aggiornamento del 24 dicembre 2026:** struttura, testi e decisioni di questo file valgono ancora; l'aspetto (chiome, schede, raggi, caratteri, topina) è quello nuovo di [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
+
 Le schermate della Tana approvate in D2, da usare in F1.6, F1.7 e F1.10 e per rivedere aggiunta e scanner. Il disegno sta nella tela di design su Claude, pagina "D2 · Tana" (privata, del proprietario della repo), costruita con i componenti del design system Sottobosco. Qui ci sono le decisioni e la struttura di ogni schermata; colori, tipografia e componenti stanno in [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
 I testi citati sono le frasi da usare: vanno in `packages/i18n/messages/`, non nei componenti.

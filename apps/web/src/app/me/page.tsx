@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Button, ButtonLink } from '@/components/button';
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { signOut } from '@/lib/auth-actions';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
@@ -32,7 +32,7 @@ export default async function MePage() {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
+      <SceneHeader scene="me" title={t('title')} subtitle={t('subtitle')} />
       <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
         {profile && (
           <p className="type-title wrap-break-word text-text">{t('greeting', { name: profile.display_name })}</p>

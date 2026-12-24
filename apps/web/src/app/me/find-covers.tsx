@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/button';
 
-const card = 'flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4';
+const card = 'flex flex-col gap-3 ruled';
 
 type Run =
   | { kind: 'idle' }

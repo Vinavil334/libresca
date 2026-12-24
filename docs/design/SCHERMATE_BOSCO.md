@@ -1,5 +1,7 @@
 # Schermate del Bosco (D3)
 
+> **Aggiornamento del 24 dicembre 2026:** struttura, testi e decisioni di questo file valgono ancora; l'aspetto (chiome, schede, raggi, caratteri, topina) è quello nuovo di [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
+
 Le schermate del Bosco, dei prestiti, delle spore e del Micelio approvate in D3, da usare in F2 e in F3.7. Il disegno sta nella tela di design su Claude, pagina "D3 · Bosco" (privata, del proprietario della repo), costruita con i componenti del design system Sottobosco. Qui ci sono le decisioni e la struttura di ogni schermata; colori, tipografia e componenti stanno in [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), le schermate della Tana in [`SCHERMATE_TANA.md`](SCHERMATE_TANA.md).
 
 I testi citati sono le frasi da usare: vanno in `packages/i18n/messages/`, non nei componenti. I nomi di amici e libri nelle schermate sono esempi.

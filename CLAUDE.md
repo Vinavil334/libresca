@@ -18,7 +18,7 @@ App per gestire la libreria personale, i libri degli amici, i prestiti e i consi
 - `docs/DATA_MODEL.md`: schema logico e regole di visibilità
 - `docs/RECOMMENDER.md`: progetto del Micelio
 - `docs/design/DESIGN_BRIEF.md`: brief di partenza della traccia design
-- `docs/design/DESIGN_SYSTEM.md`: regole del design system Sottobosco, vocabolario, creature
+- `docs/design/DESIGN_SYSTEM.md`: regole del design system Radura (pixel art, ADR-0011), vocabolario, creature
 - `packages/tokens/`: token del design system, CSS generato e tema Tailwind
 - `docs/adr/`: decisioni motivate; una decisione importante nuova richiede un ADR
 
@@ -41,13 +41,13 @@ pnpm test                                      # test unitari Vitest di tutti i 
 pnpm test packages/domain/src/isbn.test.ts     # un solo file di test
 pnpm test:e2e                                  # Playwright su viewport mobile e desktop
 pnpm tokens                                    # rigenera tokens.css e tailwind.css da tokens.json
-pnpm icons                                     # rigenera le icone dell'app dalla topina segnaposto e dai token
 pnpm db:start                                  # Supabase locale in Docker (Studio su http://localhost:54323)
 pnpm db:stop                                   # ferma i container
 pnpm db:reset                                  # ricrea il database locale da migrazioni e seed.sql
 pnpm db:test                                   # test pgTAP in supabase/tests/
 pnpm db:types                                  # rigenera packages/data/src/database.types.ts dal database locale
 cd ml && uv run pytest                         # test del worker Python del Micelio
+uv run --with pillow --with fonttools --with brotli python tools/pixel_art/build.py   # rigenera disegni, icone e font pixel
 ```
 
 Il primo `pnpm test:e2e` richiede `pnpm --filter @libresca/web exec playwright install chromium webkit` (WebKit per il progetto iPhone). Gli e2e girano sempre contro lo stack locale (`pnpm db:start`): creano account finti con password, perché Google nei test non c'è. L'app legge un solo `.env.local` nella radice, che in sviluppo punta allo stack locale. I comandi `db:*` richiedono Docker Desktop avviato; `pnpm exec supabase status` mostra URL e chiavi locali. Dopo ogni migrazione: `db:reset`, `db:test`, `db:types`. La CI (`.github/workflows/ci.yml`) ripete su ogni PR typecheck, lint, test unitari, test pgTAP, e2e e controlla che `database.types.ts` sia aggiornato. La CLI agisce sul database locale salvo `--remote`: `pnpm exec supabase db push --remote` applica le migrazioni al progetto remoto e richiede la conferma esplicita dell'utente.
@@ -78,7 +78,7 @@ Struttura: `apps/web` (Next.js), `packages/domain`, `packages/data`, `packages/m
 - La repo è pubblica. Mai committare dati reali di amici, export personali, chiavi. I file personali vanno in `data/private/`.
 - Open Library: massimo 3 richieste al secondo con `User-Agent` identificato, niente download massivi via API.
 - Il dataset UCSD Book Graph è solo per uso accademico: non usarlo per il prodotto.
-- Il design system è `docs/design/DESIGN_SYSTEM.md` con i token di `packages/tokens/`: non inventare colori, font o stili fuori da lì. Dopo aver cambiato `tokens.json` lancia `pnpm tokens` e `pnpm test packages/tokens`. Le creature definitive arrivano con la D4: fino ad allora solo i segnaposto in `docs/design/assets/motivi/`.
+- Il design system è `docs/design/DESIGN_SYSTEM.md` con i token di `packages/tokens/`: non inventare colori, font o stili fuori da lì. Dopo aver cambiato `tokens.json` lancia `pnpm tokens` e `pnpm test packages/tokens`. I disegni in `apps/web/public/pixel/` li genera `tools/pixel_art/build.py`: non ritoccarli a mano.
 
 ## Come lavoriamo
 

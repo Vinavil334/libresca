@@ -134,7 +134,7 @@ export function BarcodeScanner({
           type="button"
           onClick={onClose}
           aria-label={t('close')}
-          className="inline-flex size-[2.75rem] items-center justify-center rounded-pill"
+          className="inline-flex size-[2.75rem] items-center justify-center"
         >
           <CloseIcon />
         </button>
@@ -150,7 +150,7 @@ export function BarcodeScanner({
         />
         {!failed && (
           <div className="pointer-events-none absolute inset-[0] flex items-center justify-center p-6">
-            <div className="aspect-[3/2] w-full max-w-[22rem] rounded-card border-(length:--border-ink) border-on-inverse" />
+            <div className="aspect-[3/2] w-full max-w-[22rem] border-4 border-on-inverse" />
           </div>
         )}
         {failed && (

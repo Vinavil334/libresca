@@ -7,10 +7,10 @@ type Variant = 'sheet' | 'ticket';
 const variants: Record<Variant, string> = {
   // Rises from the bottom on a phone; on wider screens it floats in the middle.
   sheet:
-    'mx-[0] mb-[0] mt-auto w-full max-w-none rounded-t-sheet border-(length:--border-ink) border-border bg-surface p-5 sm:m-auto sm:max-w-lg sm:rounded-sheet transition-transform duration-(--motion-gentle) ease-gentle starting:translate-y-full',
+    'mx-[0] mt-auto mb-[0] w-full max-w-none frame-panel p-2 transition-transform duration-(--motion-gentle) ease-gentle starting:translate-y-full sm:m-auto sm:max-w-lg',
   // A confirmation on the ticket: one entrance with `ease-pop` (DESIGN_SYSTEM.md, "Forme e movimento").
   ticket:
-    'm-auto w-[calc(100%-2rem)] max-w-[22rem] rounded-card border-(length:--border-ink) border-dashed border-border bg-ticket p-5 shadow-lift transition-[transform,opacity] duration-(--motion-slow) ease-pop starting:scale-75 starting:opacity-0',
+    'm-auto w-[calc(100%-2rem)] max-w-[22rem] on-paper frame-note p-3 transition-transform duration-(--motion-slow) ease-pop starting:-translate-y-8',
 };
 
 /**
@@ -66,7 +66,7 @@ export function Sheet({
           event.clientY <= box.bottom;
         if (!inside) dialog.close();
       }}
-      className={`max-h-[92dvh] overflow-y-auto text-text backdrop:bg-shadow/50 motion-reduce:transition-none ${variants[variant]}`}
+      className={`max-h-[92dvh] overflow-y-auto bg-transparent text-text backdrop:bg-shadow/70 motion-reduce:transition-none ${variants[variant]}`}
     >
       {children}
     </dialog>

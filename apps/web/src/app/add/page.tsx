@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { BackIcon } from '@/components/icons';
+import { BarePage } from '@/components/page-frame';
+import { SceneHeader } from '@/components/scene-header';
 
 import { AddBook } from './add-book';
 
@@ -15,16 +17,16 @@ export default async function AddPage({ searchParams }: { searchParams: Promise<
   const t = await getTranslations('add');
   const { scan, q } = await searchParams;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <header className="flex flex-col gap-2">
+    <BarePage>
+      <SceneHeader scene="add" title={t('title')} />
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-5 pb-8 sm:px-6">
         <Link href="/" className="inline-flex min-h-[2.75rem] items-center gap-1 self-start type-label text-link">
           <BackIcon />
           {t('back')}
         </Link>
-        <h1 className="type-display-xl text-text">{t('title')}</h1>
         <p className="type-body text-text-muted">{t('intro')}</p>
-      </header>
-      <AddBook startScanning={scan === '1'} initialQuery={q?.slice(0, 200)} />
-    </main>
+        <AddBook startScanning={scan === '1'} initialQuery={q?.slice(0, 200)} />
+      </main>
+    </BarePage>
   );
 }

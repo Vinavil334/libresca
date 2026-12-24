@@ -231,7 +231,7 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
             enterKeyHint="search"
             aria-invalid={failure === 'tooShort' || failure === 'invalidIsbn' || undefined}
             aria-describedby={failure ? 'search-failure' : undefined}
-            className="min-h-[3.25rem] w-full rounded-pill border-(length:--border-ink) border-border bg-surface-raised py-3 pr-4 pl-[3rem] type-body text-text placeholder:text-text-muted"
+            className="min-h-[3.25rem] w-full frame-field py-2 pr-2 pl-[2.75rem] type-body text-text placeholder:text-text-muted"
           />
         </div>
         <Button type="submit" disabled={loading}>

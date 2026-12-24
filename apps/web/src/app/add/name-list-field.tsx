@@ -60,7 +60,7 @@ export function NameListField({
             type="button"
             onClick={() => onChange(items.filter((other) => other.key !== item.key))}
             aria-label={removeLabel(item.name || itemLabel(index + 1))}
-            className="inline-flex size-[2.75rem] shrink-0 items-center justify-center rounded-pill text-text-muted hover:text-text"
+            className="inline-flex size-[2.75rem] shrink-0 items-center justify-center text-text-muted hover:text-text"
           >
             <CloseIcon />
           </button>

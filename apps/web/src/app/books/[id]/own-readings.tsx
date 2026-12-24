@@ -18,7 +18,7 @@ import { type FormEvent, useId, useState, useTransition } from 'react';
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/button';
 import { CloseIcon } from '@/components/icons';
-import { MousePlaceholder } from '@/components/mouse-placeholder';
+import { Creature } from '@/components/creature';
 import { MushroomRating, RatingInput } from '@/components/mushroom-rating';
 import { Sheet } from '@/components/sheet';
 import { StatusPill } from '@/components/status-pill';
@@ -55,7 +55,7 @@ interface SheetState {
   focusReview?: boolean;
 }
 
-const card = 'rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4';
+const card = 'ruled';
 
 /** The user's date, so "today" means the same day for them and for validation. */
 const today = () => localDate(new Date());
@@ -186,7 +186,7 @@ function ReadingSheet({
             type="button"
             onClick={onClose}
             aria-label={t('sheet.close')}
-            className="grid size-[2.75rem] shrink-0 place-items-center rounded-pill text-text"
+            className="grid size-[2.75rem] shrink-0 place-items-center text-text"
           >
             <CloseIcon />
           </button>
@@ -198,7 +198,7 @@ function ReadingSheet({
             {readingStatuses.map((status) => (
               <label
                 key={status}
-                className="flex min-h-[3rem] items-center gap-2 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-3 type-body text-text has-checked:bg-honey has-checked:text-on-honey"
+                className="flex min-h-[3rem] cursor-pointer items-center gap-2 frame-chip px-1 type-body text-text has-checked:frame-chip-on has-checked:text-on-honey"
               >
                 <input
                   type="radio"
@@ -377,7 +377,7 @@ function FinishedTicket({
     <Sheet variant="ticket" labelledBy={`${id}-heading`} onClose={onClose}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-2 text-center">
-          <MousePlaceholder className="w-[8rem]" />
+          <Creature name="reader" alive className="w-[6rem]" />
           <h2 id={`${id}-heading`} className="type-display-l text-text">
             {t('finished.title')}
           </h2>

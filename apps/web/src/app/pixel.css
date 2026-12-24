@@ -1,0 +1,269 @@
+/*
+ * The pixel art of the app (docs/design/DESIGN_SYSTEM.md). The images come from
+ * tools/pixel_art/build.py: one drawing pixel is always 2 CSS pixels, 3 in the wide scenes.
+ * Frames are border images drawn at 6 times their size, so a slice of 24 is 4 drawing pixels.
+ */
+
+:root {
+  --px: 2px;
+  --art-panel: url('/pixel/frame-panel-day.png');
+  --art-chip: url('/pixel/frame-chip-day.png');
+  --art-field: url('/pixel/frame-field-day.png');
+  --art-hedge: url('/pixel/hedge-day.png');
+  --art-ground: url('/pixel/ground-day.png');
+  --art-fringe: url('/pixel/fringe-day.png');
+  --scene-tana: url('/pixel/scene-tana-day.png');
+  --scene-bosco: url('/pixel/scene-bosco-day.png');
+  --scene-loans: url('/pixel/scene-loans-day.png');
+  --scene-lucciole: url('/pixel/scene-lucciole-day.png');
+  --scene-me: url('/pixel/scene-me-day.png');
+  --scene-shelves: url('/pixel/scene-shelves-day.png');
+  --scene-add: url('/pixel/scene-add-day.png');
+  --scene-gifts: url('/pixel/scene-gifts-day.png');
+  --scene-book: url('/pixel/scene-book-day.png');
+  --scene-micelio: url('/pixel/scene-micelio.png');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --art-panel: url('/pixel/frame-panel-night.png');
+    --art-chip: url('/pixel/frame-chip-night.png');
+    --art-field: url('/pixel/frame-field-night.png');
+    --art-hedge: url('/pixel/hedge-night.png');
+    --art-ground: url('/pixel/ground-night.png');
+    --art-fringe: url('/pixel/fringe-night.png');
+    --scene-tana: url('/pixel/scene-tana-night.png');
+    --scene-bosco: url('/pixel/scene-bosco-night.png');
+    --scene-loans: url('/pixel/scene-loans-night.png');
+    --scene-lucciole: url('/pixel/scene-lucciole-night.png');
+    --scene-me: url('/pixel/scene-me-night.png');
+    --scene-shelves: url('/pixel/scene-shelves-night.png');
+    --scene-add: url('/pixel/scene-add-night.png');
+    --scene-gifts: url('/pixel/scene-gifts-night.png');
+    --scene-book: url('/pixel/scene-book-night.png');
+  }
+}
+
+/* Paper keeps the day whatever the theme: so do the fields and the chips on it. */
+.on-paper {
+  --art-chip: url('/pixel/frame-chip-day.png');
+  --art-field: url('/pixel/frame-field-day.png');
+  color: var(--color-text);
+}
+
+/* --- frames --- */
+
+@utility frame-note {
+  border-style: solid;
+  border-width: calc(4 * var(--px)) calc(8 * var(--px));
+  border-image: url('/pixel/frame-note.png') 24 48 fill / calc(4 * var(--px)) calc(8 * var(--px)) round;
+  image-rendering: pixelated;
+}
+
+@utility frame-note-honey {
+  border-style: solid;
+  border-width: calc(4 * var(--px)) calc(8 * var(--px));
+  border-image: url('/pixel/frame-note-honey.png') 24 48 fill / calc(4 * var(--px)) calc(8 * var(--px)) round;
+  image-rendering: pixelated;
+}
+
+@utility frame-sign {
+  border-style: solid;
+  border-width: calc(4 * var(--px)) calc(6 * var(--px));
+  border-image: url('/pixel/frame-sign.png') 24 36 fill / calc(4 * var(--px)) calc(6 * var(--px)) round;
+  image-rendering: pixelated;
+}
+
+@utility frame-panel {
+  border: calc(5 * var(--px)) solid;
+  border-image: var(--art-panel) 30 / calc(5 * var(--px)) round;
+  background: var(--color-surface) padding-box;
+  image-rendering: pixelated;
+}
+
+@utility frame-chip {
+  border: calc(4 * var(--px)) solid;
+  border-image: var(--art-chip) 24 fill / calc(4 * var(--px)) stretch;
+}
+
+@utility frame-chip-on {
+  border: calc(4 * var(--px)) solid;
+  border-image: url('/pixel/frame-chip-on.png') 24 fill / calc(4 * var(--px)) stretch;
+}
+
+@utility frame-field {
+  border: calc(4 * var(--px)) solid;
+  border-image: var(--art-field) 24 fill / calc(4 * var(--px)) stretch;
+}
+
+@utility frame-button-primary {
+  border: calc(4 * var(--px)) solid;
+  border-image: url('/pixel/frame-button-primary.png') 24 fill / calc(4 * var(--px)) stretch;
+
+  &:active {
+    border-image-source: url('/pixel/frame-button-primary-down.png');
+  }
+}
+
+@utility frame-button-wood {
+  border: calc(4 * var(--px)) solid;
+  border-image: url('/pixel/frame-button-wood.png') 24 fill / calc(4 * var(--px)) stretch;
+
+  &:active {
+    border-image-source: url('/pixel/frame-button-wood-down.png');
+  }
+}
+
+/* A dotted line, two pixels on and two off, above a part of the page. */
+@utility ruled {
+  padding-top: var(--space-5);
+  background: repeating-linear-gradient(
+      to right,
+      var(--color-rule) 0 calc(2 * var(--px)),
+      transparent calc(2 * var(--px)) calc(4 * var(--px))
+    )
+    top / 100% var(--px) no-repeat;
+}
+
+/* A flat box with one pixel cut from each corner. */
+@utility cut-corners {
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    calc(100% - var(--px)) var(--px),
+    100% var(--px),
+    100% calc(100% - var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)),
+    calc(100% - var(--px)) 100%,
+    var(--px) 100%,
+    var(--px) calc(100% - var(--px)),
+    0 calc(100% - var(--px)),
+    0 var(--px),
+    var(--px) var(--px)
+  );
+}
+
+@utility wood {
+  background: var(--color-wood) url('/pixel/wood.png') 0 0 / 192px 128px;
+  image-rendering: pixelated;
+}
+
+/* The shelf the covers stand on: 7 pixels of wood and its shadow. */
+@utility plank {
+  height: calc(9 * var(--px));
+  background: url('/pixel/plank.png') 0 0 / 96px calc(9 * var(--px)) repeat-x;
+  image-rendering: pixelated;
+}
+
+/* --- scenes --- */
+
+@utility scene {
+  position: relative;
+  background-color: var(--color-night);
+  background-image: var(--scene), var(--art-ground), var(--art-hedge);
+  background-position:
+    right calc(4 * var(--px)) bottom 0,
+    left bottom,
+    left bottom calc(56 * var(--px));
+  background-repeat: no-repeat, repeat-x, repeat;
+  background-size:
+    calc(128 * var(--px)) auto,
+    calc(96 * var(--px)) auto,
+    calc(96 * var(--px)) auto;
+  image-rendering: pixelated;
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(5 * var(--px));
+    background: var(--art-fringe) 0 0 / calc(96 * var(--px)) auto repeat-x;
+    pointer-events: none;
+  }
+}
+
+@utility scene-soil {
+  position: relative;
+  background-color: var(--color-inverse);
+  background-image: var(--scene-micelio), url('/pixel/soil.png');
+  background-position:
+    right calc(4 * var(--px)) top 0,
+    left top;
+  background-repeat: no-repeat, repeat-x;
+  background-size:
+    calc(128 * var(--px)) auto,
+    calc(752 * var(--px)) auto;
+  image-rendering: pixelated;
+}
+
+/* The forest around the app on a wide screen. */
+@utility hedge {
+  background: var(--color-night) var(--art-hedge) 0 0 / 192px 192px;
+  image-rendering: pixelated;
+}
+
+/* On the top bar of a wide screen the names of the places take the size of a button. */
+@media (width >= 64rem) {
+  nav .type-nav {
+    font-size: 24px;
+    line-height: 24px;
+  }
+}
+
+/* --- creatures --- */
+
+/* Two frames of a sprite sheet: `--sprite` is the column, `--sprites` how many there are. */
+@utility creature {
+  display: block;
+  aspect-ratio: 1;
+  background-image: url('/pixel/creatures.png');
+  background-size: calc(var(--sprites) * 100%) 200%;
+  background-position: calc(var(--sprite) / (var(--sprites) - 1) * 100%) 0;
+  image-rendering: pixelated;
+}
+
+@utility creature-alive {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: creature-breathe 1.6s steps(1) infinite;
+  }
+}
+
+@keyframes creature-breathe {
+  50% {
+    background-position-y: 100%;
+  }
+}
+
+@utility emblem {
+  display: block;
+  aspect-ratio: 1;
+  background-image: url('/pixel/emblems.png');
+  background-size: 1000% 100%;
+  background-position: calc(var(--sprite) / 9 * 100%) 0;
+  image-rendering: pixelated;
+}
+
+@utility nav-art {
+  display: block;
+  width: 32px;
+  height: 32px;
+  background: url('/pixel/nav.png') calc(var(--sprite) * -32px) 0 / 128px 32px;
+  image-rendering: pixelated;
+}
+
+/* The mushroom of a rating: the width of the span shows its quarters. */
+@utility mushroom {
+  display: block;
+  height: 100%;
+  background: url('/pixel/mushroom.png') 0 0 / auto 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+@utility mushroom-blank {
+  display: block;
+  background: url('/pixel/mushroom-blank.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}

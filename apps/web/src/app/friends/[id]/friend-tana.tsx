@@ -29,7 +29,7 @@ export function FriendTana({ name, books }: { name: string; books: FriendTanaEnt
 
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex min-h-[3rem] items-center gap-2 rounded-pill border-(length:--border-ink) border-border bg-surface-raised px-4 text-text">
+      <label className="flex min-h-[3rem] items-center gap-2 frame-field px-2 text-text">
         <SearchIcon />
         <span className="sr-only">{t('search', { name })}</span>
         <input
@@ -47,7 +47,7 @@ export function FriendTana({ name, books }: { name: string; books: FriendTanaEnt
             type="button"
             aria-pressed={filters.includes(filter)}
             onClick={() => toggle(filter)}
-            className={`inline-flex min-h-[2.75rem] items-center rounded-pill border-(length:--border-ink) border-border px-4 type-label ${filters.includes(filter) ? 'bg-honey text-on-honey' : 'bg-surface-raised text-text'}`}
+            className={`inline-flex min-h-[2.75rem] items-center px-1 type-label ${filters.includes(filter) ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
           >
             {t(`filters.${filter}`)}
           </button>
@@ -57,13 +57,13 @@ export function FriendTana({ name, books }: { name: string; books: FriendTanaEnt
         {t('count', { count: shown.length })}
       </p>
       {shown.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col">
           {shown.map((book) => (
             <BookRow key={book.workId} book={book} note={book.youOwn ? t('youOwn') : null} from="friend_tana" />
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-start gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4">
+        <div className="flex flex-col items-start gap-3 ruled">
           <p className="type-body text-text">{t('noResults')}</p>
           <button
             type="button"

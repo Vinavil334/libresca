@@ -1,74 +1,90 @@
-# Design system: Sottobosco
+# Design system: Radura
 
-La direzione visiva scelta in D0 (direzione D, "Sottobosco"): una linoleografia a due lastre resa morbida. Contorni d'inchiostro, ombre piene spostate, angoli tondi, muschio, funghi e qualche creatura che abita la tana.
+La grafica di Libresca è pixel art, nello stile di [Funghesca](https://github.com/Vinavil334/funghesca), il gioco dello stesso autore: le due app raccontano lo stesso bosco. In testa a ogni pagina c'è un luogo disegnato, con il titolo su un cartello di legno; sotto c'è un foglio di carta, dove i libri si leggono bene. Sostituisce la direzione "Sottobosco" di D0 e D1; il perché è in [ADR-0011](../adr/0011-grafica-pixel-art.md).
 
-Questo file contiene le regole sintetiche. I valori stanno in [`packages/tokens/tokens.json`](../../packages/tokens/tokens.json), le icone e i motivi in [`assets/`](assets/). Il riferimento visivo completo, con componenti e anteprime dal vivo, è il design system "Libresca · Sottobosco" e la tela di D0 su Claude (privati, del proprietario della repo).
+Questo file contiene le regole. I valori stanno in [`packages/tokens/tokens.json`](../../packages/tokens/tokens.json), i disegni li genera [`tools/pixel_art/build.py`](../../tools/pixel_art/build.py), le classi che li usano sono in `apps/web/src/app/pixel.css`. Le cartelle in [`assets/`](assets/) sono della direzione precedente e restano come archivio.
 
 ## Regola d'oro
 
-**La fantasia sta nella cornice, le informazioni restano chiare.** Titoli, autori, date, voti e stati si leggono al primo sguardo, in Bricolage Grotesque e nei colori di testo. L'incanto vive in intestazioni a chioma, stati vuoti, conferme, lucciole e angoli.
+**La fantasia sta nella cornice, le informazioni restano chiare.** Titoli di libri, autori, date, voti e stati si leggono al primo sguardo, in Literata e sulla carta. Il disegno sta in testa alla pagina, nella barra, nei bottoni e nei momenti speciali.
+
+Per non sembrare un modello già visto:
+
+- niente schede arrotondate una dietro l'altra: le parti di una pagina si separano con un titolo e una riga a puntini (`ruled`);
+- la carta strappata è solo per un biglietto vero (prestito, spora, richiesta, conferma);
+- niente sfumature, vetri, aloni, ombre morbide o emoji;
+- un pixel del disegno vale sempre 2px (`--px`): non si mescolano grandezze diverse e non si ruota nulla.
 
 ## Token
 
-Usa solo token semantici: niente colori, font, raggi o ombre scritti a mano.
+Usa solo token semantici: niente colori, font o ombre scritti a mano.
 
 | Ruolo | Token |
 |---|---|
-| Fondo, schede | `--color-surface`, `--color-surface-raised` |
+| Fondo della pagina, incavi | `--color-surface`, `--color-surface-raised` |
 | Testo | `--color-text`, `--color-text-muted`, `--color-link` |
-| Contorno d'inchiostro | `--color-border` con `--border-ink` (2px); divisori `--color-rule` con `--border-rule` |
-| Azione principale | `--color-accent` con `--color-on-accent`: una per schermata, più Scansiona |
-| Chioma delle intestazioni | `--color-canopy` con `--color-on-canopy` |
-| In movimento, chiede attenzione | `--color-honey` con `--color-on-honey` (mai come testo) |
-| Biglietti (prestiti, spore) | `--color-ticket` con bordo `--border-dash` |
+| Contorno delle copertine e delle caselle | `--color-border` con `--border-ink`; righe a puntini `--color-rule` |
+| Accento | `--color-accent` con `--color-on-accent` |
+| Legno: cartelli, barra, bottoni secondari | `--color-wood` con `--color-on-wood` e `--color-on-wood-muted` |
+| Scelto, chiede una risposta | `--color-honey` con `--color-on-honey` (mai come testo) |
+| Carta dei biglietti | `--color-ticket` |
 | Perché di un consiglio | `--color-why` |
-| Selezione, prestito lungo | `--color-inverse` con `--color-on-inverse` |
-| Stati | `--color-success`, `--color-warning`, `--color-danger`, sempre con icona e parola |
+| Stati | `--color-success`, `--color-warning`, `--color-danger`, sempre con una parola |
 | Focus | outline 3px `--color-focus`, offset 2px |
-| Tipografia | `--font-display` (Fraunces), `--font-body` (Bricolage Grotesque), classi `.type-*` |
 | Spazi | `--space-1` … `--space-8` (4–32px) |
-| Raggi | `--radius-cover` 6, `--radius-card` 18, `--radius-square` 22, `--radius-sheet` 30, `--radius-pill` |
-| Ombre | `--shadow-card`, `--shadow-lift` (piene, mai sfumate), `--shadow-glow` (lucciole, solo notte) |
-| Movimento | `--motion-gentle` 220ms, `--motion-quick`, `--motion-slow`; curve `--ease-gentle`, `--ease-pop` |
+| Movimento | `--motion-gentle` 220ms; le curve vanno a scatti, come gli sprite |
 
-Temi: `giorno` (avena e muschio) e `notte` (prugna, muschio scuro, lucciole). Si sceglie con `data-theme` sulla radice; senza scelta segue il sistema. Ogni coppia testo/fondo è AA in entrambi i temi: lo verificano i test di `packages/tokens`.
+Temi: `giorno` (carta panna, prato al sole) e `notte` (prugna, lucciole e finestre accese). Seguono il sistema; `data-theme` sulla radice li forza per i colori. I biglietti restano di carta chiara anche di notte: la classe `on-paper` ci tiene dentro i colori del giorno. Ogni coppia testo/fondo è AA: lo verificano i test di `packages/tokens`.
 
 ## Tipografia
 
-- Fraunces solo per titoli di schermata (`display-xl`), titoli di libri (`display-l`, `title`, `title-s`), intestazioni di sezione in corsivo (`heading`) e note (`note`). Sempre con `font-variation-settings: 'SOFT' 100, 'WONK' 1` (lo fanno le classi `.type-*`).
-- Bricolage per tutto il resto: `body`, `body-strong`, `small`, `label`, `nav`; `stamp` in maiuscolo solo per timbri rari.
-- Entrambi da Google Fonts, licenza OFL. Due famiglie in tutto.
+- **Sottobosco**, il carattere pixel di Funghesca con gli accenti che mancavano: cartelli (`display-xl`), titoli di sezione (`heading`), bottoni (`button`), barra (`nav`). Solo a 16, 24 o 32px, e solo per parole dell'app: mai per testi lunghi.
+- **Literata**, fatto per leggere libri: titoli dei libri, persone, etichette, date, note e testi.
+- Sottobosco è MIT, Literata è OFL. Due famiglie in tutto.
 - I titoli lunghi vanno a capo, non si troncano. I layout reggono testi più lunghi del 30%.
 
-## Forme e movimento
+## Disegni
 
-- Contorno d'inchiostro 2px su schede, righe, bottoni, copertine, campi, avatar. Ombre piene spostate su ciò che si tocca; alla pressione rientrano.
-- Il bordo a smerlo chiude solo le intestazioni a chioma.
-- Target tattili di almeno 44×44px; bottoni principali 48–56px; testo dei campi 16px.
-- Movimento: `motion-gentle` con `ease-gentle`; `ease-pop` solo per creature e conferme. Con `prefers-reduced-motion` niente movimento. Solo trasformazioni, opacità e ombre: deve funzionare anche in un'app nativa.
+| Classe | Uso |
+|---|---|
+| `scene`, `scene-soil` | Il luogo in testa alla pagina: prato, oppure terra per il Micelio |
+| `frame-sign` | Cartello di legno con titolo e sottotitolo |
+| `frame-button-primary`, `frame-button-wood` | Bottone rosso (l'azione principale) e di legno |
+| `frame-chip`, `frame-chip-on` | Filtri e scelte; miele quando sono attivi |
+| `frame-field` | Campi di testo |
+| `frame-note`, `frame-note-honey` | Biglietto di carta strappata; miele se aspetta una risposta |
+| `frame-panel` | Cornice di corteccia: i fogli e, su schermo largo, la pagina intera |
+| `hedge` | La siepe intorno alla pagina su schermo largo |
+| `plank` | Ripiano sotto una fila di copertine nella griglia |
+| `ruled`, `cut-corners` | Riga a puntini, angoli a gradino |
 
-## Componenti di base
+Target tattili di almeno 44×44px; testo dei campi 16px. Con `prefers-reduced-motion` niente movimento.
 
-Definiti nel design system su Claude con anteprime e linee guida; nell'app si ricostruiscono come componenti sottili sugli stessi token.
+I luoghi: Tana (la casa fungo), Bosco (il falò), Micelio e spore (sottoterra), prestiti, lucciole, Tu, scaffali, aggiunta, regali e una striscia di prato per la scheda libro. Ognuno ha un giorno e una notte, tranne quello sottoterra.
+
+### Cambiare un disegno
+
+```sh
+uv run --with pillow --with fonttools --with brotli python tools/pixel_art/build.py
+```
+
+Lo script parte dagli sprite in `tools/pixel_art/sprites/`, copiati da Funghesca, e scrive scene, cornici, creature, icone dell'app e font. I file generati non si ritoccano a mano. Le cornici sono ingrandite di 6 volte perché nessun browser le sfochi; tutto il resto ha un pixel per pixel del disegno.
+
+## Componenti
 
 | Componente | Uso |
 |---|---|
-| Button | `primary` (uno per schermata), `secondary`, `quiet`; etichetta col verbo: "Aggiungi alla Tana" |
-| Chip | Filtri combinabili, `aria-pressed`, miele quando attivo |
-| Segmented | Due o tre viste esclusive: "Elenco / Griglia", "Scansiona / Cerca / A mano" |
-| StatusPill | `read`, `reading`, `loan`, `pantry`, `late`, `paused` ("Messo da parte"): forma + icona + parola |
-| MushroomRating | Voto da un quarto a cinque funghetti, riempiti per quarti, con testo per lettori di schermo |
-| BookCover | Copertina 2:3 con contorno; senza immagine, copertina generata stabile dal titolo |
-| BookRow | Riga della Tana: copertina, titolo, autore, uno stato, voto |
-| Card | Contenitore con intestazione in corsivo; `honey` solo per ciò che chiede risposta |
-| LoanTicket | Biglietto tratteggiato del prestito: "In viaggio da Luca · dal 2 ottobre" |
-| Avatar | Iniziale in un cerchio, lucciola per le novità; poi la creatura scelta |
-| CanopyHeader | Chioma con titolo, sottotitolo, smerlo e funghi; lucciole di notte |
-| SearchField | "Ce l'ho già? Cerca…", pillola 52px |
-| WhyBox | "Perché te lo consigliamo": 1–3 ragioni concrete |
-| NavBar | Tana, Bosco, Scansiona al centro, Micelio, Tu; finché il Bosco non esiste (F2) solo Tana, Scansiona e Tu; il Micelio compare con le spore (F2.6) |
+| `SceneHeader`, `SceneStrip` | Testa della pagina con il luogo e il cartello; striscia per la scheda libro |
+| `AppShell`, `BarePage`, `PageFrame` | Pagina con la barra, senza barra, e la cornice su schermo largo |
+| `Button` | `primary` (uno per blocco), `secondary` di legno, `quiet` come link; etichetta col verbo: "Aggiungi alla Tana" |
+| `StatusPill` | Stato con icona e parola: `read`, `reading`, `loan`, `pantry`, `late`, `paused` ("Messo da parte") |
+| `MushroomRating` | Voto da un quarto a cinque funghetti, con testo per i lettori di schermo |
+| `BookCover`, `BookRow` | Copertina 2:3; riga della Tana con un solo stato |
+| `Avatar` | La creatura di una persona, scelta dal nome e sempre la stessa |
+| `Creature` | Una creatura del bosco, ferma o viva (due fotogrammi) |
+| `NavBar` | Tana, Bosco, Scansiona al centro, Micelio, Tu: asse in basso sul telefono, in alto su schermo largo |
 
-Posseduto e letto restano sempre due blocchi separati (es. "Ce l'hai" e "Letto 2 volte" nella scheda libro). Le schermate che usano questi componenti sono descritte in [`SCHERMATE_TANA.md`](SCHERMATE_TANA.md) (Tana, scheda libro, aggiunta) e [`SCHERMATE_BOSCO.md`](SCHERMATE_BOSCO.md) (Bosco, prestiti, spore, Micelio, privacy).
+Posseduto e letto restano sempre due blocchi separati (es. "Ce l'hai" e "Letto 2 volte" nella scheda libro). La struttura delle schermate è in [`SCHERMATE_TANA.md`](SCHERMATE_TANA.md) e [`SCHERMATE_BOSCO.md`](SCHERMATE_BOSCO.md).
 
 ## Voce
 
@@ -96,23 +112,23 @@ Frasi della casa: "Ce l'ho già? Cerca…", "Non è ancora nella tua Tana", "Ce 
 
 ## Creature
 
+I nomi e l'ordine stanno in `packages/domain/src/creatures.ts` e devono coincidere con quelli di `build.py`.
+
 | Creatura | Ruolo |
 |---|---|
-| Topina bibliotecaria | Mascotte e guida: Tana, onboarding, stati vuoti, conferme |
-| Funghetti | Unità di voto e motivo delle chiome |
-| Lumaca | Prestiti lunghi, senza rimprovero |
+| I funghetti (14) | Gli amici: uno per persona, sempre lo stesso |
+| Funghetto che legge | Mascotte: stati vuoti |
+| Lumaca | Prestiti, senza rimprovero |
+| Lucciola | Notifiche |
 | Tarlo | Errori e 404 |
-| Lucciole | Notifiche e guida nel tema notte |
-| Spore | Consigli tra amici |
+| Talpa, scoiattolo, cincia, rana | Abitanti dei luoghi e degli stati vuoti |
 
-- Stile: linoleografia morbida, contorno in `--color-shadow`, campiture piatte nei colori del sistema, puntini bianchi come intagli. Forme da cerchi e mezze lune.
-- Una creatura per schermata al massimo; mai sopra titoli, dati o bottoni; mai dentro righe di libri o copertine vere.
-- Originali e riservate (`ASSETS_LICENSE.md`). `assets/motivi/topina-provvisoria.svg` è solo un segnaposto per il tono: la mascotte definitiva arriva con la D4.
+Mai sopra titoli, dati o bottoni; mai sopra copertine vere.
 
 ## Icone
 
-Tratto 2px, griglia 24px, terminali tondi, in [`assets/icons/`](assets/icons/). Nei file l'inchiostro è `#2d2433`; nell'app si usano inline con `stroke="currentColor"`. Ogni icona di stato va con la sua parola; le icone senza testo hanno un `aria-label`.
+Icone pixel in `components/icons.tsx`, in `currentColor`. Ogni icona di stato va con la sua parola; le icone senza testo hanno un `aria-label`.
 
 ## Copertine
 
-Le copertine vere si mostrano intere, con contorno e `--radius-cover`, senza filtri. Senza immagine, o quando l'immagine non si carica, si usa la copertina generata: fondo in uno dei colori `canopy`, `honey`, `inverse`, `accent` scelto dal titolo, cappello di fungo al centro (miele sul fondo `accent`), terra in ombra in basso, titolo in Fraunces (`type-cover`) e, da 80 px di larghezza, l'autore in maiuscolo (`type-cover-author`). I due stili scalano con la larghezza della copertina, che è un container.
+Le copertine vere si mostrano intere, con un contorno e senza filtri. Senza immagine, o quando non si carica, il libro è rilegato in tela: colore (`coverTone`) e oggetto stampato (`coverEmblem`) dipendono dal titolo e non cambiano mai. Da 80px di larghezza c'è un'etichetta di carta con titolo e autore, che scalano con la copertina.

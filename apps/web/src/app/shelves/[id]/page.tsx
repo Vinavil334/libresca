@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { BackIcon } from '@/components/icons';
 import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
@@ -38,7 +38,7 @@ export default async function ShelfPage({ params }: Props) {
 
   return (
     <AppShell>
-      <CanopyHeader title={shelf.name} subtitle={t('shelfSubtitle', { count: held.length })} />
+      <SceneHeader scene="shelves" title={shelf.name} subtitle={t('shelfSubtitle', { count: held.length })} />
       <main className="flex flex-1 flex-col">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6">
           <Link href="/shelves" className="inline-flex min-h-[2.75rem] items-center gap-1 type-label text-link">

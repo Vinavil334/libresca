@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { AppShell } from '@/components/app-shell';
 import { Avatar } from '@/components/avatar';
 import { buttonClasses } from '@/components/button';
-import { CanopyHeader } from '@/components/canopy-header';
+import { SceneHeader } from '@/components/scene-header';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 import { MarkSeen } from './mark-seen';
@@ -40,8 +40,8 @@ export default async function NotificationsPage() {
   if (!notifications) {
     return (
       <AppShell>
-        <CanopyHeader title={t('title')} />
-        <main className="mx-auto w-full max-w-xl px-4 pb-8 sm:px-6">
+        <SceneHeader scene="lucciole" title={t('title')} />
+        <main className="mx-auto w-full max-w-xl px-4 pt-6 pb-8 sm:px-6">
           <p role="alert" className="type-body text-danger">
             {t('error')}
           </p>
@@ -54,8 +54,8 @@ export default async function NotificationsPage() {
 
   return (
     <AppShell>
-      <CanopyHeader title={t('title')} subtitle={t('subtitle', { count: fresh.length })} />
-      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pb-8 sm:px-6">
+      <SceneHeader scene="lucciole" title={t('title')} subtitle={t('subtitle', { count: fresh.length })} />
+      <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
         {notifications.length === 0 && <p className="type-body text-text">{t('empty')}</p>}
         {fresh.length > 0 && (
           <section aria-labelledby="fresh-heading" className="flex flex-col gap-3">
@@ -66,16 +66,10 @@ export default async function NotificationsPage() {
               {fresh.map((item) => {
                 const target = notificationTarget(item);
                 return (
-                  <li
-                    key={item.id}
-                    className="flex items-center gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-3 text-text shadow-card"
-                  >
+                  <li key={item.id} className="flex items-center gap-3 ruled text-text">
                     <span className="relative">
                       <Avatar name={item.actor_name ?? item.borrower_name ?? '?'} />
-                      <span
-                        aria-hidden
-                        className="absolute -top-[0.125rem] -right-[0.125rem] size-[0.75rem] rounded-pill border-(length:--border-ink) border-border bg-honey"
-                      />
+                      <span aria-hidden className="absolute -top-1 -right-1 size-3 border-2 border-border bg-honey" />
                     </span>
                     <div className="flex min-w-[0] flex-1 flex-col gap-1">
                       <p className="type-body wrap-break-word">{text(item)}</p>
@@ -101,7 +95,7 @@ export default async function NotificationsPage() {
             <h2 id="earlier-heading" className="type-heading text-text">
               {t('earlier')}
             </h2>
-            <ul className="flex flex-col divide-y divide-border">
+            <ul className="flex flex-col divide-y-2 divide-dotted divide-rule">
               {earlier.map((item) => (
                 <li key={item.id} className="py-3">
                   <Link href={notificationTarget(item).href} className="flex flex-col gap-1 text-text">

@@ -20,9 +20,9 @@ test('the sign-in page speaks Italian and uses the design tokens', async ({ page
   });
   expect(background).toBe(surface);
 
-  // Titles use the self-hosted Fraunces.
+  // Titles use the self-hosted pixel font of the signs.
   const titleFont = await page.getByRole('heading', { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(titleFont).toContain('Fraunces');
+  expect(titleFont).toMatch(/^"?fontDisplay/);
 });
 
 test('the sign-in page never scrolls sideways', async ({ page }) => {

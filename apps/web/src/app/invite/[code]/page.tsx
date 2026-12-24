@@ -4,8 +4,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { Button, ButtonLink } from '@/components/button';
-import { CanopyHeader } from '@/components/canopy-header';
-import { MousePlaceholder } from '@/components/mouse-placeholder';
+import { SceneHeader } from '@/components/scene-header';
+import { BarePage } from '@/components/page-frame';
 import { signInWithGoogle } from '@/lib/auth-actions';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
@@ -31,13 +31,12 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   const state = preview?.state ?? 'unknown';
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <CanopyHeader title={t('title')} subtitle={t('subtitle')} />
+    <BarePage>
+      <SceneHeader scene="bosco" title={t('title')} subtitle={t('subtitle')} />
       <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
-        <MousePlaceholder className="w-[8rem] self-center" />
         {state === 'valid' && preview?.inviterName && preview.expiresAt ? (
           <>
-            <section className="flex flex-col gap-3 rounded-card border-(length:--border-ink) border-dashed border-border bg-ticket p-4">
+            <section className="flex flex-col gap-3 on-paper frame-note p-3">
               <h2 className="type-title text-text">{t('ticket', { name: preview.inviterName })}</h2>
               <p className="type-body text-text">{t('about')}</p>
               <p className="type-body-strong text-text">{t('friends', { name: preview.inviterName })}</p>
@@ -68,6 +67,6 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
           </>
         )}
       </main>
-    </div>
+    </BarePage>
   );
 }

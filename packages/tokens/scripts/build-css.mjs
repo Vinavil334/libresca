@@ -19,7 +19,8 @@ const STATIC_FAMILIES = ['spacing', 'radius', 'border', 'duration', 'easing'];
 /** Families whose values may differ per theme. */
 const THEMED_FAMILIES = ['color', 'shadow'];
 
-const DISPLAY_AXES = "'SOFT' 100, 'WONK' 1";
+/** Marks notes and tickets, which keep the colours of the first theme whatever the page does. */
+const PAPER_CLASS = 'on-paper';
 
 export function resolveValue(value) {
   const alias = /^\{([A-Za-z0-9][A-Za-z0-9_.-]*)\}$/.exec(value);
@@ -51,7 +52,8 @@ export function buildCss(tokens) {
     `/* ${tokens.name} — generated from tokens.json by packages/tokens/scripts/build-css.mjs. Do not edit by hand. */`,
   );
   out.push('');
-  out.push(`:root, [data-theme="${first}"] {`);
+  // Paper stays light at night: inside `.on-paper` the first theme always applies.
+  out.push(`:root, [data-theme="${first}"], .${PAPER_CLASS} {`);
   out.push(...declarations(themed, first, first));
   out.push('}');
 
@@ -88,7 +90,6 @@ export function buildCss(tokens) {
       for (const prop of ['fontSize', 'lineHeight', 'fontWeight', 'letterSpacing', 'fontStyle']) {
         if (style[prop] !== undefined) out.push(`  ${kebab(prop)}: ${style[prop]};`);
       }
-      if (family === 'display') out.push(`  font-variation-settings: ${DISPLAY_AXES};`);
       out.push('}');
     }
   }

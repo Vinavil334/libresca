@@ -17,6 +17,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { BookCover } from '@/components/book-cover';
 import { BookRow, type TanaEntry } from '@/components/book-row';
 import { ButtonLink, buttonClasses } from '@/components/button';
+import { Creature } from '@/components/creature';
 import { SearchIcon } from '@/components/icons';
 import { RatingNumber } from '@/components/mushroom-rating';
 import { StatusPill } from '@/components/status-pill';
@@ -62,7 +63,7 @@ function Chip({
       type="button"
       aria-pressed={pressed}
       onClick={onToggle}
-      className={`inline-flex min-h-[2.75rem] items-center gap-2 rounded-pill border-(length:--border-ink) border-border px-4 type-label ${pressed ? 'bg-honey text-on-honey' : 'bg-surface-raised text-text'}`}
+      className={`inline-flex min-h-[2.75rem] items-center gap-2 px-1 type-label ${pressed ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
     >
       {label}
       <span className="hidden type-small lg:inline">{count}</span>
@@ -74,18 +75,14 @@ function Chip({
 function Segmented({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   const t = useTranslations('tana.view');
   return (
-    <div
-      role="group"
-      aria-label={t('label')}
-      className="inline-flex rounded-pill border-(length:--border-ink) border-border bg-surface-raised p-1"
-    >
+    <div role="group" aria-label={t('label')} className="inline-flex">
       {(['list', 'grid'] as const).map((value) => (
         <button
           key={value}
           type="button"
           aria-pressed={view === value}
           onClick={() => onChange(value)}
-          className={`min-h-[2.5rem] rounded-pill px-4 type-label ${view === value ? 'bg-inverse text-on-inverse' : 'text-text'}`}
+          className={`min-h-[2.5rem] px-2 type-label ${view === value ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
         >
           {t(value)}
         </button>
@@ -94,13 +91,15 @@ function Segmented({ view, onChange }: { view: View; onChange: (view: View) => v
   );
 }
 
-/** A cover in the grid: title and author below, the status on desktop. */
+/** A cover standing on its shelf: title and author below, the status on desktop. */
 function BookTile({ book }: { book: TanaEntry }) {
   const format = useFormatter();
   return (
     <li>
-      <Link href={`/books/${book.workId}`} className="flex flex-col gap-2 rounded-card">
+      <Link href={`/books/${book.workId}`} className="flex flex-col gap-2">
         <BookCover title={book.title} author={book.authors[0]} url={book.coverUrl} size="fill" />
+        {/* Each tile holds its piece of the shelf, wide enough to join the next one. */}
+        <span aria-hidden className="-mx-[0.375rem] -mt-2 plank lg:-mx-[0.625rem]" />
         <span className="flex flex-col">
           <span className="type-title-s line-clamp-3 wrap-break-word text-text">{book.title}</span>
           {book.authors.length > 0 && (
@@ -182,7 +181,7 @@ export function Tana({
             placeholder={t('search')}
             autoComplete="off"
             enterKeyHint="search"
-            className="min-h-[3.25rem] w-full rounded-pill border-(length:--border-ink) border-border bg-surface-raised py-3 pr-4 pl-[3rem] type-body text-text placeholder:text-text-muted"
+            className="min-h-[3.25rem] w-full frame-field py-2 pr-2 pl-[2.75rem] type-body text-text placeholder:text-text-muted"
           />
         </div>
         <div role="group" aria-labelledby="tana-reading-filters" className="flex flex-col gap-2">
@@ -244,7 +243,7 @@ export function Tana({
                 </li>
               ))}
             </ul>
-            <Link href="/shelves" className="type-label text-link underline underline-offset-4">
+            <Link href="/shelves" className="type-label text-link underline decoration-2 underline-offset-4">
               {t('allShelves')}
             </Link>
           </nav>
@@ -257,7 +256,7 @@ export function Tana({
             <h2 id="tana-reading-now" className="type-heading text-text">
               {t('readingNow')}
             </h2>
-            <ul className="grid gap-3 lg:grid-cols-2">
+            <ul className="grid gap-x-6 lg:grid-cols-2">
               {readingNow.map((book) => (
                 <BookRow key={book.workId} book={book} />
               ))}
@@ -286,7 +285,7 @@ export function Tana({
                 id="tana-order"
                 value={order}
                 onChange={(event) => setOrder(event.target.value as TanaOrder)}
-                className="min-h-[2.75rem] rounded-pill border-(length:--border-ink) border-border bg-surface-raised px-4 type-label text-text"
+                className="min-h-[2.75rem] frame-chip px-1 type-label text-text"
               >
                 {tanaOrders.map((value) => (
                   <option key={value} value={value}>
@@ -304,13 +303,13 @@ export function Tana({
 
           {shown.length > 0 ? (
             view === 'list' ? (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col">
                 {shown.map((book) => (
                   <BookRow key={book.workId} book={book} />
                 ))}
               </ul>
             ) : (
-              <ul className="grid grid-cols-3 gap-x-3 gap-y-5 lg:grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] lg:gap-x-5">
+              <ul className="grid grid-cols-3 gap-x-3 gap-y-6 lg:grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] lg:gap-x-5">
                 {shown.map((book) => (
                   <BookTile key={book.workId} book={book} />
                 ))}
@@ -351,7 +350,8 @@ function NoResults({
   const title = t('title', { filter }) + (query ? t('query', { query }) : '');
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border-(length:--border-ink) border-border bg-surface-raised p-4">
+    <div className="flex flex-col gap-3 ruled">
+      <Creature name="mole" className="w-[4.5rem]" />
       <p className="type-title text-text">{title}</p>
       <p className="type-body text-text-muted">{only === 'read' ? t('textRead') : t('text')}</p>
       <div className="flex flex-wrap gap-3">

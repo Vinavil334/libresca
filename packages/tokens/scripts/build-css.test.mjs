@@ -69,19 +69,18 @@ test('aliases become CSS variables', () => {
 
 test('the notte theme overrides colors and follows prefers-color-scheme', () => {
   const css = buildCss(tokens);
-  assert.match(css, /\[data-theme="notte"\] \{[^}]*--color-surface: #211a26;/);
+  assert.match(css, /\[data-theme="notte"\] \{[^}]*--color-surface: #2d2433;/);
   assert.match(css, /@media \(prefers-color-scheme: dark\)/);
 });
 
-test('display styles carry the soft Fraunces axes', () => {
-  assert.match(buildCss(tokens), /\.type-display-xl \{[^}]*font-variation-settings: 'SOFT' 100, 'WONK' 1;/);
+test('paper keeps the day colours at night', () => {
+  assert.match(buildCss(tokens), /:root, \[data-theme="giorno"\], \.on-paper \{/);
 });
 
 test('text pairs meet WCAG AA in both themes', () => {
   const pairs = [
     ['color-text', 'color-surface'],
     ['color-text', 'color-surface-raised'],
-    ['color-text', 'color-ticket'],
     ['color-text', 'color-why'],
     ['color-text', 'color-canopy-soft'],
     ['color-text-muted', 'color-surface'],
@@ -92,6 +91,8 @@ test('text pairs meet WCAG AA in both themes', () => {
     ['color-on-canopy', 'color-canopy'],
     ['color-on-honey', 'color-honey'],
     ['color-on-inverse', 'color-inverse'],
+    ['color-on-wood', 'color-wood'],
+    ['color-on-wood-muted', 'color-wood'],
     ['color-success', 'color-surface'],
     ['color-success', 'color-surface-raised'],
     ['color-success', 'color-why'],
@@ -104,6 +105,13 @@ test('text pairs meet WCAG AA in both themes', () => {
       const ratio = contrast(hex(fg, theme), hex(bg, theme));
       assert.ok(ratio >= 4.5, `${fg} on ${bg} in ${theme}: ${ratio.toFixed(2)}`);
     }
+  }
+});
+
+test('paper notes meet WCAG AA with the day colours they always use', () => {
+  for (const name of ['color-text', 'color-text-muted', 'color-link', 'color-danger']) {
+    const ratio = contrast(hex(name, 'giorno'), hex('color-ticket', 'giorno'));
+    assert.ok(ratio >= 4.5, `${name}: ${ratio.toFixed(2)}`);
   }
 });
 

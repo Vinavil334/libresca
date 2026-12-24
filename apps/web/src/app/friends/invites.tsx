@@ -34,10 +34,7 @@ export function Invites({ invites }: { invites: Invite[] }) {
   }
 
   return (
-    <section
-      aria-labelledby="invites-heading"
-      className="flex flex-col gap-3 rounded-card border-(length:--border-ink) border-dashed border-border bg-ticket p-4"
-    >
+    <section aria-labelledby="invites-heading" className="flex flex-col gap-3 on-paper frame-note p-3">
       <h2 id="invites-heading" className="type-heading text-text">
         {t('heading')}
       </h2>
@@ -65,7 +62,7 @@ export function Invites({ invites }: { invites: Invite[] }) {
           <h3 className="type-label text-text">{t('open')}</h3>
           <ul className="flex flex-col gap-3">
             {invites.map((invite) => (
-              <li key={invite.code} className="flex flex-col gap-2 rounded-card bg-surface-raised p-3">
+              <li key={invite.code} className="flex flex-col gap-2 cut-corners bg-surface-raised p-3">
                 <code className="type-small break-all text-text">{invitePath(invite.code)}</code>
                 <span className="type-small text-text-muted">{t('until', { date: new Date(invite.expires_at) })}</span>
                 <div className="flex flex-wrap items-center gap-3">
