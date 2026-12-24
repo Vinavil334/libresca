@@ -234,8 +234,11 @@ def main() -> None:
         return query("select pg_database_size(current_database())")[0][0] / 1024 / 1024
 
     if args.by == "author":
-        books = json.dumps(wikidata.books_by_italian_authors())
-        works = [row[0] for row in query("select private.missing_works(cast(:e as jsonb))", e=books)][: args.works]
+        works = []
+        # A few at a time: all together they run into the database's statement timeout.
+        for books in itertools.batched(wikidata.books_by_italian_authors(), 50):
+            works += [row[0] for row in query("select private.missing_works(cast(:e as jsonb))", e=json.dumps(books))]
+        works = works[: args.works]
     elif args.by == "title":
         titles = json.dumps(wikidata.italian_titles())
         works = query("select * from private.works_with_italian_title(cast(:e as jsonb), :n)", e=titles, n=args.works)
