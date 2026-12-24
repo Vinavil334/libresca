@@ -1,0 +1,39 @@
+name: Italian editions
+
+# Adds the Italian editions that the famous books of the starter catalog lack, from SBN (F1.15,
+# ADR-0010). By hand only: Actions › Italian editions › Run workflow. It asks one request a
+# second, so 5,000 books take two or three hours; it saves as it goes, and running it again goes
+# on with the next ones.
+#
+# Needs the secret SUPABASE_DB_URL (docs/ARCHITECTURE.md) and the migrations already applied.
+# The logs are public: counts only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      works:
+        description: How many books to ask about, best known first
+        type: number
+        default: 5000
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-seed
+  cancel-in-progress: false
+
+jobs:
+  italian:
+    name: Find the Italian editions
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      WORKS: ${{ inputs.works }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - working-directory: ml
+        run: uv run --frozen --no-dev python ../tools/catalog_seed/italian.py --works "$WORKS"

@@ -33,7 +33,7 @@ test.describe('adding a book', () => {
     const word = token();
     const { client } = await signInClient(account);
     const { data } = await client.rpc('create_edition', {
-      entry: { work: { title: `Il bosco ${word}`, authors: [{ name: 'Ada Muskio' }] }, edition: {} },
+      entry: { work: { title: `Il bosco ${word}`, authors: [{ name: 'Ada Muskio' }] }, edition: { language: 'it' } },
     });
     workIds.push((data as { work_id: string }).work_id);
     const asked: string[] = [];
@@ -61,6 +61,23 @@ test.describe('adding a book', () => {
     await page.getByRole('button', { name: 'Cerca', exact: true }).click();
     await expect(page.getByText("Non l'abbiamo trovato da nessuna parte", { exact: false })).toBeVisible();
     expect(asked).toHaveLength(4);
+  });
+
+  test('a book the catalog has only in another language says so, and the sources are asked', async ({ page }) => {
+    const word = token();
+    const { client } = await signInClient(account);
+    const { data } = await client.rpc('create_edition', {
+      entry: { work: { title: `The Wood ${word}`, authors: [{ name: 'Ada Muskio' }] }, edition: { language: 'en' } },
+    });
+    workIds.push((data as { work_id: string }).work_id);
+
+    await page.goto('/add');
+    await page.getByRole('searchbox', { name: 'Titolo, autore o ISBN' }).fill(`wood ${word}`);
+    await page.getByRole('button', { name: 'Cerca', exact: true }).click();
+    const book = page.getByRole('link', { name: `The Wood ${word}` });
+    await expect(book).toContainText("Per ora solo in un'altra lingua");
+    await expect(page.getByText('Una fonte non risponde')).toBeVisible();
+    await expect(book).toBeVisible();
   });
 
   test('an unknown ISBN opens the card with the code, and saving shows the book', async ({ page }) => {

@@ -102,6 +102,26 @@ describe('parseGoogleBooksSearch', () => {
 });
 
 describe('mergeSearchResults', () => {
+  it("puts the edition in the reader's language before the original, within reason", () => {
+    const volume = (editionId: string, title: string, language: string) => ({
+      title,
+      authors: ['Ada Muskio'],
+      edition: { source: 'googlebooks' as const, editionId, title, language },
+    });
+    const found = mergeSearchResults(
+      [],
+      [
+        volume('a', 'The Mushroom Wood', 'en'),
+        volume('b', 'Zorfo', 'en'),
+        volume('c', 'Zorfo', 'it'),
+        ...[1, 2, 3, 4].map((n) => volume(`x${n}`, `Other ${n}`, 'en')),
+        volume('d', 'Una guida qualunque', 'it'),
+      ],
+    );
+    expect(found.slice(0, 3).map((hit) => hit.title)).toEqual(['Zorfo', 'The Mushroom Wood', 'Una guida qualunque']);
+    expect(found[0]?.editions.map((edition) => edition.editionId)).toEqual(['c', 'b']);
+  });
+
   const merged = () =>
     mergeSearchResults(parseOpenLibrarySearch(openLibrarySearch), parseGoogleBooksSearch(googleBooksSearch));
 
@@ -115,10 +135,11 @@ describe('mergeSearchResults', () => {
     const results = merged();
     expect(results.map((hit) => hit.key)).toEqual([
       'openlibrary:OL15W',
-      'openlibrary:OL99W',
+      // In the reader's language, so before a work whose language nobody knows.
       'googlebooks:vol_Spora-1',
+      'openlibrary:OL99W',
     ]);
-    const spore = results[2];
+    const spore = results[1];
     expect(spore?.openLibraryWorkId).toBeUndefined();
     expect(spore?.editions.map((edition) => edition.editionId)).toEqual(['vol_Spora-1', 'vol_Spora-2']);
     expect(spore?.isbns).toEqual([searchIsbnGoogleOnly]);
@@ -156,15 +177,71 @@ describe('searchBooks', () => {
     });
     const result = await searchBooks('la topina', { http, googleBooksKey: 'k', quotaUser: 'u1' });
     expect(asked).toHaveLength(2);
-    expect(result.sources).toEqual({ openlibrary: 'found', googlebooks: 'found' });
+    expect(result.sources).toEqual({ openlibrary: 'found', googlebooks: 'found', sbn: 'skipped' });
     expect(result.hits).toHaveLength(3);
+  });
+
+  it('adds the Italian edition only SBN knows, when asked, before the original', async () => {
+    const { http, asked } = fakeHttp({
+      'https://opac.sbn.it/opacmobilegw/search.json?any=': ok({
+        briefRecords: [
+          {
+            codiceIdentificativo: 'IT\\ICCU\\XXX\\1',
+            isbn: '9780140449136',
+            autorePrincipale: 'Muskio, Ada',
+            titolo: 'Zorfo : a novel / Ada Muskio',
+            pubblicazione: 'London : Spore, 2024',
+            tipo: 'Testo a stampa',
+          },
+          {
+            codiceIdentificativo: 'IT\\ICCU\\XXX\\2',
+            isbn: '88-06-03132-5',
+            titolo: "L' ombra di Zorfo / Ada Muskio",
+            pubblicazione: 'Torino : Muffa, 2020',
+            tipo: 'Testo a stampa',
+          },
+          {
+            codiceIdentificativo: 'IT\\ICCU\\XXX\\3',
+            isbn: '978-88-04-59889-3',
+            autorePrincipale: 'Muskio, Ada',
+            titolo: "Zorfo / Ada Muskio ; traduzione dall'inglese di Pia Porcino",
+            pubblicazione: 'Vicenza : Micelio, 2025',
+            tipo: 'Testo a stampa',
+          },
+        ],
+        facetRecords: [
+          {
+            facetName: 'lingua',
+            facetValues: [
+              ['italiano', 'ita', '1'],
+              ['inglese', 'eng', '2'],
+            ],
+          },
+        ],
+      }),
+    });
+    const result = await searchBooks('zorfo', { http, askSbn: true });
+    expect(asked).toHaveLength(2);
+    expect(result.sources.sbn).toBe('found');
+    expect(result.hits.map((hit) => [hit.title, hit.authors, hit.editions[0]?.language])).toEqual([
+      ['Zorfo', ['Ada Muskio'], 'it'],
+      ["L'ombra di Zorfo", ['Ada Muskio'], undefined],
+    ]);
+    expect(result.hits[0]?.editions[0]).toMatchObject({
+      isbn13: searchIsbnB,
+      publisher: 'Micelio',
+      publishedYear: 2025,
+    });
   });
 
   it('skips Google Books without a key and survives a failing source', async () => {
     const { http, asked } = fakeHttp({});
     const result = await searchBooks('la topina', { http });
     expect(asked).toHaveLength(1);
-    expect(result).toEqual({ sources: { openlibrary: 'unavailable', googlebooks: 'skipped' }, hits: [] });
+    expect(result).toEqual({
+      sources: { openlibrary: 'unavailable', googlebooks: 'skipped', sbn: 'skipped' },
+      hits: [],
+    });
   });
 
   it('reports a source that answered with nothing', async () => {
@@ -173,7 +250,7 @@ describe('searchBooks', () => {
       'https://www.googleapis.com/books/v1/volumes': ok({ totalItems: 0 }),
     });
     const result = await searchBooks('zzz', { http, googleBooksKey: 'k' });
-    expect(result.sources).toEqual({ openlibrary: 'not_found', googlebooks: 'not_found' });
+    expect(result.sources).toEqual({ openlibrary: 'not_found', googlebooks: 'not_found', sbn: 'skipped' });
   });
 });
 
@@ -193,7 +270,7 @@ describe('matchCatalog', () => {
     expect(byWork[0]?.catalogMatch).toEqual({ workId: 'w1', basis: 'identifier' });
 
     const byIsbn = matchCatalog(hits(), [], { openLibraryWorks: {}, isbns: { [searchIsbnGoogleOnly]: 'w2' } });
-    expect(byIsbn[2]?.catalogMatch).toEqual({ workId: 'w2', basis: 'identifier' });
+    expect(byIsbn[1]?.catalogMatch).toEqual({ workId: 'w2', basis: 'identifier' });
   });
 
   it('suggests a work with the same title and an author in common, accents and case aside', () => {
@@ -202,8 +279,8 @@ describe('matchCatalog', () => {
       { id: 'w4', title: 'Il funghetto è nel bosco', authorNames: ['Altra Persona'] },
     ];
     const results = matchCatalog(hits(), catalog, none);
-    expect(results[2]?.catalogMatch).toEqual({ workId: 'w3', basis: 'title_author' });
-    expect(results[1]?.catalogMatch).toBeUndefined();
+    expect(results[1]?.catalogMatch).toEqual({ workId: 'w3', basis: 'title_author' });
+    expect(results[2]?.catalogMatch).toBeUndefined();
   });
 
   it('drops the ISBN lists from what goes to the client', () => {

@@ -56,6 +56,8 @@ Il catalogo è leggibile solo dagli account attivi. Nessuno lo scrive direttamen
 
 `private.seed_catalog(entries)` aggiunge i libri del catalogo di partenza (F1.14) e non è raggiungibile dall'API. Salta le opere già presenti per ID di Open Library, per ISBN o per titolo e autore: quello che hanno aggiunto le persone vince sempre.
 
+`private.add_italian_editions(entries)` aggiunge le edizioni italiane trovate in SBN alle opere del catalogo di partenza (F1.15), non raggiungibile dall'API: l'opera prende il titolo italiano, salvo che una persona l'abbia corretto o aggiunto. `private.italian_edition_checks` ricorda quando un'opera è stata cercata, e `private.works_without_italian_edition(n)` elenca le prossime.
+
 ## Dati personali
 
 | Tabella | Colonne principali | Note |
