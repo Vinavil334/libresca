@@ -2,7 +2,7 @@
 -- All books and people are invented.
 begin;
 
-select plan(20);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'ada@example.com'),
@@ -26,7 +26,8 @@ create temporary table batch as select '[
      {"ol": "OL900000002M", "title": "The Wood of Zorfo", "isbn13": "9780306406157", "language": "en"}]},
   {"ol": "OL900000002W", "title": "Zorfo", "popularity": 5,
    "authors": [{"ol": "OL900000001A", "name": "Luca Lykene", "sort_name": "Lykene, Luca", "alternate_names": []}],
-   "editions": [{"ol": "OL900000003M", "title": "Zorfo", "isbn13": "9780140449136"}]},
+   "editions": [{"ol": "OL900000003M", "title": "Zorfo", "isbn13": "9780140449136"},
+                {"ol": "OL900000007M", "title": "Zorfo bis", "isbn13": "9780140449136"}]},
   {"ol": "OL900000003W", "title": "Ritorno da Zorfo", "popularity": 900,
    "authors": [{"ol": "OL900000002A", "name": "Marta Felce", "sort_name": "Felce, Marta", "alternate_names": []}],
    "editions": [{"ol": "OL900000004M", "title": "Ritorno da Zorfo", "isbn13": "9791200000000"}]},
@@ -78,6 +79,9 @@ select is(
   (select title from public.works where id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'La tàna di Zorfo',
   'what a person added is not touched'
 );
+select is(
+  (select count(*) from public.editions where isbn13 = '9780140449136'), 1::bigint, 'an ISBN listed twice is added once'
+);
 select ok(
   not has_function_privilege('authenticated', 'private.seed_catalog(jsonb)', 'execute')
   and not has_function_privilege('service_role', 'private.seed_catalog(jsonb)', 'execute'),
@@ -109,6 +113,10 @@ select results_eq(
 select results_eq(
   $$ select title from public.search_works('ritorno da zofro') $$, $$ values ('Ritorno da Zorfo') $$,
   'a typo still finds the book'
+);
+select results_eq(
+  $$ select title from public.search_works('il') $$, $$ values ('Il bosco di Zorfo') $$,
+  'two letters find the titles that begin with that word'
 );
 select is_empty($$ select 1 from public.search_works('zorfo inesistentissimo') $$, 'every word is needed');
 select is_empty($$ select 1 from public.search_works('%') $$, 'one character returns nothing');

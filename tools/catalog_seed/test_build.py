@@ -36,6 +36,25 @@ class Cleaning(unittest.TestCase):
         self.assertEqual(build.isbn13({"isbn_10": ["0-306-40615-2"]}), "9780306406157")
         self.assertIsNone(build.isbn13({"isbn_13": ["9788845292614"], "isbn_10": ["0306406153"]}))
 
+    def test_titles_and_names(self):
+        for raw, printed in {
+            "L' alchimista.": "L'alchimista",
+            "The art of war =": "The art of war",
+            "Zorfo (Italian Edition)": "Zorfo",
+            "Aspettando...": "Aspettando...",
+            "Il sig. Zorfo Jr.": "Il sig. Zorfo Jr.",
+            "Dell' amore e dell'odio": "Dell'amore e dell'odio",
+        }.items():
+            self.assertEqual(build.book_title(raw), printed)
+        self.assertEqual(build.book_title("bosco", "Il"), "Il bosco")
+        for raw, written in {
+            "Muskio, Ada.": "Ada Muskio",
+            "Felce, Marta B.": "Marta B. Felce",
+            "Luca Lykene (1961 -)": "Luca Lykene",
+            "Luca Lykene, Jr.": "Luca Lykene, Jr.",
+        }.items():
+            self.assertEqual(build.author_name(raw), written)
+
     def test_descriptions(self):
         self.assertEqual(build.description({"value": "Funghi.\r\n\r\n----------\nAlso in: x"}), "Funghi.")
         self.assertIsNone(build.description("From Wikipedia, the free encyclopedia"))
@@ -63,6 +82,8 @@ class Choosing(unittest.TestCase):
                 edition("OL11M", "OL1W", "The Mushroom Wood", EN_1, "eng", covers=[-1, 7], number_of_pages=200),
                 edition("OL12M", "OL1W", "Il bosco dei funghi", IT_1, "ita", publishers=["Sottobosco"]),
                 edition("OL13M", "OL1W", "Not really Italian", EN_2, "ita"),
+                edition("OL14M", "OL1W", "Il bosco dei funghi", IT_1, "ita"),
+                edition("OL15M", "OL1W", "Grybų miškas", "9786090000000", "lit", covers=[8], number_of_pages=300, publishers=["X"]),
                 edition("OL21M", "OL2W", "La tana", IT_2, "ita", publish_date="marzo 2019"),
                 edition("OL31M", "OL3W", "Little read", EN_2, "eng"),
                 line("book", "OL41M", {"title": "No work"}),
