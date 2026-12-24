@@ -1,7 +1,7 @@
 name: Italian editions
 
-# Adds the Italian editions that the famous books of the starter catalog lack, from SBN (F1.15,
-# ADR-0010). By hand only: Actions › Italian editions › Run workflow. It asks one request a
+# Adds the Italian editions that the famous books of the starter catalog lack, and the books of
+# Italian authors it does not have, from SBN and Wikidata (F1.15, F1.16, ADR-0010). By hand only: Actions › Italian editions › Run workflow. It asks one request a
 # second, so 5,000 books take two or three hours; it saves as it goes, and running it again goes
 # on with the next ones.
 #
@@ -11,6 +11,11 @@ name: Italian editions
 on:
   workflow_dispatch:
     inputs:
+      by:
+        description: Look for editions by original title, by Italian title, or for the books of Italian authors
+        type: choice
+        options: [original, title, author]
+        default: original
       works:
         description: How many books to ask about, best known first
         type: number
@@ -32,8 +37,9 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       WORKS: ${{ inputs.works }}
+      BY: ${{ inputs.by }}
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
       - working-directory: ml
-        run: uv run --frozen --no-dev python ../tools/catalog_seed/italian.py --works "$WORKS"
+        run: uv run --frozen --no-dev python ../tools/catalog_seed/italian.py --by "$BY" --works "$WORKS"

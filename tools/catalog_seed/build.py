@@ -374,11 +374,21 @@ def count_popularity(reading_log: Iterable[bytes], ratings: Iterable[bytes]) -> 
 
 
 def collect_editions(
-    source: Iterable[bytes], popularity: Counter, edition_popularity: Counter, minimum: int, minimum_italian: int
+    source: Iterable[bytes],
+    popularity: Counter,
+    edition_popularity: Counter,
+    minimum: int,
+    minimum_italian: int,
+    covers: dict[str, str] | None = None,
 ) -> dict[str, list[dict]]:
-    """The best few editions of every work popular enough, Italian ones with a lower bar."""
+    """The best few editions of every work popular enough, Italian ones with a lower bar.
+
+    `covers` collects the cover of every Italian ISBN, whatever its work: SBN has none.
+    """
     found: dict[str, list[dict]] = {}
     for line in source:
+        if covers is not None and b'"covers"' in line and re.search(rb'"(97888|97912|978-88|979-12|88)', line):
+            italian_cover(record(line), covers)
         match = WORK_KEY.search(line)
         if not match:
             continue
@@ -396,6 +406,13 @@ def collect_editions(
     return {key: choose_editions(rows) for key, rows in found.items()}
 
 
+def italian_cover(edition: dict, covers: dict[str, str]) -> None:
+    code = isbn13(edition)
+    ids = [c for c in edition.get("covers") or [] if isinstance(c, int) and c > 0]
+    if code and code.startswith(ITALIAN_PREFIXES) and ids:
+        covers.setdefault(code, str(ids[0]))
+
+
 def collect(source: Iterable[bytes], keys: set[str]) -> dict[str, dict]:
     wanted = {key.encode() for key in keys}
     found = {}
@@ -410,9 +427,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Builds the starter catalog from the Open Library dumps")
     parser.add_argument("--dump", required=True, help="date of the dump, for example 2026-11-30")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--covers", type=Path, help="also write the covers of the Italian editions here")
     parser.add_argument("--top", type=int, default=20_000, help="most read works overall")
-    parser.add_argument("--min-italian", type=int, default=2, help="readers a work with an Italian edition needs")
-    parser.add_argument("--top-italian", type=int, default=15_000, help="most read works with an Italian edition")
+    parser.add_argument("--min-italian", type=int, default=1, help="readers a work with an Italian edition needs")
+    parser.add_argument("--top-italian", type=int, default=30_000, help="most read works with an Italian edition")
     args = parser.parse_args()
 
     def dump(name: str) -> Iterator[bytes]:
@@ -425,7 +443,13 @@ def main() -> None:
     minimum = max(3, cut[-1] if cut else 0)
     print(f"{len(popularity):,} works logged; at least {minimum} readers, {args.min_italian} with an Italian edition", flush=True)
 
-    editions = collect_editions(dump("editions"), popularity, edition_popularity, minimum, args.min_italian)
+    covers: dict[str, str] = {}
+    editions = collect_editions(dump("editions"), popularity, edition_popularity, minimum, args.min_italian, covers)
+    if args.covers:
+        with gzip.open(args.covers, "wt", encoding="utf-8") as out:
+            for code, cover in covers.items():
+                out.write(json.dumps({"isbn13": code, "cover_id": cover}) + "\n")
+        print(f"{len(covers):,} Italian editions with a cover", flush=True)
     italian = {key for key, rows in editions.items() if rows and is_italian(rows[0])}
     chosen = choose_works(popularity, italian, {key for key, rows in editions.items() if rows}, args.top, args.top_italian)
     print(f"{len(editions):,} works with editions, {len(italian):,} in Italian, {len(chosen):,} chosen", flush=True)

@@ -27,6 +27,17 @@ Open Library conosce poche edizioni italiane: circa 18.000 delle 28.500 opere so
 - **Cosa cambia:** al massimo due edizioni italiane per opera; l'opera prende il titolo italiano, e quello originale resta cercabile dall'altra edizione. Un titolo corretto da una persona non si tocca.
 - **Limiti:** SBN non ha copertine e cataloga le novità con ritardo.
 
+### Wikidata e gli autori italiani (F1.16)
+
+Con il solo titolo originale SBN trova un'edizione italiana per 1.219 delle 5.000 opere più lette. Wikidata (CC0) colma due buchi, con due interrogazioni per esecuzione e niente copiato nel database:
+
+- **Il titolo italiano** di circa 12.000 opere legate a Open Library: "The Catcher in the Rye" diventa "Il giovane Holden", e SBN si interroga con quello.
+- **I libri di autori italiani** con una pagina sulla Wikipedia italiana, circa 4.100. Quelli che mancano nel catalogo entrano solo se SBN ne ha un'edizione, con titolo ed editore di SBN; quante Wikipedia ne parlano fa da popolarità.
+
+Dai dump di Open Library entrano anche le opere con un'edizione italiana e un solo lettore (prima due), e le copertine per ISBN delle edizioni italiane che non ne hanno. Il limite resta 250 MB per l'intero database.
+
+Scartate per ora: Inventaire (CC0, ma è costruita su Wikidata e da valutare a parte), ISBNdb (a pagamento), i siti degli editori e delle librerie (scraping). Le novità non ancora catalogate restano a Google Books, nella ricerca dal vivo.
+
 ## Alternative considerate
 
 - **Tutto Open Library:** decine di milioni di edizioni, fuori scala per il piano gratuito.

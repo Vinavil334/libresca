@@ -41,7 +41,7 @@ select is(
     ]},
     {"work": "aaaaaaaa-0000-0000-0000-000000000099", "editions": []}
   ]$$::jsonb),
-  '{"works": 2, "editions": 3, "refused": 1}'::jsonb,
+  '{"works": 2, "editions": 3, "refused": 1, "elsewhere": 1}'::jsonb,
   'a wrong ISBN is refused alone, a known one stays where it is, an unknown work is skipped'
 );
 select is((select title from public.works where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
