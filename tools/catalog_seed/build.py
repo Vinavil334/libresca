@@ -31,6 +31,8 @@ ITALIAN_PREFIXES = ("97888", "97912")
 MAX_ITALIAN_EDITIONS = 3
 MAX_OTHER_EDITIONS = 1
 MAX_DESCRIPTION = 1500
+# archive.org gives 10-25 MB/s, but now and then a connection stays far below for its whole life.
+MIN_SPEED = 3_000_000  # bytes per second
 
 # Compared with the ones in packages/metadata/src/text.ts.
 ISO_639 = {
@@ -49,7 +51,7 @@ WORK_KEY = re.compile(rb'"/works/(OL\d+W)"')
 
 
 def stream(url: str, tries: int = 8) -> Iterator[bytes]:
-    """The bytes of a URL. A dropped connection resumes from where it stopped."""
+    """The bytes of a URL. A connection that drops, or crawls, resumes from where it stopped."""
     offset = 0
     failures = 0
     while True:
@@ -61,6 +63,7 @@ def stream(url: str, tries: int = 8) -> Iterator[bytes]:
                 if offset and response.status != 206:
                     raise RuntimeError("the server does not resume downloads")
                 left = int(response.headers["Content-Length"])
+                since, before = time.monotonic(), offset
                 while left > 0:
                     chunk = response.read(min(1 << 20, left))
                     if not chunk:
@@ -69,6 +72,11 @@ def stream(url: str, tries: int = 8) -> Iterator[bytes]:
                     left -= len(chunk)
                     failures = 0
                     yield chunk
+                    elapsed = time.monotonic() - since
+                    if elapsed > 60:
+                        if offset - before < MIN_SPEED * elapsed:
+                            raise OSError(f"only {(offset - before) / elapsed / 1e6:.1f} MB/s")
+                        since, before = time.monotonic(), offset
                 return
         except OSError as error:
             failures += 1
