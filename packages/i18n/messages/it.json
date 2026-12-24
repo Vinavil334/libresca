@@ -697,6 +697,7 @@
       "until": "vale fino al {date, date, long}",
       "copy": "Copia il link",
       "copied": "Link copiato",
+      "byHand": "La copia non è riuscita: tieni premuto sul link qui sopra per copiarlo.",
       "share": "Un invito per il mio Bosco su Libresca",
       "withdraw": "Ritira",
       "tooMany": "Hai già tanti inviti aperti: ritirane qualcuno prima di crearne altri.",

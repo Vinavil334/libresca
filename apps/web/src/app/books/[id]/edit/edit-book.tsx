@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useMemo, useState, useTransition } from 'react';
 
+import { Select } from '@/components/select';
 import { BookCover } from '@/components/book-cover';
 import { Button, ButtonLink } from '@/components/button';
 import { attempt } from '@/lib/attempt';
@@ -224,18 +225,18 @@ export function EditBook({
         </h2>
         {editions.length > 1 && (
           <FormField id={`${id}-which`} label={t('chooseEdition')}>
-            <select
+            <Select
               id={`${id}-which`}
               value={edition.id}
               onChange={(event) => router.replace(`/books/${work.id}/edit?edition=${event.target.value}`)}
-              className={input}
+              className={`${input} pr-[2.75rem]`}
             >
               {editions.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         )}
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
@@ -291,11 +292,11 @@ export function EditBook({
               </FormField>
             </div>
             <FormField id={`${id}-format`} label={tf('fields.format')}>
-              <select
+              <Select
                 id={`${id}-format`}
                 value={format}
                 onChange={(event) => setFormat(event.target.value)}
-                className={input}
+                className={`${input} pr-[2.75rem]`}
               >
                 <option value="">{tf('formats.none')}</option>
                 {editionFormats.map((value) => (
@@ -303,14 +304,14 @@ export function EditBook({
                     {tf(`formats.${value}`)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
             <FormField id={`${id}-language`} label={tf('fields.language')}>
-              <select
+              <Select
                 id={`${id}-language`}
                 value={language}
                 onChange={(event) => setLanguage(event.target.value)}
-                className={input}
+                className={`${input} pr-[2.75rem]`}
               >
                 <option value="">{tf('languageUnknown')}</option>
                 {languages.map((item) => (
@@ -318,7 +319,7 @@ export function EditBook({
                     {item.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
             <NameListField
               id={`${id}-translator`}

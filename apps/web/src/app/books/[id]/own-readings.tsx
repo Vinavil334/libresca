@@ -20,6 +20,7 @@ import { Button } from '@/components/button';
 import { CloseIcon } from '@/components/icons';
 import { Creature } from '@/components/creature';
 import { MushroomRating, RatingInput } from '@/components/mushroom-rating';
+import { Select } from '@/components/select';
 import { Sheet } from '@/components/sheet';
 import { StatusPill } from '@/components/status-pill';
 import { VisibilityChoice } from '@/components/visibility-choice';
@@ -271,11 +272,11 @@ function ReadingSheet({
             <label htmlFor={`${id}-edition`} className="type-label text-text">
               {t('sheet.edition')}
             </label>
-            <select
+            <Select
               id={`${id}-edition`}
               value={values.editionId}
               onChange={(event) => set('editionId', event.target.value)}
-              className={inputClasses}
+              className={`${inputClasses} pr-[2.75rem]`}
             >
               <option value="">{t('sheet.editionUnknown')}</option>
               {editions.map((edition) => (
@@ -283,7 +284,7 @@ function ReadingSheet({
                   {edition.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
 

@@ -18,6 +18,7 @@ export function Invites({ invites }: { invites: Invite[] }) {
   const t = useTranslations('friends.invites');
   const [error, setError] = useState<'tooMany' | 'failed' | 'withdrawFailed' | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [byHand, setByHand] = useState<{ code: string; url: string } | null>(null);
   const [pending, start] = useTransition();
 
   async function copy(code: string) {
@@ -29,8 +30,9 @@ export function Invites({ invites }: { invites: Invite[] }) {
       }
       await navigator.clipboard.writeText(url);
       setCopied(code);
-    } catch {
-      // Sharing cancelled, or no clipboard: the link stays on screen to copy by hand.
+    } catch (cause) {
+      // Closing the share sheet is a choice; anything else leaves the whole link to copy by hand.
+      if (!(cause instanceof DOMException && cause.name === 'AbortError')) setByHand({ code, url });
     }
   }
 
@@ -64,7 +66,14 @@ export function Invites({ invites }: { invites: Invite[] }) {
           <ul className="flex flex-col gap-3">
             {invites.map((invite) => (
               <li key={invite.code} className="flex flex-col gap-2 cut-corners bg-surface-raised p-3">
-                <code className="type-small break-all text-text">{invitePath(invite.code)}</code>
+                <code className="type-small break-all text-text">
+                  {byHand?.code === invite.code ? byHand.url : invitePath(invite.code)}
+                </code>
+                {byHand?.code === invite.code && (
+                  <span role="status" className="type-small text-text">
+                    {t('byHand')}
+                  </span>
+                )}
                 <span className="type-small text-text-muted">{t('until', { date: new Date(invite.expires_at) })}</span>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button type="button" variant="secondary" onClick={() => void copy(invite.code)}>
