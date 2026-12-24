@@ -3,7 +3,7 @@
 -- Invented accounts and books only.
 begin;
 
-select plan(22);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'ada@example.com'),
@@ -92,6 +92,41 @@ select results_eq(
   $$ values ('Ada', 'Seta', 'reading') $$,
   'the feed shows what a friend shows, not the private reading'
 );
+
+-- An import brings in a book finished years ago: it is not news, until Ada changes it.
+reset role;
+insert into public.works (id, title) values ('aaaaaaaa-0000-0000-0000-000000000003', 'Vecchia lettura');
+insert into public.import_jobs (id, user_id, source, created_at) values
+  ('dddddddd-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'goodreads', now() - interval '3 hours');
+insert into public.import_rows (job_id, line, source_key, raw, status, work_id, updated_at) values
+  ('dddddddd-0000-0000-0000-000000000001', 1, 'old', '{}', 'imported', 'aaaaaaaa-0000-0000-0000-000000000003', now() - interval '1 hour'),
+  ('dddddddd-0000-0000-0000-000000000001', 2, 'seta', '{}', 'imported', 'aaaaaaaa-0000-0000-0000-000000000001', now() - interval '1 hour');
+insert into public.readings (user_id, work_id, status, visibility, created_at, updated_at) values
+  ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000003', 'read', 'friends',
+   now() - interval '2 hours', now() - interval '2 hours');
+set local role authenticated;
+select results_eq(
+  $$ select work_title from public.bosco_feed() $$,
+  $$ values ('Seta') $$,
+  'an imported reading stays out of the feed, one written by hand stays in'
+);
+reset role;
+update public.readings set rating_quarter = 16 where work_id = 'aaaaaaaa-0000-0000-0000-000000000003';
+set local role authenticated;
+select is(
+  (select count(*)::integer from public.bosco_feed() where work_title = 'Vecchia lettura'), 1,
+  'once Ada rates it, it is news'
+);
+
+-- Many books at once leave room for the others.
+reset role;
+insert into public.works (id, title)
+  select ('eeeeeeee-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'Libro ' || n from generate_series(1, 20) n;
+insert into public.readings (user_id, work_id, status, visibility)
+  select '11111111-1111-1111-1111-111111111111', ('eeeeeeee-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'want', 'friends'
+  from generate_series(1, 20) n;
+set local role authenticated;
+select is((select count(*)::integer from public.bosco_feed()), 8, 'one friend takes at most eight places');
 
 set local request.jwt.claims = '{"sub": "33333333-3333-3333-3333-333333333333", "role": "authenticated"}';
 select is_empty($$ select 1 from public.bosco_feed() $$, 'a stranger sees no feed');
