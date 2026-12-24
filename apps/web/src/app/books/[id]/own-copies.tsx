@@ -7,6 +7,7 @@ import { type FormEvent, type ReactNode, useId, useState, useTransition } from '
 
 import { Button } from '@/components/button';
 import { VisibilityChoice } from '@/components/visibility-choice';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../../add/form-field';
 import { addOwnCopy, removeOwnCopy, saveOwnCopy } from './actions';
@@ -191,7 +192,10 @@ function CopyCard({
           submitLabel={t('save')}
           onCancel={() => setMode('view')}
           onSubmit={async (values) => {
-            const result = await saveOwnCopy(workId, copy.id, values, today());
+            const result = await attempt(saveOwnCopy(workId, copy.id, values, today()), {
+              ok: false,
+              reason: 'failed',
+            });
             if (!result.ok) return result;
             setMode('view');
             return null;
@@ -234,7 +238,7 @@ function CopyCard({
               disabled={removing}
               onClick={() =>
                 startRemoving(async () => {
-                  if (!(await removeOwnCopy(workId, copy.id))) setFailed(true);
+                  if (!(await attempt(removeOwnCopy(workId, copy.id), false))) setFailed(true);
                 })
               }
             >
@@ -326,7 +330,10 @@ export function OwnCopies({
             onCancel={() => setAdding(false)}
             onSubmit={async ({ editionId, ...values }) => {
               if (!editionId) return { ok: false, reason: 'not_found' };
-              const result = await addOwnCopy(workId, editionId, values, today());
+              const result = await attempt(addOwnCopy(workId, editionId, values, today()), {
+                ok: false,
+                reason: 'failed',
+              });
               if (!result.ok) return result;
               setAdding(false);
               return null;

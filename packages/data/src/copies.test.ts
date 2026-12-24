@@ -32,9 +32,9 @@ describe('listOwnCopies', () => {
     expect(calls).toContainEqual(['order', ['created_at', { ascending: true }]]);
   });
 
-  it('is empty when the query fails', async () => {
+  it('throws when the query fails, rather than say there are no copies', async () => {
     const { client } = fakeClient({ data: null, error: { code: '500' } });
-    expect(await listOwnCopies(client, 'w1')).toEqual([]);
+    await expect(listOwnCopies(client, 'w1')).rejects.toThrow('Query failed: 500');
   });
 });
 

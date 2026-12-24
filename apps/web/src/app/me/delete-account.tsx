@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
 import { Sheet } from '@/components/sheet';
+import { attempt } from '@/lib/attempt';
 
 import { deleteAccount } from './actions';
 
@@ -45,7 +46,7 @@ export function DeleteAccount() {
                 onClick={() =>
                   start(async () => {
                     setFailed(false);
-                    setFailed(!(await deleteAccount()));
+                    setFailed(!(await attempt(deleteAccount(), false)));
                   })
                 }
               >

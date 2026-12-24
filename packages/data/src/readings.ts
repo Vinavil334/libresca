@@ -6,7 +6,7 @@ import {
   validateReading,
 } from '@libresca/domain';
 
-import type { LibrescaClient } from './client';
+import { type LibrescaClient, rowsOrThrow } from './client';
 import type { Enums, Tables } from './database.types';
 
 // Compile-time guard: the domain's statuses must match the database enum.
@@ -35,11 +35,10 @@ function failure(code: string | undefined): ReadingResult {
 
 /**
  * The caller's readings of a work, the open one first and then the most recent. RLS
- * returns only the caller's own rows. Empty when the query fails.
+ * returns only the caller's own rows. Throws when the query fails.
  */
 export async function listOwnReadings(client: LibrescaClient, workId: string): Promise<Reading[]> {
-  const { data, error } = await client.from('readings').select('*').eq('work_id', workId);
-  return error || !data ? [] : sortReadings(data);
+  return sortReadings(rowsOrThrow(await client.from('readings').select('*').eq('work_id', workId)));
 }
 
 /** Starts a reading of a work for the caller. `today` is the user's date, `YYYY-MM-DD`. */

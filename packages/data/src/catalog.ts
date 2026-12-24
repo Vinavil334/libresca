@@ -14,7 +14,7 @@ import {
   validateWorkEdit,
 } from '@libresca/domain';
 
-import type { LibrescaClient } from './client';
+import { type LibrescaClient, rowOrNull } from './client';
 import type { Enums, Json, Tables } from './database.types';
 
 // Compile-time guard: the domain's option lists must match the database enums.
@@ -100,17 +100,19 @@ export async function getEditionByIsbn(client: LibrescaClient, isbn: string): Pr
 
 /**
  * A work with its authors and editions. A merged work resolves to the work that
- * replaced it, so old links keep working. `null` when not found or the query fails.
+ * replaced it, so old links keep working. `null` when not found; throws when the query fails.
  */
 export async function getWork(client: LibrescaClient, workId: string): Promise<WorkDetails | null> {
   let id = workId;
   for (let hop = 0; hop <= maxMergeHops; hop++) {
-    const { data, error } = await client
-      .from('works')
-      .select(`*, ${authorColumns}, editions(*, ${contributorColumns})`)
-      .eq('id', id)
-      .maybeSingle();
-    if (error || !data) return null;
+    const data = rowOrNull(
+      await client
+        .from('works')
+        .select(`*, ${authorColumns}, editions(*, ${contributorColumns})`)
+        .eq('id', id)
+        .maybeSingle(),
+    );
+    if (!data) return null;
 
     if (data.merged_into) {
       id = data.merged_into;

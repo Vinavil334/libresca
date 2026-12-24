@@ -13,6 +13,7 @@ import { type FormEvent, useId, useMemo, useState, useTransition } from 'react';
 
 import { BookCover } from '@/components/book-cover';
 import { Button, ButtonLink } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { type CoverPhoto, CoverPhotoField } from '../../../add/cover-photo-field';
 import { FormField, inputClasses as input } from '../../../add/form-field';
@@ -135,28 +136,31 @@ export function EditBook({
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     startSaving(async () => {
-      const result = await saveCorrections(
-        work.id,
-        edition.id,
-        {
-          title,
-          authors: authorsForEdit(
-            authors.map((item) => item.name),
-            work.authors,
-          ),
-          firstPublishedYear: numberOf(firstYear),
-          description,
-        },
-        {
-          title: editionTitle,
-          publisher,
-          publishedYear: numberOf(publishedYear),
-          pageCount: numberOf(pageCount),
-          format: format === '' ? undefined : (format as EditionFormat),
-          language,
-          translators: translators.map((item) => item.name),
-          coverPath: photo?.path,
-        },
+      const result = await attempt(
+        saveCorrections(
+          work.id,
+          edition.id,
+          {
+            title,
+            authors: authorsForEdit(
+              authors.map((item) => item.name),
+              work.authors,
+            ),
+            firstPublishedYear: numberOf(firstYear),
+            description,
+          },
+          {
+            title: editionTitle,
+            publisher,
+            publishedYear: numberOf(publishedYear),
+            pageCount: numberOf(pageCount),
+            format: format === '' ? undefined : (format as EditionFormat),
+            language,
+            translators: translators.map((item) => item.name),
+            coverPath: photo?.path,
+          },
+        ),
+        { ok: false, part: 'work', result: { ok: false, reason: 'failed' } },
       );
       if (result.ok) return router.push(`/books/${work.id}`);
       setFailure(result);

@@ -25,3 +25,26 @@ export function createLibrescaClient({ url, key, options }: LibrescaClientConfig
   if (!key) throw new Error('Missing Supabase key.');
   return createClient<Database>(url, key, options);
 }
+
+/** The shape of a query's error that `rowOrNull` looks at. */
+type QueryError = { code?: string; message?: string } | null;
+
+/**
+ * The row a page is about: `null` when there is no such row, or the id in the address is not
+ * one. A query that fails throws instead, so the page can offer to try again: a book must
+ * not look gone, nor a Tana empty, because the database did not answer.
+ */
+export function rowOrNull<R extends { data: unknown; error: QueryError }>({ data, error }: R): R['data'] | null {
+  if (error && error.code !== '22P02') throw queryFailed(error);
+  return error ? null : data;
+}
+
+/** The rows of a query, or an exception when it fails: never an empty list instead. */
+export function rowsOrThrow<T>({ data, error }: { data: T[] | null; error: QueryError }): T[] {
+  if (error || !data) throw queryFailed(error);
+  return data;
+}
+
+function queryFailed(error: QueryError): Error {
+  return new Error(`Query failed: ${error?.code || 'no code'} ${error?.message ?? ''}`.trim());
+}

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { joinWithInvite } from './actions';
 
@@ -23,7 +24,7 @@ export function JoinButton({ code, inviterName }: { code: string; inviterName: s
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const result = await joinWithInvite(code);
+            const result = await attempt(joinWithInvite(code), 'failed');
             if (result !== 'redeemed' && result !== 'already_friends') setOutcome(result);
           })
         }

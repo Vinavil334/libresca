@@ -23,6 +23,7 @@ import { MushroomRating, RatingInput } from '@/components/mushroom-rating';
 import { Sheet } from '@/components/sheet';
 import { StatusPill } from '@/components/status-pill';
 import { VisibilityChoice } from '@/components/visibility-choice';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../../add/form-field';
 import { addOwnReading, removeOwnReading, saveOwnReading } from './actions';
@@ -153,8 +154,8 @@ function ReadingSheet({
     startSaving(async () => {
       const input = toInput(values);
       const result = reading
-        ? await saveOwnReading(book.workId, reading.id, input, today())
-        : await addOwnReading(book.workId, input, today());
+        ? await attempt(saveOwnReading(book.workId, reading.id, input, today()), { ok: false, reason: 'failed' })
+        : await attempt(addOwnReading(book.workId, input, today()), { ok: false, reason: 'failed' });
       if (result.ok) return onSaved(result.reading);
       setFailure(result);
     });
@@ -162,7 +163,7 @@ function ReadingSheet({
 
   const remove = () =>
     startSaving(async () => {
-      if (reading && (await removeOwnReading(book.workId, reading.id))) return onClose();
+      if (reading && (await attempt(removeOwnReading(book.workId, reading.id), false))) return onClose();
       setDeleteFailed(true);
     });
 
@@ -367,7 +368,10 @@ function FinishedTicket({
     if (rating === reading.rating_quarter) return onClose();
     startSaving(async () => {
       const input = { ...toInput(valuesOf(reading)), ratingQuarter: rating };
-      const result = await saveOwnReading(book.workId, reading.id, input, today());
+      const result = await attempt(saveOwnReading(book.workId, reading.id, input, today()), {
+        ok: false,
+        reason: 'failed',
+      });
       if (result.ok) return onClose();
       setFailure(t(failureKey(result)));
     });
@@ -452,7 +456,7 @@ export function OwnReadings({
 
   const run = (action: () => Promise<ReadingResult>, then?: (saved: Reading) => void) =>
     startBusy(async () => {
-      const result = await action();
+      const result = await attempt(action(), { ok: false, reason: 'failed' });
       if (!result.ok) return setFailure(t(failureKey(result)));
       setFailure(null);
       then?.(result.reading);

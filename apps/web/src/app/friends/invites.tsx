@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { createOwnInvite, withdrawInvite } from './actions';
 
@@ -15,7 +16,7 @@ import { createOwnInvite, withdrawInvite } from './actions';
  */
 export function Invites({ invites }: { invites: Invite[] }) {
   const t = useTranslations('friends.invites');
-  const [error, setError] = useState<'tooMany' | 'failed' | null>(null);
+  const [error, setError] = useState<'tooMany' | 'failed' | 'withdrawFailed' | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -45,7 +46,7 @@ export function Invites({ invites }: { invites: Invite[] }) {
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const result = await createOwnInvite();
+            const result = await attempt(createOwnInvite(), { ok: false, reason: 'failed' });
             setError(result.ok ? null : result.reason === 'too_many' ? 'tooMany' : 'failed');
           })
         }
@@ -73,7 +74,11 @@ export function Invites({ invites }: { invites: Invite[] }) {
                     type="button"
                     variant="quiet"
                     disabled={pending}
-                    onClick={() => start(async () => void (await withdrawInvite(invite.code)))}
+                    onClick={() =>
+                      start(async () =>
+                        setError((await attempt(withdrawInvite(invite.code), false)) ? null : 'withdrawFailed'),
+                      )
+                    }
                   >
                     {t('withdraw')}
                   </Button>

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../../add/form-field';
 import { askForLoan } from './actions';
@@ -45,7 +46,7 @@ export function AskLoan({ workId, copyId, name }: { workId: string; copyId: stri
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        start(async () => setResult(await askForLoan(workId, copyId, note)));
+        start(async () => setResult(await attempt(askForLoan(workId, copyId, note), 'failed')));
       }}
     >
       <label htmlFor={`${id}-note`} className="type-label text-text">

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../add/form-field';
 import { saveHandle } from './actions';
@@ -22,7 +23,7 @@ export function HandleForm({ handle, suggestion }: { handle: string | null; sugg
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    start(async () => setResult(await saveHandle(value)));
+    start(async () => setResult(await attempt(saveHandle(value), { ok: false, reason: 'failed' })));
   }
 
   const error = result && !result.ok ? t(`errors.${result.reason}`) : null;

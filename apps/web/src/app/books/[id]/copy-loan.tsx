@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../../add/form-field';
 import { LoanButton } from '../../loans/loan-actions';
@@ -123,11 +124,14 @@ function LendForm({
       onSubmit={(event) => {
         event.preventDefault();
         start(async () => {
-          const saved = await lendOwnCopy(
-            workId,
-            copyId,
-            who === 'other' ? { borrowerName: otherName, lentOn, dueOn } : { borrowerId: who, lentOn, dueOn },
-            today(),
+          const saved = await attempt(
+            lendOwnCopy(
+              workId,
+              copyId,
+              who === 'other' ? { borrowerName: otherName, lentOn, dueOn } : { borrowerId: who, lentOn, dueOn },
+              today(),
+            ),
+            { ok: false, reason: 'failed' },
           );
           setResult(saved);
           if (saved.ok) onDone();

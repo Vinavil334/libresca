@@ -23,7 +23,22 @@
       "title": "La tana è chiusa, per ora",
       "body": "Il tuo account è in pausa. Se pensi sia un errore, scrivi a chi ti ha invitato."
     },
+    "unknown": {
+      "title": "La porta fa resistenza",
+      "body": "Non riusciamo a leggere il tuo account adesso. I tuoi libri sono al sicuro: riprova tra un momento."
+    },
     "signedInAs": "Hai fatto l'accesso come {name}."
+  },
+  "failure": {
+    "title": "Un ramo ha ceduto",
+    "body": "Questa pagina non si è aperta. I tuoi libri sono al sicuro: controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "home": "Torna alla Tana"
+  },
+  "notFound": {
+    "title": "Sentiero sbagliato",
+    "body": "Qui non c'è niente: forse il link è vecchio, o quello che cerchi non si può più vedere.",
+    "home": "Torna alla Tana"
   },
   "auth": {
     "signOut": "Esci"
@@ -684,7 +699,8 @@
       "share": "Un invito per il mio Bosco su Libresca",
       "withdraw": "Ritira",
       "tooMany": "Hai già tanti inviti aperti: ritirane qualcuno prima di crearne altri.",
-      "failed": "Non riusciamo a creare l'invito adesso. Riprova tra un momento."
+      "failed": "Non riusciamo a creare l'invito adesso. Riprova tra un momento.",
+      "withdrawFailed": "Non siamo riusciti a ritirare l'invito. Riprova tra un momento."
     },
     "knocking": {
       "heading": "Chi bussa",
@@ -714,6 +730,7 @@
       "books": "{count, plural, =0 {nessun libro da vedere} one {# libro} other {# libri}}",
       "open": "Apri la Tana di {name}"
     },
+    "failed": "Non è andata. Riprova tra un momento.",
     "noHandle": "senza @nome",
     "mutual": "{count, plural, =0 {nessun amico in comune} one {# amico in comune} other {# amici in comune}}",
     "loans": {

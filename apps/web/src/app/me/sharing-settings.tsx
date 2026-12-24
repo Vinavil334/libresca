@@ -5,6 +5,8 @@ import { shareableVisibilities } from '@libresca/domain';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 
+import { attempt } from '@/lib/attempt';
+
 import { saveSharing } from './actions';
 
 const card = 'flex flex-col gap-4 ruled';
@@ -26,7 +28,7 @@ export function SharingSettings({ initial }: { initial: OwnSharing }) {
     setSettings({ ...settings, ...next });
     setFailed(false);
     start(async () => {
-      if (await saveSharing(next)) return;
+      if (await attempt(saveSharing(next), false)) return;
       setSettings(previous);
       setFailed(true);
     });

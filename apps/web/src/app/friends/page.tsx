@@ -25,6 +25,7 @@ import { Avatar } from '@/components/avatar';
 import { Creature } from '@/components/creature';
 import { RatingNumber } from '@/components/mushroom-rating';
 import { Invites } from './invites';
+import { PersonButton } from './person-button';
 import { RemoveFriend } from './remove-friend';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -158,14 +159,12 @@ export default async function FriendsPage({
                       person={person}
                       detail={mutual.get(person.id) ? t('mutual', { count: mutual.get(person.id) ?? 0 }) : undefined}
                     >
-                      <form action={answerRequest.bind(null, person.id, true)}>
-                        <Button type="submit">{t('knocking.accept')}</Button>
-                      </form>
-                      <form action={answerRequest.bind(null, person.id, false)}>
-                        <Button type="submit" variant="secondary">
-                          {t('knocking.notNow')}
-                        </Button>
-                      </form>
+                      <PersonButton action={answerRequest.bind(null, person.id, true)} label={t('knocking.accept')} />
+                      <PersonButton
+                        action={answerRequest.bind(null, person.id, false)}
+                        label={t('knocking.notNow')}
+                        variant="secondary"
+                      />
                     </Person>
                   ))}
                 </ul>
@@ -213,11 +212,11 @@ export default async function FriendsPage({
                     {found.map((person) => (
                       <Person key={person.id} person={person}>
                         {person.relation === 'none' || person.relation === 'asks_you' ? (
-                          <form action={askFriendship.bind(null, person.id)}>
-                            <Button type="submit" variant="secondary">
-                              {person.relation === 'asks_you' ? t('knocking.accept') : t('search.ask')}
-                            </Button>
-                          </form>
+                          <PersonButton
+                            action={askFriendship.bind(null, person.id)}
+                            label={person.relation === 'asks_you' ? t('knocking.accept') : t('search.ask')}
+                            variant="secondary"
+                          />
                         ) : (
                           <span className="type-small text-text-muted">
                             {t(person.relation === 'friend' ? 'search.friend' : 'search.requested')}
@@ -237,11 +236,11 @@ export default async function FriendsPage({
                 <ul className="flex flex-col gap-4">
                   {bosco.outgoing.map((person) => (
                     <Person key={person.id} person={person}>
-                      <form action={leaveFriendship.bind(null, person.id)}>
-                        <Button type="submit" variant="quiet">
-                          {t('outgoing.withdraw')}
-                        </Button>
-                      </form>
+                      <PersonButton
+                        action={leaveFriendship.bind(null, person.id)}
+                        label={t('outgoing.withdraw')}
+                        variant="quiet"
+                      />
                     </Person>
                   ))}
                 </ul>

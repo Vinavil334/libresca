@@ -9,6 +9,7 @@ import { type FormEvent, useId, useState, useTransition } from 'react';
 import { Button } from '@/components/button';
 import { CloseIcon } from '@/components/icons';
 import { Sheet } from '@/components/sheet';
+import { attempt } from '@/lib/attempt';
 
 import { inputClasses } from '../add/form-field';
 import { createOwnShelf, deleteOwnShelf, renameOwnShelf } from './actions';
@@ -73,7 +74,7 @@ export function NewShelf() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     startSaving(async () => {
-      const result = await createOwnShelf(name);
+      const result = await attempt(createOwnShelf(name), { ok: false, reason: 'failed' });
       if (!result.ok) return setFailure(result);
       router.push(`/shelves/${result.shelf.id}`);
     });
@@ -131,7 +132,7 @@ export function EditShelf({ shelfId, name: currentName }: { shelfId: string; nam
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     startSaving(async () => {
-      const result = await renameOwnShelf(shelfId, name);
+      const result = await attempt(renameOwnShelf(shelfId, name), { ok: false, reason: 'failed' });
       if (!result.ok) return setFailure(failureText(result));
       setOpen(false);
     });
@@ -139,7 +140,7 @@ export function EditShelf({ shelfId, name: currentName }: { shelfId: string; nam
 
   const remove = () =>
     startSaving(async () => {
-      if (await deleteOwnShelf(shelfId)) return router.push('/shelves');
+      if (await attempt(deleteOwnShelf(shelfId), false)) return router.push('/shelves');
       setFailure(t('errors.failed'));
     });
 

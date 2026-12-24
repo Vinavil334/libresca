@@ -39,8 +39,9 @@ describe('listOwnReadings', () => {
     expect(calls).toContainEqual(['eq', ['work_id', 'w1']]);
   });
 
-  it('is empty when the query fails', async () => {
-    expect(await listOwnReadings(fakeClient({ data: null, error: { code: '500' } }).client, 'w1')).toEqual([]);
+  it('throws when the query fails, rather than say there are no readings', async () => {
+    const { client } = fakeClient({ data: null, error: { code: '500' } });
+    await expect(listOwnReadings(client, 'w1')).rejects.toThrow('Query failed: 500');
   });
 });
 

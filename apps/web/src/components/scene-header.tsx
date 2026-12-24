@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 /** The places of the wood, one for each part of the app. */
-export type Scene = 'tana' | 'bosco' | 'micelio' | 'loans' | 'lucciole' | 'me' | 'shelves' | 'add' | 'gifts';
+export type Scene = 'tana' | 'bosco' | 'micelio' | 'loans' | 'lucciole' | 'me' | 'shelves' | 'add' | 'gifts' | 'book';
 
 /** The place as a CSS variable: `pixel.css` holds its day and its night. */
 const sceneStyle = (scene: string) => ({ '--scene': `var(--scene-${scene})` }) as CSSProperties;

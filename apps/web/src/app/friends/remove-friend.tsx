@@ -5,15 +5,18 @@ import { useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/button';
 import { Sheet } from '@/components/sheet';
+import { attempt } from '@/lib/attempt';
 
 import { leaveFriendship } from './actions';
 
 /** "Togli dal Bosco", confirmed on the ticket. Nobody is told. */
 export function RemoveFriend({ id, name }: { id: string; name: string }) {
   const t = useTranslations('friends.list');
+  const tFriends = useTranslations('friends');
   const tShelves = useTranslations('shelves');
   const headingId = useId();
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
 
   return (
@@ -27,6 +30,11 @@ export function RemoveFriend({ id, name }: { id: string; name: string }) {
             <h2 id={headingId} className="type-body text-text">
               {t('removeConfirm', { name })}
             </h2>
+            {failed && (
+              <p role="alert" className="type-small text-danger">
+                {tFriends('failed')}
+              </p>
+            )}
             <div className="flex flex-wrap gap-3">
               <Button
                 type="button"
@@ -34,8 +42,9 @@ export function RemoveFriend({ id, name }: { id: string; name: string }) {
                 data-autofocus
                 onClick={() =>
                   start(async () => {
-                    await leaveFriendship(id);
-                    setOpen(false);
+                    const left = await attempt(leaveFriendship(id), false);
+                    setFailed(!left);
+                    if (left) setOpen(false);
                   })
                 }
               >
