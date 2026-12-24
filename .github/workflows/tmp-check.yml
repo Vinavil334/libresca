@@ -1,0 +1,21 @@
+name: Temporary catalog check
+on: { push: { branches: ['tmp/catalog-seed-check'] } }
+permissions: { contents: read, actions: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with: { name: catalog-seed, run-id: 51553636262, github-token: '${{ github.token }}' }
+      - run: pnpm install --frozen-lockfile && pnpm exec supabase db start
+      - working-directory: ml
+        env: { SUPABASE_DB_URL: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres?sslmode=disable' }
+        run: |
+          uv run --frozen --no-dev python ../tools/catalog_seed/load.py ../catalog-seed.jsonl.gz
+          psql "$SUPABASE_DB_URL" -f ../tools/catalog_seed/check.sql
