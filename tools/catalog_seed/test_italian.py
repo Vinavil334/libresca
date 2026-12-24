@@ -1,8 +1,10 @@
 """Every book and person here is invented."""
 
 import unittest
+import unittest.mock
 
 import italian
+import wikidata
 from test_build import EN_1, IT_1, IT_2, isbn
 
 
@@ -69,6 +71,39 @@ class Choosing(unittest.TestCase):
             "Zorfo",
         )
         self.assertEqual([(edition["isbn13"], edition["published_year"]) for edition in found], [(isbn(IT_2), 2022), (isbn(IT_1), 2003)])
+
+    def test_a_long_alternative_title(self):
+        found = find([record("IT", "Lo Zorfo, o La riconquista del fungo / Ada Muskio ; traduzione di Pia Porcino", IT_1)], "Lo Zorfo")
+        self.assertEqual([edition["bid"] for edition in found], ["IT"])
+
+
+    def test_surnames(self):
+        for heading, name, same in (
+            ("muskio", "Ada Muskio", True),
+            ("muskio della tana", "Ada Muskio della Tana", True),
+            ("muskio", "Ada Muskio Jr.", True),
+            ("ada", "Ada Muskio", False),
+            ("muskio porcino", "Ada Muskio", False),
+            ("", "Ada Muskio", False),
+        ):
+            self.assertEqual(italian.is_surname(heading, name), same, (heading, name))
+
+
+class Wikidata(unittest.TestCase):
+    def test_books_by_italian_authors(self):
+        rows = [
+            {"title": "Zorfo (romanzo)", "authors": "Ada Muskio", "pages": "1"},
+            {"title": "La tana", "authors": "Luca della Tana|Ada Muskio", "pages": "4", "ol": "OL1W"},
+        ]
+        with unittest.mock.patch.object(wikidata, "select", return_value=rows):
+            tana, zorfo = wikidata.books_by_italian_authors()
+        self.assertEqual((tana["title"], tana["ol"], tana["popularity"]), ("La tana", "OL1W", 4))
+        self.assertEqual(tana["authors"][0], {"name": "Luca della Tana", "sort_name": "della Tana, Luca"})
+        self.assertEqual((zorfo["title"], "ol" in zorfo), ("Zorfo", False))
+
+    def test_a_book_sbn_does_not_have(self):
+        book = {"title": "Zorfo", "authors": [{"name": "Ada Muskio", "sort_name": "Muskio, Ada"}], "popularity": 1}
+        self.assertIsNone(italian.italian_book(book, lambda path: {"numFound": 0, "briefRecords": []}))
 
 
 if __name__ == "__main__":

@@ -43,11 +43,13 @@ jobs:
         run: |
           [ "$HAS_SECRET" = true ] || { echo "::error::The secret SUPABASE_DB_URL is not set (docs/ARCHITECTURE.md)."; exit 1; }
       - uses: actions/checkout@v5
-      - run: python3 tools/catalog_seed/build.py --dump "$DUMP" --out catalog-seed.jsonl.gz
+      - run: python3 tools/catalog_seed/build.py --dump "$DUMP" --out catalog-seed.jsonl.gz --covers italian-covers.jsonl.gz
       - uses: actions/upload-artifact@v4
         with:
           name: catalog-seed
-          path: catalog-seed.jsonl.gz
+          path: |
+            catalog-seed.jsonl.gz
+            italian-covers.jsonl.gz
           retention-days: 30
 
   load:
@@ -70,4 +72,4 @@ jobs:
       - working-directory: ml
         run: |
           uv run --frozen --no-dev python ../tools/catalog_seed/load.py \
-            ../catalog-seed.jsonl.gz --max-db-mb "$MAX_DB_MB"
+            ../catalog-seed.jsonl.gz --covers ../italian-covers.jsonl.gz --max-db-mb "$MAX_DB_MB"

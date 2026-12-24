@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ml"))
 from micelio.job import connect  # noqa: E402
 
 BATCH = 250
+COVERS_BATCH = 5000
 
 
 def load(connection, lines, max_mb: int) -> tuple[Counter, bool]:
@@ -45,6 +46,17 @@ def load(connection, lines, max_mb: int) -> tuple[Counter, bool]:
     raise AssertionError("unreachable")
 
 
+def load_covers(connection, lines) -> int:
+    """Covers for the editions that have none, whoever added them."""
+    filled = 0
+    while batch := list(itertools.islice(lines, COVERS_BATCH)):
+        rows = connection.run(
+            "select private.fill_open_library_covers(cast(:entries as jsonb))", entries="[" + ",".join(batch) + "]"
+        )
+        filled += rows[0][0]
+    return filled
+
+
 def size_mb(connection) -> float:
     return connection.run("select pg_database_size(current_database())")[0][0] / 1024 / 1024
 
@@ -53,6 +65,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Loads the starter catalog")
     parser.add_argument("file", type=Path)
     parser.add_argument("--max-db-mb", type=int, default=250, help="stop when the whole database is this big")
+    parser.add_argument("--covers", type=Path, help="covers of Italian editions, written by build.py")
     args = parser.parse_args()
     url = os.environ.get("SUPABASE_DB_URL")
     if not url:
@@ -64,13 +77,17 @@ def main() -> None:
         before = size_mb(connection)
         with gzip.open(args.file, "rt", encoding="utf-8") as lines:
             totals, complete = load(connection, lines, args.max_db_mb)
+        covers = 0
+        if args.covers and args.covers.exists():
+            with gzip.open(args.covers, "rt", encoding="utf-8") as lines:
+                covers = load_covers(connection, lines)
         for table in ("works", "editions", "authors", "work_authors", "external_ids"):
             connection.run(f"analyze public.{table}")
         after = size_mb(connection)
     finally:
         connection.close()
     print(
-        f"{totals['added']:,} works added, {totals['known']:,} already there, {totals['refused']:,} refused "
+        f"{totals['added']:,} works added, {totals['known']:,} already there, {totals['refused']:,} refused, {covers:,} covers filled "
         f"in {time.monotonic() - started:.0f}s; database from {before:.0f} to {after:.0f} MB"
         + ("" if complete else f": stopped at the budget of {args.max_db_mb} MB")
     )

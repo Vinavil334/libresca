@@ -1,4 +1,4 @@
-"""Finds the Italian editions the starter catalog lacks (F1.15, ADR-0010), in SBN.
+"""Finds the Italian editions and books the starter catalog lacks (F1.15, F1.16, ADR-0010), in SBN.
 
 Open Library knows few Italian editions, so many famous books were seeded with the English one
 alone. For the best known of them this asks SBN, the catalogue of the Italian libraries (CC0),
@@ -6,7 +6,11 @@ for the title and the author: SBN also searches the original title of a translat
 Girl" finds "L'amore bugiardo". It asks at most one request a second, saves as it goes and
 starts again from where it stopped.
 
-    cd ml && SUPABASE_DB_URL=postgresql://… uv run python ../tools/catalog_seed/italian.py --works 5000
+    cd ml && SUPABASE_DB_URL=postgresql://… uv run python ../tools/catalog_seed/italian.py --by original --works 5000
+
+`--by title` asks with the Italian title Wikidata gives, for "Il giovane Holden" and the other
+translations SBN does not link to their original title. `--by author` adds the books of Italian
+authors that have a page on the Italian Wikipedia and are not in the catalog.
 
 The log is public: counts and sizes only.
 """
@@ -27,6 +31,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import build
+import wikidata
 
 BASE = "https://opac.sbn.it/opacmobilegw/"
 INTERVAL = 1.0  # seconds between two requests
@@ -76,7 +81,7 @@ def search_path(title: str, author: str) -> str | None:
 
 def main_title(title: str) -> str:
     """Without the subtitle, which catalogues write in many ways."""
-    return re.split(r"\s*:\s|\s+\(", title)[0] or title
+    return re.split(r"\s*:\s|\s+\(|,\s+(?:o|ovvero|ossia)\b", title)[0] or title
 
 
 def surname(name: str) -> str:
@@ -85,6 +90,12 @@ def surname(name: str) -> str:
 
 def heading_surname(heading: object) -> str:
     return build.match_key(str(heading or "").split("<")[0].split(",")[0])
+
+
+def is_surname(heading: str, name: str) -> bool:
+    """Whether a heading's surname, "Tomasi di Lampedusa", is the one of "Giuseppe Tomasi di Lampedusa"."""
+    words = build.match_key(re.sub(r",? (jr|sr)\b\.?", "", name, flags=re.I)).split()
+    return bool(words) and words[-1] in heading.split() and set(heading.split()) <= set(words)
 
 
 # Choosing -------------------------------------------------------------------------
@@ -124,11 +135,10 @@ def candidates(answer: dict, titles: list[str], author_names: list[str]) -> list
     A translation with another title is believed when SBN found it through a telling original
     title, and names its translator: one word such as "Dune" is also in other books' titles.
     """
-    surnames = {surname(name) for name in author_names} - {""}
     known = {build.match_key(main_title(title)) for title in titles} - {""}
-    rows = [row for row in map(brief_row, answer.get("briefRecords") or []) if row and row["surname"] in surnames]
+    rows = [row for row in map(brief_row, answer.get("briefRecords") or []) if row and any(is_surname(row["surname"], name) for name in author_names)]
 
-    same = [row for row in rows if build.match_key(row["title"]) in known or row["subtitle"] in known]
+    same = [row for row in rows if build.match_key(main_title(row["title"])) in known or row["subtitle"] in known]
     if not any(row["translated"] for row in same):
         # With the original title and no translator it may be the English text, printed in Italy for schools.
         telling = any(sum(len(word) >= 4 for word in title.split()) >= 2 for title in known)
@@ -149,7 +159,7 @@ def edition_from(full: dict, row: dict) -> dict | None:
         return None
     first = str(full.get("pubblicazione") or "").split(" ; ")[0]
     publisher = re.sub(r",?\s*(stampa\s*)?\[?c?\.?\s*\d{4}\]?.*$", "", first.partition(" : ")[2]).split(" : ")[0]
-    publisher = build.clean(publisher).strip(" ,.[]©")
+    publisher = build.clean(publisher).strip(" ,.[]©\\")
     pages = re.search(r"(\d+)\s*p\b", str(full.get("descrizioneFisica") or ""))
     edition = {
         "bid": row["bid"],
@@ -183,6 +193,13 @@ def italian_editions(titles: list[str], author: str, author_names: list[str], as
     return found
 
 
+def italian_book(book: dict, ask: Callable[[str], dict]) -> dict | None:
+    """A book Wikidata names, with its editions; None when SBN has none."""
+    names = [person["name"] for person in book["authors"]]
+    editions = italian_editions([book["title"]], names[0], names, ask) if names else []
+    return {**book, "editions": editions} if editions else None
+
+
 # The database ---------------------------------------------------------------------
 
 
@@ -190,9 +207,11 @@ def main() -> None:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ml"))
     from micelio.job import connect
 
-    parser = argparse.ArgumentParser(description="Adds the Italian editions the starter catalog lacks")
+    parser = argparse.ArgumentParser(description="Adds the Italian editions and books the starter catalog lacks")
+    parser.add_argument("--by", choices=("original", "title", "author"), default="original", help="what to look for")
     parser.add_argument("--works", type=int, default=5000, help="how many works to ask about, best known first")
     parser.add_argument("--minutes", type=int, default=270, help="stop after this long")
+    parser.add_argument("--max-db-mb", type=int, default=250, help="stop when the whole database is this big")
     args = parser.parse_args()
     url = os.environ.get("SUPABASE_DB_URL")
     if not url:
@@ -211,21 +230,41 @@ def main() -> None:
         finally:
             connection.close()
 
-    works = query("select id, titles, author, author_names from private.works_without_italian_edition(:n)", n=args.works)
+    def size_mb() -> float:
+        return query("select pg_database_size(current_database())")[0][0] / 1024 / 1024
+
+    if args.by == "author":
+        books = json.dumps(wikidata.books_by_italian_authors())
+        works = [row[0] for row in query("select private.missing_works(cast(:e as jsonb))", e=books)][: args.works]
+    elif args.by == "title":
+        titles = json.dumps(wikidata.italian_titles())
+        works = query("select * from private.works_with_italian_title(cast(:e as jsonb), :n)", e=titles, n=args.works)
+    else:
+        works = query("select * from private.works_without_italian_edition(:n)", n=args.works)
+    print(f"{len(works):,} works to ask about", flush=True)
+
+    def summary() -> str:
+        return ", ".join(f"{key} {count:,}" for key, count in totals.items())
+
     for number, batch in enumerate(itertools.batched(works, BATCH), 1):
-        if time.monotonic() - started > args.minutes * 60:
+        if time.monotonic() - started > args.minutes * 60 or size_mb() >= args.max_db_mb:
             break
-        entries = [
-            {"work": str(work), "editions": italian_editions(titles, author, names, ask)}
-            for work, titles, author, names in batch
-        ]
-        totals.update(query("select private.add_italian_editions(cast(:e as jsonb))", e=json.dumps(entries))[0][0])
+        if args.by == "author":
+            found = [entry for book in batch if (entry := italian_book(book, ask))]
+            outcome = query("select private.seed_italian_works(cast(:e as jsonb))", e=json.dumps(found))
+        else:
+            entries = [
+                {"work": str(work), "by_title": args.by == "title", "editions": italian_editions(titles, author, names, ask)}
+                for work, titles, author, names in batch
+            ]
+            outcome = query("select private.add_italian_editions(cast(:e as jsonb))", e=json.dumps(entries))
+        totals.update(outcome[0][0])
         asked += len(batch)
         if number % 10 == 0:
-            print(f"  {asked:,} works asked, {totals['works']:,} now in Italian", flush=True)
+            print(f"  {asked:,} works asked: {summary()}", flush=True)
     print(
-        f"{asked:,} works asked, {totals['works']:,} now in Italian with {totals['editions']:,} editions, "
-        f"{totals['refused']:,} refused; {ask.requests:,} requests in {(time.monotonic() - started) / 60:.0f} minutes"
+        f"{asked:,} works asked: {summary()}; {ask.requests:,} requests in {(time.monotonic() - started) / 60:.0f} "
+        f"minutes, database {size_mb():.0f} MB"
     )
 
 

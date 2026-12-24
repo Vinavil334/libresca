@@ -77,10 +77,11 @@ class Choosing(unittest.TestCase):
             [b"/works/OL3W\t\t5\t2026-01-01"] * 2,
         )
         self.assertEqual((works, editions), (Counter(OL1W=5, OL2W=1, OL3W=2), Counter(OL11M=5)))
+        covers = {}
         found = build.collect_editions(
             [
                 edition("OL11M", "OL1W", "The Mushroom Wood", EN_1, "eng", covers=[-1, 7], number_of_pages=200),
-                edition("OL12M", "OL1W", "Il bosco dei funghi", IT_1, "ita", publishers=["Sottobosco"]),
+                edition("OL12M", "OL1W", "Il bosco dei funghi", IT_1, "ita", publishers=["Sottobosco"], covers=[-1, 9]),
                 edition("OL13M", "OL1W", "Not really Italian", EN_2, "ita"),
                 edition("OL14M", "OL1W", "Il bosco dei funghi", IT_1, "ita"),
                 edition("OL15M", "OL1W", "Grybų miškas", "9786090000000", "lit", covers=[8], number_of_pages=300, publishers=["X"]),
@@ -88,11 +89,12 @@ class Choosing(unittest.TestCase):
                 edition("OL31M", "OL3W", "Little read", EN_2, "eng"),
                 line("book", "OL41M", {"title": "No work"}),
             ],
-            works, editions, 3, 1,
+            works, editions, 3, 1, covers,
         )  # fmt: skip
         self.assertEqual([row["ol"] for row in found["OL1W"]], ["OL12M", "OL11M"])
         self.assertEqual(found["OL2W"][0]["published_year"], 2019)
         self.assertNotIn("OL3W", found)
+        self.assertEqual(covers, {isbn(IT_1): "9"})
 
         author = {"OL1A": {"ol": "OL1A", "name": "Ada Muskio", "sort_name": "Muskio, Ada", "alternate_names": []}}
         work = {"key": "/works/OL1W", "title": "The Mushroom Wood", "authors": [{"author": {"key": "/authors/OL1A"}}]}
