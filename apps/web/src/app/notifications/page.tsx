@@ -1,5 +1,6 @@
 import { type Notification, listNotifications } from '@libresca/data';
 import { localDate, monthsBetween, notificationTarget, splitNotifications } from '@libresca/domain';
+import { defaultTimeZone } from '@libresca/i18n';
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -26,7 +27,7 @@ export default async function NotificationsPage() {
   const t = await getTranslations('fireflies');
   const format = await getFormatter();
   const notifications = await listNotifications(await createSupabaseServerClient());
-  const today = localDate(new Date());
+  const today = localDate(new Date(), defaultTimeZone);
 
   const text = (item: Notification) => {
     const name = item.actor_name ?? item.borrower_name ?? t('someone');

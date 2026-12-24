@@ -101,8 +101,6 @@ export {
   setOwnHandle,
 } from './friends';
 export {
-  type FriendCopy,
-  type FriendReading,
   type FriendTana,
   getBoscoForWork,
   getFriendTana,
@@ -111,8 +109,6 @@ export {
   type OwnSharing,
   countFriendBooks,
   getOwnSharing,
-  listFriendCopies,
-  listFriendReadings,
   setOwnSharing,
 } from './sharing';
 export {

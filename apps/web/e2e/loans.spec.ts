@@ -101,4 +101,28 @@ test.describe('loans', () => {
     await expect(copies.getByText(/^È già stato da Sara, nel \d{4}\.$/)).toBeVisible();
     await expect(copies.getByRole('button', { name: 'Prestalo a qualcuno' })).toBeVisible();
   });
+
+  test('a copy already lent cannot be promised twice, and removing it says who has it', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const adaClient = (await signInClient(ada)).client;
+    const brunoClient = (await signInClient(bruno)).client;
+    const { data: copy } = await adaClient.from('copies').select('id').single();
+    expect((await brunoClient.rpc('request_loan', { copy: copy!.id })).error).toBeNull();
+    expect((await adaClient.rpc('lend_copy', { copy: copy!.id, borrower_name: 'Zia Pina' })).error).toBeNull();
+
+    await signIn(context, ada, baseURL!);
+    await page.goto('/loans');
+    const requests = page.getByRole('region', { name: 'Bussano alla tana' });
+    await requests.getByRole('button', { name: `Prestalo a ${brunoName}` }).click();
+    await expect(requests.getByRole('alert')).toHaveText(
+      'Questa copia è già in viaggio da qualcun altro. Quando torna, potrai rispondere di sì.',
+    );
+
+    await page.goto(`/books/${workId}`);
+    await page.getByRole('button', { name: 'Togli dalla Tana' }).click();
+    await expect(page.getByText(/^Questa copia è da Zia Pina\./)).toBeVisible();
+  });
 });

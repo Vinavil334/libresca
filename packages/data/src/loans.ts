@@ -56,7 +56,7 @@ export async function withdrawLoanRequest(client: LibrescaClient, loanId: string
   return !error && data === true;
 }
 
-export type LoanAnswerResult = 'done' | 'invalid_date' | 'past_date' | 'not_found' | 'failed';
+export type LoanAnswerResult = 'done' | 'travelling' | 'invalid_date' | 'past_date' | 'not_found' | 'failed';
 
 /** "Prestalo a…" with the chosen return date, or "Non ora". `today` is the user's day. */
 export async function answerLoan(
@@ -76,7 +76,8 @@ export async function answerLoan(
     accept: answer.accept,
     ...(due ? { due } : {}),
   });
-  if (error) return 'failed';
+  // The owner lent the copy to someone else in the meantime: one trip at a time.
+  if (error) return error.code === '23505' ? 'travelling' : 'failed';
   return data === true ? 'done' : 'not_found';
 }
 

@@ -61,34 +61,19 @@ export async function setOwnSharing(
   return !error && (data?.length ?? 0) === 1;
 }
 
-export type FriendCopy = Database['public']['Functions']['friend_copies']['Returns'][number];
-export type FriendReading = Database['public']['Functions']['friend_readings']['Returns'][number];
-
-/** The copies the caller's friends let them see, without the notes. Empty when the query fails. */
-export async function listFriendCopies(client: LibrescaClient): Promise<FriendCopy[]> {
-  const { data, error } = await client.rpc('friend_copies');
-  return error || !data ? [] : data;
-}
-
-/** The readings the caller's friends let them see. Empty when the query fails. */
-export async function listFriendReadings(client: LibrescaClient): Promise<FriendReading[]> {
-  const { data, error } = await client.rpc('friend_readings');
-  return error || !data ? [] : data;
-}
-
 /**
  * How many books each friend shares with the caller, for the Bosco. Copies and readings
  * of the same work count once. `null` when a query fails, so the page can leave it out.
  */
 export async function countFriendBooks(client: LibrescaClient): Promise<Map<string, number> | null> {
   const [copies, readings] = await Promise.all([
-    client.rpc('friend_copies').select('owner_id, work_id'),
-    client.rpc('friend_readings').select('user_id, work_id'),
+    readAll((from, to) => client.rpc('friend_copies').select('id, owner_id, work_id').order('id').range(from, to)),
+    readAll((from, to) => client.rpc('friend_readings').select('id, user_id, work_id').order('id').range(from, to)),
   ]);
-  if (copies.error || readings.error || !copies.data || !readings.data) return null;
+  if (!copies || !readings) return null;
   return booksPerPerson([
-    ...copies.data.map((row) => ({ person: row.owner_id, work: row.work_id })),
-    ...readings.data.map((row) => ({ person: row.user_id, work: row.work_id })),
+    ...copies.map((row) => ({ person: row.owner_id, work: row.work_id })),
+    ...readings.map((row) => ({ person: row.user_id, work: row.work_id })),
   ]);
 }
 
