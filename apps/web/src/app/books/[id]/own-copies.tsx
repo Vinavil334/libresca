@@ -177,6 +177,8 @@ function CopyCard({
   const [failed, setFailed] = useState(false);
   const [removing, startRemoving] = useTransition();
 
+  const away = loans.find((loan) => loan.copy_id === copy.id && loan.status === 'lent');
+
   if (mode === 'edit') {
     return (
       <li className={card}>
@@ -221,6 +223,9 @@ function CopyCard({
       <CopyLoan workId={workId} copyId={copy.id} loans={loans} friends={friends} />
       {mode === 'delete' ? (
         <div className="flex flex-col gap-2">
+          {away && (
+            <p className="type-body-strong text-text">{t('deleteOnLoan', { name: away.borrower_name ?? '' })}</p>
+          )}
           <p className="type-body text-text">{t('deleteQuestion')}</p>
           {failed && (
             <p role="alert" className="type-small text-danger">

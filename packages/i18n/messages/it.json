@@ -255,6 +255,7 @@
     "cancel": "Annulla",
     "delete": "Togli dalla Tana",
     "deleteQuestion": "Togliere questa copia dalla tua Tana? Il libro resta nel catalogo.",
+    "deleteOnLoan": "Questa copia è da {name}. Se la togli, sparisce anche il prestito e non saprai più dov'è il libro.",
     "confirmDelete": "Sì, toglila",
     "fields": {
       "lendable": "Si può prestare",
@@ -845,6 +846,7 @@
     "errors": {
       "invalid_date": "Scrivi una data valida.",
       "past_date": "Questa data è già passata.",
+      "travelling": "Questa copia è già in viaggio da qualcun altro. Quando torna, potrai rispondere di sì.",
       "not_found": "Questo prestito è cambiato: ricarica la pagina.",
       "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
     }

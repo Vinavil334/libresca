@@ -1,5 +1,6 @@
 import { type Loan, listLoans } from '@libresca/data';
 import { editionCoverUrl, groupLoans, isCalm, localDate, monthsBetween } from '@libresca/domain';
+import { defaultTimeZone } from '@libresca/i18n';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -78,7 +79,7 @@ export default async function LoansPage({ searchParams }: Props) {
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
   const loans = userId ? await listLoans(client) : null;
-  const today = localDate(new Date());
+  const today = localDate(new Date(), defaultTimeZone);
 
   if (!loans || !userId) {
     return (
