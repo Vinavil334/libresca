@@ -177,10 +177,24 @@ export function editionsWithoutCover(
   return [...ids].sort();
 }
 
-/** The page of the book on Google Books, to link next to a cover that comes from there. */
-export function googleBooksPage(edition: Pick<CoverEdition, 'cover_source' | 'cover_id'>): string | null {
-  if (edition.cover_source !== 'googlebooks' || !edition.cover_id) return null;
-  return `https://books.google.com/books?id=${encodeURIComponent(edition.cover_id)}`;
+/** Where a cover comes from and the page to link next to it, as the sources ask; `null` for our own. */
+export function coverOrigin(
+  edition: Pick<CoverEdition, 'cover_source' | 'cover_id'> & { isbn13: string | null },
+): { source: 'openlibrary' | 'googlebooks' | 'inventaire' | 'hardcover'; url: string } | null {
+  const { cover_source: source, cover_id: id, isbn13 } = edition;
+  if (!id) return null;
+  switch (source) {
+    case 'openlibrary':
+      return { source, url: isbn13 ? `https://openlibrary.org/isbn/${isbn13}` : 'https://openlibrary.org' };
+    case 'googlebooks':
+      return { source, url: `https://books.google.com/books?id=${encodeURIComponent(id)}` };
+    case 'inventaire':
+      return { source, url: isbn13 ? `https://inventaire.io/entity/isbn:${isbn13}` : 'https://inventaire.io' };
+    case 'hardcover':
+      return { source, url: 'https://hardcover.app' };
+    default:
+      return null;
+  }
 }
 
 /** The image of an edition: a photo from our bucket, or a cover loaded live from its source. */
@@ -188,8 +202,7 @@ export function editionCoverUrl(edition: Omit<CoverEdition, 'id'> | null, supaba
   if (!edition) return null;
   const source = edition.cover_source;
   if (source === 'upload') return edition.cover_path ? coverPhotoUrl(supabaseUrl, edition.cover_path) : null;
-  if (!edition.cover_id || (source !== 'openlibrary' && source !== 'googlebooks')) return null;
-  return coverUrl(source, edition.cover_id);
+  return source && edition.cover_id ? coverUrl(source, edition.cover_id) : null;
 }
 
 /**

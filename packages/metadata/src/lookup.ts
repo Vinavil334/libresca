@@ -17,13 +17,14 @@ import type { IsbnLookup, SourceName, SourceRecord, SourceStatus } from './types
  * Open data may be kept for a while, and shared for a month when a shared cache is given;
  * Google Books only as long as its headers allow, and never shared.
  */
-const openData: CachePolicy = { kind: 'fixed', ttlMs: 60 * 60 * 1000, sharedTtlSeconds: 30 * 24 * 60 * 60 };
+export const openData: CachePolicy = { kind: 'fixed', ttlMs: 60 * 60 * 1000, sharedTtlSeconds: 30 * 24 * 60 * 60 };
 const googleData: CachePolicy = { kind: 'header' };
 
 /** The pacing the sources ask for (docs/ARCHITECTURE.md): Open Library 3/s when identified, SBN 1/s. */
 export const sourcePacing: Record<string, number> = {
   'openlibrary.org': 334,
   'opac.sbn.it': 1000,
+  'inventaire.io': 1000,
 };
 
 /**
@@ -57,7 +58,7 @@ export interface LookupOptions {
   skipSbn?: boolean;
 }
 
-type SourceOutcome = { status: SourceStatus; record?: SourceRecord };
+export type SourceOutcome = { status: SourceStatus; record?: SourceRecord };
 
 function failed(result: Exclude<HttpResult, { status: 'ok' }>): SourceOutcome {
   return { status: result.status === 'not_found' ? 'not_found' : 'unavailable' };
@@ -76,7 +77,7 @@ async function fromOpenLibrary(isbn13: string, http: HttpClient, shared?: Shared
   return record ? { status: 'found', record } : { status: 'not_found' };
 }
 
-async function fromGoogleBooks(isbn13: string, options: LookupOptions): Promise<SourceOutcome> {
+export async function fromGoogleBooks(isbn13: string, options: LookupOptions): Promise<SourceOutcome> {
   if (!options.googleBooksKey) return { status: 'skipped' };
   const url = googleBooksIsbnUrl(isbn13, { apiKey: options.googleBooksKey, quotaUser: options.quotaUser });
   const response = await options.http.getJson(url, googleData);

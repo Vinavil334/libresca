@@ -11,13 +11,16 @@ import { listOwnEditionsWithoutCover } from './tana';
  * every edition is asked once per run even when no source has its cover.
  */
 
+/** The sources a cover can be found in while the app is used. */
+export type SourceOfCovers = 'openlibrary' | 'inventaire' | 'googlebooks';
+
 /** What a step needs from the sources, provided by `packages/metadata` (`lookupCover`). */
 export interface CoverSources {
   coverFor(
     isbn13: string,
     allowGoogle: boolean,
   ): Promise<{
-    cover: { source: 'openlibrary' | 'googlebooks'; id: string } | null;
+    cover: { source: SourceOfCovers; id: string } | null;
     usedGoogle: boolean;
     failed?: boolean;
   }>;
@@ -112,7 +115,7 @@ export interface WorkCoverOptions {
 
 /** A cover just saved, ready for `editionCoverUrl`. */
 export interface FilledCover {
-  cover_source: 'openlibrary' | 'googlebooks';
+  cover_source: SourceOfCovers;
   cover_id: string;
   cover_path: null;
 }

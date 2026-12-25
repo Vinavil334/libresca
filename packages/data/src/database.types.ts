@@ -1327,7 +1327,7 @@ export type Database = {
     };
     Enums: {
       contributor_role: 'translator' | 'editor' | 'illustrator' | 'introduction' | 'other';
-      cover_source: 'openlibrary' | 'googlebooks' | 'upload' | 'generated';
+      cover_source: 'openlibrary' | 'googlebooks' | 'upload' | 'generated' | 'inventaire' | 'hardcover';
       edition_format: 'hardcover' | 'paperback' | 'ebook' | 'audiobook' | 'other';
       friendship_status: 'pending' | 'accepted';
       loan_status: 'requested' | 'accepted' | 'lent' | 'returned' | 'declined';
@@ -1458,7 +1458,7 @@ export const Constants = {
   public: {
     Enums: {
       contributor_role: ['translator', 'editor', 'illustrator', 'introduction', 'other'],
-      cover_source: ['openlibrary', 'googlebooks', 'upload', 'generated'],
+      cover_source: ['openlibrary', 'googlebooks', 'upload', 'generated', 'inventaire', 'hardcover'],
       edition_format: ['hardcover', 'paperback', 'ebook', 'audiobook', 'other'],
       friendship_status: ['pending', 'accepted'],
       loan_status: ['requested', 'accepted', 'lent', 'returned', 'declined'],
