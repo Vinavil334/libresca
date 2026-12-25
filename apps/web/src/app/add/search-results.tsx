@@ -1,13 +1,15 @@
 'use client';
 
 import type { FoundWork } from '@libresca/data';
-import { bookHref, editionCoverUrl, preferredEditions } from '@libresca/domain';
+import { type OwnWorkState, bookHref, editionCoverUrl, preferredEditions } from '@libresca/domain';
 import type { BookSearchResponse, CandidateEdition, MatchedCandidate } from '@libresca/metadata/client';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/button';
+import { ScanIcon } from '@/components/icons';
+import { StatusPill } from '@/components/status-pill';
 
 const card = 'ruled';
 
@@ -41,6 +43,18 @@ function EditionButton({
   );
 }
 
+/** "Ce l'hai" and the reading, for a work already in the Tana: the answer to "ce l'ho già?". */
+function MineLine({ state }: { state?: OwnWorkState }) {
+  const t = useTranslations('add.results');
+  if (!state) return null;
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {state.owned && <span className="cut-corners bg-why px-2 type-label text-text">{t('owned')}</span>}
+      {state.status && <StatusPill status={state.status} />}
+    </span>
+  );
+}
+
 /** "Nel tuo Bosco: Marta e Luca", for a work some friends have. */
 function BoscoLine({ names }: { names?: string[] }) {
   const t = useTranslations('add.results');
@@ -56,10 +70,12 @@ function BoscoLine({ names }: { names?: string[] }) {
 function Candidate({
   candidate,
   bosco,
+  mine,
   onChoose,
 }: {
   candidate: MatchedCandidate;
   bosco?: Record<string, string[]>;
+  mine?: Record<string, OwnWorkState>;
   onChoose: (candidate: MatchedCandidate, edition: CandidateEdition) => void;
 }) {
   const t = useTranslations('add.results');
@@ -92,6 +108,7 @@ function Candidate({
               {match.basis === 'identifier' ? t('inCatalog') : t('maybeInCatalog')}
             </Link>
           )}
+          {match && <MineLine state={mine?.[match.workId]} />}
           {match && <BoscoLine names={bosco?.[match.workId]} />}
         </div>
       </div>
@@ -116,6 +133,7 @@ export function SearchResults({
   onElsewhere,
   onChoose,
   onManual,
+  onScan,
 }: {
   results: BookSearchResponse<FoundWork>;
   supabaseUrl: string;
@@ -124,6 +142,7 @@ export function SearchResults({
   onElsewhere: () => void;
   onChoose: (candidate: MatchedCandidate, edition: CandidateEdition) => void;
   onManual: () => void;
+  onScan: () => void;
 }) {
   const t = useTranslations('add.results');
   const format = useFormatter();
@@ -164,6 +183,7 @@ export function SearchResults({
                     {!work.editions.some((edition) => edition.language === null || edition.language === locale) && (
                       <span className="type-small text-text-muted">{t('foreignOnly')}</span>
                     )}
+                    <MineLine state={results.mine?.[work.id]} />
                     <BoscoLine names={results.bosco?.[work.id]} />
                   </span>
                 </Link>
@@ -180,7 +200,13 @@ export function SearchResults({
           </h2>
           <ul className="flex flex-col gap-4">
             {results.candidates.map((candidate) => (
-              <Candidate key={candidate.key} candidate={candidate} bosco={results.bosco} onChoose={onChoose} />
+              <Candidate
+                key={candidate.key}
+                candidate={candidate}
+                bosco={results.bosco}
+                mine={results.mine}
+                onChoose={onChoose}
+              />
             ))}
           </ul>
         </section>
@@ -197,6 +223,10 @@ export function SearchResults({
             )}
             <Button type="button" variant="secondary" onClick={onManual}>
               {t('manual')}
+            </Button>
+            <Button type="button" variant="secondary" onClick={onScan}>
+              <ScanIcon />
+              {t('scan')}
             </Button>
           </div>
         </div>

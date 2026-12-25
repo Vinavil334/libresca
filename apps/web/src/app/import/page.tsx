@@ -3,6 +3,7 @@ import type { GoodreadsBook } from '@libresca/domain';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { BackLink } from '@/components/back-link';
 import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -20,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function ImportPage() {
   const t = await getTranslations('import');
+  const tNav = await getTranslations('nav');
   const client = await createSupabaseServerClient();
   const job = await getLatestImport(client);
   const [progress, review] = job
@@ -40,6 +42,7 @@ export default async function ImportPage() {
     <AppShell>
       <SceneHeader scene="add" title={t('title')} subtitle={t('subtitle')} />
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <BackLink href="/me">{tNav('me')}</BackLink>
         <ImportGoodreads latest={progress} review={items} />
       </main>
     </AppShell>

@@ -103,12 +103,15 @@ export {
 } from './readings';
 export {
   type CoverEdition,
+  type OwnWorkState,
   type TanaBook,
   type TanaCopyRow,
   type TanaFilter,
   type TanaOrder,
   type TanaReadingRow,
   type TanaShelfRow,
+  type TanaView,
+  type TanaViewMode,
   type TanaWishRow,
   type TanaWork,
   buildTana,
@@ -116,6 +119,8 @@ export {
   editionsWithoutCover,
   foldText,
   matchesTana,
+  ownStatesByWork,
+  parseTanaView,
   preferredEditions,
   sortTana,
   tanaCopyFilters,
@@ -123,6 +128,8 @@ export {
   tanaFilters,
   tanaOrders,
   tanaReadingFilters,
+  tanaViewQuery,
+  tanaViews,
 } from './tana';
 export { type CatalogHit, catalogAnswers } from './catalog-search';
 export { type ShelfNameIssue, type ShelfNameValidation, shelfNameMaxLength, validateShelfName } from './shelves';

@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { BookCover } from '@/components/book-cover';
+import { BackLink } from '@/components/back-link';
 import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
@@ -20,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** "Scaffali": one card per shelf with up to three covers, its name and how many books it holds. */
 export default async function ShelvesPage() {
   const t = await getTranslations('shelves');
+  const tNav = await getTranslations('nav');
   const tTana = await getTranslations('tana');
   const client = await createSupabaseServerClient();
   const [shelves, books] = await Promise.all([listOwnShelves(client), listOwnTana(client)]);
@@ -29,6 +31,7 @@ export default async function ShelvesPage() {
     <AppShell>
       <SceneHeader scene="shelves" title={t('title')} subtitle={t('subtitle', { count: shelves?.length ?? 0 })} />
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <BackLink href="/">{tNav('tana')}</BackLink>
         <NewShelf />
         {!shelves || !books ? (
           <p role="alert" className="type-body text-danger">

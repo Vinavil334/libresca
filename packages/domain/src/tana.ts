@@ -207,6 +207,62 @@ export type TanaFilter = (typeof tanaFilters)[number];
 export const tanaOrders = ['recent', 'title', 'author'] as const;
 export type TanaOrder = (typeof tanaOrders)[number];
 
+export const tanaViews = ['list', 'grid'] as const;
+export type TanaViewMode = (typeof tanaViews)[number];
+
+/** What narrows and arranges the Tana. It travels in the address, so going back finds it as it was. */
+export interface TanaView {
+  query: string;
+  filters: TanaFilter[];
+  order: TanaOrder;
+  /** `null` until the person chooses: the screen decides. */
+  mode: TanaViewMode | null;
+}
+
+const oneOf = <T extends string>(values: readonly T[], value: string | null): T | null =>
+  values.find((item) => item === value) ?? null;
+
+/** Reads the view from the address; anything unknown is left out. */
+export function parseTanaView(params: { get(name: string): string | null }): TanaView {
+  const asked = (params.get('show') ?? '').split(',');
+  return {
+    query: params.get('q') ?? '',
+    filters: tanaFilters.filter((filter) => asked.includes(filter)),
+    order: oneOf(tanaOrders, params.get('sort')) ?? 'recent',
+    mode: oneOf(tanaViews, params.get('view')),
+  };
+}
+
+/** The query string of a view, empty when nothing was chosen. */
+export function tanaViewQuery({ query, filters, order, mode }: TanaView): string {
+  const params: [string, string][] = [];
+  if (query.trim()) params.push(['q', query]);
+  if (filters.length > 0) params.push(['show', filters.join(',')]);
+  if (order !== 'recent') params.push(['sort', order]);
+  if (mode) params.push(['view', mode]);
+  return params.map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join('&');
+}
+
+/** Where the caller stands with a work found by the search: "Ce l'hai", "Letto". */
+export interface OwnWorkState {
+  owned: boolean;
+  status: ReadingStatus | null;
+}
+
+/** The state of each work the caller has a copy or a reading of, by work id. */
+export function ownStatesByWork(
+  ownedWorkIds: readonly string[],
+  readings: readonly (Omit<TanaReadingRow, 'work' | 'rating_quarter' | 'edition_id'> & { work_id: string })[],
+): Record<string, OwnWorkState> {
+  const states: Record<string, OwnWorkState> = {};
+  for (const id of ownedWorkIds) states[id] = { owned: true, status: null };
+  for (const { work_id, status } of sortReadings([...readings])) {
+    const state = (states[work_id] ??= { owned: false, status: null });
+    state.status ??= status;
+  }
+  return states;
+}
+
 /** Lowercase without accents, so "citta" finds "Città". */
 export function foldText(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();

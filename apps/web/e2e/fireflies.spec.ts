@@ -60,7 +60,10 @@ test.describe('lucciole and the Bosco feed', () => {
     const feed = page.getByRole('region', { name: 'Cosa succede nel Bosco' });
     await expect(feed.getByText(`${brunoName} ha cominciato «${stoner}»`)).toBeVisible();
 
-    await page.getByRole('link', { name: '1 lucciola nuova', exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Nel Bosco' })
+      .getByRole('link', { name: /1 lucciola nuova/ })
+      .click();
     await expect(page.getByRole('heading', { name: 'Lucciole', level: 1 })).toBeVisible();
     const fresh = page.getByRole('region', { name: 'Nuove' });
     await expect(fresh.getByText(`${brunoName} ti chiede «${seta}».`)).toBeVisible();

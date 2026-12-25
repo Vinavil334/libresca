@@ -86,7 +86,7 @@ test.describe('adding a book', () => {
 
     await page.goto('/');
     await page.getByRole('link', { name: 'Cercalo per titolo o autore' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Aggiungi un libro' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Cerca un libro' })).toBeVisible();
 
     await page
       .getByRole('searchbox', { name: 'Titolo, autore o ISBN' })
@@ -171,7 +171,7 @@ test.describe('adding a book', () => {
     await page.getByRole('button', { name: 'Aggiungi alla Tana' }).click();
     await expect(page.getByText('Scrivi un anno, per esempio 2019.')).toBeVisible();
     await expect(page.getByLabel('Anno di questa edizione')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page).toHaveURL(/\/add$/);
+    await expect(page).toHaveURL(/\/add\?q=/);
   });
 
   test('a book typed by hand gets a cover photo, a language and a translator', async ({ page }) => {

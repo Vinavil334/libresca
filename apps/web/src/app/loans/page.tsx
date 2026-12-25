@@ -6,7 +6,9 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { ButtonLink } from '@/components/button';
 import { BookCover } from '@/components/book-cover';
+import { BackLink } from '@/components/back-link';
 import { SceneHeader } from '@/components/scene-header';
 import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
@@ -75,6 +77,7 @@ function Section({
  */
 export default async function LoansPage({ searchParams }: Props) {
   const t = await getTranslations('loans');
+  const tNav = await getTranslations('nav');
   const side = (await searchParams).side === 'borrowed' ? 'borrowed' : 'lent';
   const client = await createSupabaseServerClient();
   const userId = await currentUserId(client);
@@ -114,6 +117,7 @@ export default async function LoansPage({ searchParams }: Props) {
     <AppShell>
       <SceneHeader scene="loans" title={t('title')} subtitle={t('subtitle')} />
       <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <BackLink href="/friends">{tNav('bosco')}</BackLink>
         <nav aria-label={t('sides.label')} className="inline-flex flex-wrap gap-1 self-start">
           {tab('lent', t('sides.lent', { count: lentCount }))}
           {tab('borrowed', t('sides.borrowed', { count: borrowedCount }))}
@@ -218,7 +222,12 @@ export default async function LoansPage({ searchParams }: Props) {
                 ))}
               </Section>
             )}
-            <p className="type-small text-text-muted">{t('lendHint')}</p>
+            <div className="flex flex-col items-start gap-2 ruled">
+              <p className="type-body text-text">{t('lendHint')}</p>
+              <ButtonLink href="/?show=lendable" variant="secondary">
+                {t('lendPick')}
+              </ButtonLink>
+            </div>
           </>
         ) : (
           <>

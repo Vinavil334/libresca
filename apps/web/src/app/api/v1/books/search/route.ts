@@ -1,4 +1,4 @@
-import { type FoundWork, findWorksByIdentifiers, listBoscoNames, searchWorks } from '@libresca/data';
+import { type FoundWork, findWorksByIdentifiers, listBoscoNames, listOwnWorkStates, searchWorks } from '@libresca/data';
 import { catalogAnswers, searchQuery } from '@libresca/domain';
 import { type BookSearch, type BookSearchResponse, identifiersOf, matchCatalog, searchBooks } from '@libresca/metadata';
 import { getLocale } from 'next-intl/server';
@@ -17,7 +17,7 @@ const notAsked: BookSearch = { sources: { openlibrary: 'skipped', googlebooks: '
  * GET /api/v1/books/search?q=: works in the catalog and works found by Open Library,
  * Google Books and SBN for free text, title or author. External candidates already in the catalog
  * point to their work, so the client can offer it instead of creating a duplicate; `bosco`
- * names the friends who have those works.
+ * names the friends who have those works and `mine` the ones the caller has.
  *
  * With `scope=catalog` only the catalog is searched, which takes a moment and no quota;
  * `answered` tells the client whether that is enough or the sources are worth asking.
@@ -52,9 +52,13 @@ export async function GET(request: NextRequest) {
   }));
 
   const candidates = matchCatalog(search.hits, catalogRefs, ids);
-  const bosco = await listBoscoNames(auth.client, [
+  const workIds = [
     ...catalog.map((work) => work.id),
     ...candidates.flatMap((candidate) => (candidate.catalogMatch ? [candidate.catalogMatch.workId] : [])),
+  ];
+  const [bosco, mine] = await Promise.all([
+    listBoscoNames(auth.client, workIds),
+    listOwnWorkStates(auth.client, workIds),
   ]);
 
   const body: BookSearchResponse<FoundWork> = {
@@ -72,6 +76,7 @@ export async function GET(request: NextRequest) {
     sources: search.sources,
     candidates,
     bosco,
+    mine,
   };
   return NextResponse.json(body, { headers: { 'Cache-Control': 'private, no-store' } });
 }

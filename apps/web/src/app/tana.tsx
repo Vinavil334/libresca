@@ -3,16 +3,22 @@
 import {
   type TanaFilter,
   type TanaOrder,
+  type TanaView,
+  type TanaViewMode,
   matchesTana,
+  parseTanaView,
   sortTana,
   tanaCopyFilters,
   tanaCounts,
   tanaOrders,
   tanaReadingFilters,
+  tanaViewQuery,
+  tanaViews,
 } from '@libresca/domain';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { BookCover } from '@/components/book-cover';
 import { BookRow, type TanaEntry } from '@/components/book-row';
@@ -20,10 +26,9 @@ import { ButtonLink, buttonClasses } from '@/components/button';
 import { Creature } from '@/components/creature';
 import { SearchIcon } from '@/components/icons';
 import { RatingNumber } from '@/components/mushroom-rating';
+import { signLinkClasses } from '@/components/scene-header';
 import { Select } from '@/components/select';
 import { StatusPill } from '@/components/status-pill';
-
-type View = 'list' | 'grid';
 
 /** A shelf in the side column of the Tana. */
 export interface ShelfLink {
@@ -64,7 +69,7 @@ function Chip({
       type="button"
       aria-pressed={pressed}
       onClick={onToggle}
-      className={`inline-flex min-h-[2.75rem] items-center gap-2 px-1 type-label ${pressed ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
+      className={`inline-flex min-h-[2.75rem] shrink-0 items-center gap-2 px-1 type-label whitespace-nowrap ${pressed ? 'frame-chip-on text-on-honey' : 'frame-chip text-text'}`}
     >
       {label}
       <span className="hidden type-small lg:inline">{count}</span>
@@ -73,11 +78,11 @@ function Chip({
 }
 
 /** "Elenco / Griglia" (DESIGN_SYSTEM.md, Segmented): the selected view in inverse. */
-function Segmented({ view, onChange }: { view: View; onChange: (view: View) => void }) {
+function Segmented({ view, onChange }: { view: TanaViewMode; onChange: (view: TanaViewMode) => void }) {
   const t = useTranslations('tana.view');
   return (
     <div role="group" aria-label={t('label')} className="inline-flex">
-      {(['list', 'grid'] as const).map((value) => (
+      {tanaViews.map((value) => (
         <button
           key={value}
           type="button"
@@ -123,6 +128,7 @@ function BookTile({ book }: { book: TanaEntry }) {
 /**
  * The Tana, or one of its shelves: search, chips and order on the books already loaded,
  * so filtering is instant. "Stai leggendo" comes first when nothing narrows the list.
+ * What was searched and chosen stays in the address, so coming back from a book finds it again.
  * On desktop the books start as a grid of covers, on a phone as a list.
  */
 export function Tana({
@@ -139,11 +145,29 @@ export function Tana({
   const format = useFormatter();
   const locale = useLocale();
   const wide = useWide();
-  const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<TanaFilter[]>([]);
-  const [order, setOrder] = useState<TanaOrder>('recent');
-  const [chosenView, setChosenView] = useState<View | null>(null);
-  const view: View = chosenView ?? (wide || inShelf ? 'grid' : 'list');
+  const params = useSearchParams();
+  const [chosen, setChosen] = useState<TanaView>(() => parseTanaView(params));
+  const { query, filters, order } = chosen;
+  const view: TanaViewMode = chosen.mode ?? (wide || inShelf ? 'grid' : 'list');
+
+  function change(next: Partial<TanaView>) {
+    const changed = { ...chosen, ...next };
+    setChosen(changed);
+    const search = tanaViewQuery(changed);
+    try {
+      window.history.replaceState(null, '', window.location.pathname + (search && `?${search}`));
+    } catch {
+      // Safari limits how often the address may change: the list on screen is right anyway.
+    }
+  }
+
+  // "Tana" in the bar, tapped while here, opens the plain address: the whole Tana again.
+  const plain = params.size === 0;
+  useEffect(() => {
+    if (!plain || window.location.search !== '') return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address changed from outside this component
+    setChosen((current) => ({ ...current, query: '', filters: [] }));
+  }, [plain]);
 
   const counts = useMemo(() => tanaCounts(books), [books]);
   const sorted = useMemo(() => sortTana(books, order, locale), [books, order, locale]);
@@ -152,7 +176,7 @@ export function Tana({
   const readingNow = narrowed || inShelf ? [] : sorted.filter((book) => book.status === 'reading');
 
   const toggle = (filter: TanaFilter) =>
-    setFilters((current) => (current.includes(filter) ? current.filter((f) => f !== filter) : [...current, filter]));
+    change({ filters: filters.includes(filter) ? filters.filter((f) => f !== filter) : [...filters, filter] });
   const total = narrowed
     ? filters.length > 0
       ? t('shownOnly', {
@@ -168,7 +192,7 @@ export function Tana({
 
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 pt-6 pb-8 sm:px-6 lg:grid-cols-[16rem_1fr] lg:items-start">
-      <aside className="flex flex-col gap-4">
+      <aside className="flex min-w-[0] flex-col gap-4">
         <div className="relative">
           <label htmlFor="tana-query" className="sr-only">
             {t('search')}
@@ -178,54 +202,53 @@ export function Tana({
             id="tana-query"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => change({ query: event.target.value })}
             placeholder={t('search')}
             autoComplete="off"
             enterKeyHint="search"
             className="min-h-[3.25rem] w-full frame-field py-2 pr-2 pl-[2.75rem] type-body text-text placeholder:text-text-muted"
           />
         </div>
-        <div role="group" aria-labelledby="tana-reading-filters" className="flex flex-col gap-2">
-          <p id="tana-reading-filters" className="hidden type-label text-text lg:block">
-            {t('filterGroups.reading')}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {tanaReadingFilters.map((filter) => (
-              <Chip
-                key={filter}
-                label={tFilters(filter)}
-                count={counts[filter]}
-                pressed={filters.includes(filter)}
-                onToggle={() => toggle(filter)}
-              />
-            ))}
-            {/* On a phone the copy chips stay hidden; the wishes keep a chip of their own (F2.7). */}
-            <span className="contents lg:hidden">
-              <Chip
-                label={tFilters('wished')}
-                count={counts.wished}
-                pressed={filters.includes('wished')}
-                onToggle={() => toggle('wished')}
-              />
-            </span>
+        {/* On a phone the chips are one row that scrolls sideways, so the books stay close. */}
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-[0] lg:flex-col lg:gap-4 lg:overflow-visible lg:p-[0]">
+          <div role="group" aria-labelledby="tana-reading-filters" className="flex shrink-0 flex-col gap-2">
+            <p id="tana-reading-filters" className="hidden type-label text-text lg:block">
+              {t('filterGroups.reading')}
+            </p>
+            <div className="flex gap-2 lg:flex-wrap">
+              {tanaReadingFilters.map((filter) => (
+                <Chip
+                  key={filter}
+                  label={tFilters(filter)}
+                  count={counts[filter]}
+                  pressed={filters.includes(filter)}
+                  onToggle={() => toggle(filter)}
+                />
+              ))}
+            </div>
+          </div>
+          <div role="group" aria-labelledby="tana-copy-filters" className="flex shrink-0 flex-col gap-2">
+            <p id="tana-copy-filters" className="hidden type-label text-text lg:block">
+              {t('filterGroups.copies')}
+            </p>
+            <div className="flex gap-2 lg:flex-wrap">
+              {tanaCopyFilters.map((filter) => (
+                <Chip
+                  key={filter}
+                  label={tFilters(filter)}
+                  count={counts[filter]}
+                  pressed={filters.includes(filter)}
+                  onToggle={() => toggle(filter)}
+                />
+              ))}
+            </div>
           </div>
         </div>
-        <div role="group" aria-labelledby="tana-copy-filters" className="hidden flex-col gap-2 lg:flex">
-          <p id="tana-copy-filters" className="type-label text-text">
-            {t('filterGroups.copies')}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {tanaCopyFilters.map((filter) => (
-              <Chip
-                key={filter}
-                label={tFilters(filter)}
-                count={counts[filter]}
-                pressed={filters.includes(filter)}
-                onToggle={() => toggle(filter)}
-              />
-            ))}
-          </div>
-        </div>
+        {shelves && (
+          <Link href="/shelves" className={`${signLinkClasses} self-start lg:hidden`}>
+            {t('shelvesLink', { count: shelves.length })}
+          </Link>
+        )}
         {shelves && (
           <nav aria-labelledby="tana-shelves" className="hidden flex-col gap-2 lg:flex">
             <p id="tana-shelves" className="type-label text-text">
@@ -278,14 +301,14 @@ export function Tana({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Segmented view={view} onChange={setChosenView} />
+              <Segmented view={view} onChange={(mode) => change({ mode })} />
               <label htmlFor="tana-order" className="sr-only">
                 {t('orderLabel')}
               </label>
               <Select
                 id="tana-order"
                 value={order}
-                onChange={(event) => setOrder(event.target.value as TanaOrder)}
+                onChange={(event) => change({ order: event.target.value as TanaOrder })}
                 className="min-h-[2.75rem] frame-chip pr-[2.25rem] pl-1 type-label text-text"
               >
                 {tanaOrders.map((value) => (
@@ -294,11 +317,6 @@ export function Tana({
                   </option>
                 ))}
               </Select>
-              {shelves && (
-                <Link href="/shelves" className={buttonClasses('quiet', 'min-h-[2.75rem] lg:hidden')}>
-                  {t('filterGroups.shelves')}
-                </Link>
-              )}
             </div>
           </div>
 
@@ -321,10 +339,19 @@ export function Tana({
               <NoResults
                 query={query.trim()}
                 filters={filters}
-                onClearFilters={() => setFilters([])}
-                onClearQuery={() => setQuery('')}
+                onClearFilters={() => change({ filters: [] })}
+                onClearQuery={() => change({ query: '' })}
               />
             )
+          )}
+          {/* The search looks only among one's own books: the next step is every other book. */}
+          {shown.length > 0 && query.trim() && (
+            <div className="flex flex-col items-start gap-3 ruled">
+              <p className="type-body text-text">{t('searchFurther')}</p>
+              <ButtonLink href={`/add?q=${encodeURIComponent(query.trim())}`} variant="secondary">
+                {t('noResults.searchCatalog')}
+              </ButtonLink>
+            </div>
           )}
         </section>
       </div>

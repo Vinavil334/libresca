@@ -39,12 +39,18 @@ export default async function MePage() {
         )}
         {profile && <HandleForm handle={profile.handle} suggestion={suggestHandle(profile.display_name)} />}
         {sharing && <SharingSettings initial={sharing} />}
-        <ButtonLink href="/import" variant="secondary" className="self-start">
-          {t('import')}
-        </ButtonLink>
+        <section aria-labelledby="import-heading" className="flex flex-col gap-3 ruled">
+          <h2 id="import-heading" className="type-heading text-text">
+            {t('importHeading')}
+          </h2>
+          <p className="type-body text-text-muted">{t('importIntro')}</p>
+          <ButtonLink href="/import" variant="secondary" className="self-start">
+            {t('import')}
+          </ButtonLink>
+        </section>
         <FindCovers />
         <ExportData />
-        <section aria-labelledby="account-heading" className="flex flex-col gap-3">
+        <section aria-labelledby="account-heading" className="flex flex-col gap-3 ruled">
           <h2 id="account-heading" className="type-heading text-text">
             {t('deleteAccount.heading')}
           </h2>

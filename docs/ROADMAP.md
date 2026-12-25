@@ -137,6 +137,7 @@ Dettagli in [ADR-0005](adr/0005-portabilita-mobile-e-pubblico.md), [ADR-0006](ad
 - [ ] **F4.4** (S) Notifiche push
 - [ ] **F4.5** (M) Audit di accessibilità e prestazioni su telefoni economici
 - [ ] **F4.6** (S) Job di pulizia delle foto di copertina caricate e mai usate da un'edizione, più vecchie di un giorno
+- [x] **F4.7** (M) Percorsi più semplici: "Cerca" al centro della barra con lo scanner al suo interno, "Ce l'hai" e stato di lettura nei risultati (`mine` in `/api/v1/books/search`), "Indietro" che torna da dove si era arrivati, ricerca e filtri conservati nell'indirizzo, Bosco riordinato, link per tornare in prestiti, lucciole, spore, scaffali e import
 
 ## F5 · Apertura e app mobile
 
@@ -221,3 +222,4 @@ F0 non dipende dal design. Da F0.3 in poi la UI usa i token di `packages/tokens`
 | 2026-12-24 | Nuova F1.15: le edizioni italiane passano davanti, e quelle che mancano ai libri famosi si cercano in SBN | Richiesta dell'utente: Yesteryear e Divisione antimemetica uscivano nell'edizione inglese |
 | 2026-12-24 | Nuova F1.16: Wikidata tra le fonti del catalogo di partenza, solo per titoli italiani ed elenco dei libri | Richiesta dell'utente: archivio più completo |
 | 2026-12-24 | Chiusa D5: la grafica passa dalla direzione "Sottobosco" alla pixel art di Funghesca; `docs/design/assets/` resta come archivio (ADR-0011) | Richiesta dell'utente: una grafica meno "vibecodata" e più vera, come nell'altro progetto |
+| 2026-12-25 | Nuova F4.7, chiusa: "Cerca" prende il posto di "Scansiona" nella barra, e la pagina di aggiunta diventa quella di ricerca | Richiesta dell'utente: schermate più user friendly, la ricerca si raggiungeva solo dallo scanner |

@@ -12,6 +12,7 @@ import { AppShell } from '@/components/app-shell';
 import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
+import { RemoveFriend } from '../remove-friend';
 import { FriendTana } from './friend-tana';
 import { WishList } from './wish-list';
 
@@ -123,6 +124,7 @@ export default async function FriendTanaPage({ params, searchParams }: Props) {
           <p className="type-body text-text">{t('empty', { name })}</p>
         )}
         <p className="type-small text-text-muted">{t('onlyShared', { name })}</p>
+        <RemoveFriend id={friendId} name={name} />
       </main>
     </AppShell>
   );
