@@ -13,7 +13,7 @@ Le edizioni italiane arrivano quasi tutte da SBN, che non ha copertine, e i dump
 Aggiungiamo due fonti, che si possono interrogare anche per tutto il catalogo con il workflow "Catalog covers" (`tools/catalog_seed/covers.py`), dai libri che le persone hanno ai meno noti:
 
 - **Inventaire:** archivio aperto di libri, con i dati in CC0. In una prova del 25 dicembre 2026 aveva la copertina di 18 edizioni italiane su 83, di autori noti. Si chiede anche dal vivo, dopo Open Library e prima di Google Books.
-- **Hardcover:** le [regole della sua API](https://hardcover.app/pages/policies) lasciano a un progetto personale l'uso dei dati e il collegamento diretto alle immagini, con un link a Hardcover. Serve un token gratuito (5.000 richieste al giorno), che resta nei segreti di GitHub. Quante copertine italiane abbia è da misurare con `--check`.
+- **Hardcover:** le [regole della sua API](https://hardcover.app/pages/policies) lasciano a un progetto personale l'uso dei dati e il collegamento diretto alle immagini, con un link a Hardcover. Serve un token gratuito (5.000 richieste al giorno), che resta nei segreti di GitHub. Nel caricamento del 25 dicembre 2026 ha dato 3.142 copertine su 22.394 libri, contro circa 1.340 di Inventaire.
 
 Come per le altre fonti si salva solo il riferimento all'immagine, che si carica dal suo sito. La scheda libro dice da dove viene la copertina e ne mette il link.
 
