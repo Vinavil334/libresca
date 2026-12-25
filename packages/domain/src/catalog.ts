@@ -15,7 +15,7 @@ export type MetadataSource = (typeof metadataSources)[number];
 export const externalIdSources = ['openlibrary', 'googlebooks', 'sbn', 'goodreads'] as const;
 export type ExternalIdSource = (typeof externalIdSources)[number];
 
-export const coverSources = ['openlibrary', 'googlebooks', 'upload', 'generated'] as const;
+export const coverSources = ['openlibrary', 'googlebooks', 'inventaire', 'hardcover', 'upload', 'generated'] as const;
 export type CoverSource = (typeof coverSources)[number];
 
 export const metadataStatuses = ['incomplete', 'complete'] as const;
@@ -385,7 +385,7 @@ function validateEdition(c: Collector, edition: EditionInput): EditionPayload {
   const coverSource = c.option('edition.coverSource', coverSources, edition.coverSource);
   const coverId = c.optionalText('edition.coverId', edition.coverId, limits.coverId);
   const coverPath = c.optionalText('edition.coverPath', edition.coverPath, limits.coverPath);
-  if ((coverSource === 'openlibrary' || coverSource === 'googlebooks') && !coverId) {
+  if (coverSource && coverSource !== 'upload' && coverSource !== 'generated' && !coverId) {
     c.add('edition.coverId', 'missing_cover_reference');
   }
   if (coverSource === 'upload' && !coverPath) c.add('edition.coverPath', 'missing_cover_reference');
@@ -545,6 +545,7 @@ export function authorsForEdit(names: string[], current: { id: string; name: str
 export type CoverSize = 'small' | 'medium' | 'large';
 
 const openLibrarySizes: Record<CoverSize, string> = { small: 'S', medium: 'M', large: 'L' };
+const inventaireSizes: Record<CoverSize, string> = { small: '100x150', medium: '200x300', large: '300x450' };
 const googleBooksZoom: Record<CoverSize, number> = { small: 5, medium: 1, large: 2 };
 
 /**
@@ -558,6 +559,11 @@ export function coverUrl(source: CoverSource, id: string, size: CoverSize = 'med
       return `https://covers.openlibrary.org/b/id/${encoded}-${openLibrarySizes[size]}.jpg`;
     case 'googlebooks':
       return `https://books.google.com/books/content?id=${encoded}&printsec=frontcover&img=1&zoom=${googleBooksZoom[size]}`;
+    case 'inventaire':
+      return `https://inventaire.io/img/entities/${inventaireSizes[size]}/${encoded}`;
+    case 'hardcover':
+      // The id is the path of the image, checked by the database; it comes in one size only.
+      return `https://assets.hardcover.app/${encodeURI(id)}`;
     case 'upload':
     case 'generated':
       return null;

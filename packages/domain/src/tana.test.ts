@@ -6,10 +6,10 @@ import {
   type TanaWork,
   buildTana,
   editionCoverUrl,
+  coverOrigin,
   editionsToCover,
   editionsWithoutCover,
   foldText,
-  googleBooksPage,
   matchesTana,
   ownStatesByWork,
   parseTanaView,
@@ -312,11 +312,23 @@ describe('editionsToCover', () => {
   });
 });
 
-describe('googleBooksPage', () => {
-  it('links only covers that come from Google Books', () => {
-    expect(googleBooksPage({ cover_source: 'googlebooks', cover_id: 'ab_C-1' })).toBe(
-      'https://books.google.com/books?id=ab_C-1',
+describe('coverOrigin', () => {
+  const isbn13 = '9788806219451';
+  it('names the source of a cover and links its page', () => {
+    expect(coverOrigin({ cover_source: 'googlebooks', cover_id: 'ab_C-1', isbn13 })).toEqual({
+      source: 'googlebooks',
+      url: 'https://books.google.com/books?id=ab_C-1',
+    });
+    expect(coverOrigin({ cover_source: 'inventaire', cover_id: 'd4ae', isbn13 })?.url).toBe(
+      'https://inventaire.io/entity/isbn:9788806219451',
     );
-    expect(googleBooksPage({ cover_source: 'openlibrary', cover_id: '12' })).toBeNull();
+    expect(coverOrigin({ cover_source: 'openlibrary', cover_id: '12', isbn13: null })?.url).toBe(
+      'https://openlibrary.org',
+    );
+  });
+
+  it('says nothing of our own covers', () => {
+    expect(coverOrigin({ cover_source: 'upload', cover_id: null, isbn13 })).toBeNull();
+    expect(coverOrigin({ cover_source: null, cover_id: null, isbn13 })).toBeNull();
   });
 });

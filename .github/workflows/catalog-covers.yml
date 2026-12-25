@@ -1,0 +1,50 @@
+name: Catalog covers
+
+# Finds covers for the books of the catalog that have none, in Inventaire or Hardcover (F1.18,
+# ADR-0012). By hand only: Actions › Catalog covers › Run workflow. It saves as it goes, and
+# running it again asks only about the books still without a cover.
+#
+# Needs the secret SUPABASE_DB_URL (docs/ARCHITECTURE.md), HARDCOVER_API_TOKEN for Hardcover,
+# and the migrations already applied. The logs are public: counts only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Where to look
+        type: choice
+        options: [inventaire, hardcover]
+        default: inventaire
+      isbns:
+        description: How many books to ask about, those people have first
+        type: number
+        default: 30000
+      check:
+        description: Only count, save nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-seed
+  cancel-in-progress: false
+
+jobs:
+  covers:
+    name: Find the covers
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      HARDCOVER_API_TOKEN: ${{ inputs.source == 'hardcover' && secrets.HARDCOVER_API_TOKEN || '' }}
+      SOURCE: ${{ inputs.source }}
+      ISBNS: ${{ inputs.isbns }}
+      CHECK: ${{ inputs.check && '--check' || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - working-directory: ml
+        run: uv run --frozen --no-dev python ../tools/catalog_seed/covers.py --source "$SOURCE" --isbns "$ISBNS" $CHECK

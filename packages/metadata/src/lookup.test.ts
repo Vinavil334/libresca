@@ -158,6 +158,20 @@ describe('lookupCover', () => {
     expect(result.cover?.source).toBe('googlebooks');
   });
 
+  it('takes the cover of Inventaire before asking Google Books', async () => {
+    const image = { url: '/img/entities/d4ae0d6d0ddf6fffe8bde8bba9d8a7d2ff2c362b' };
+    const { http, asked } = fakeHttp({
+      'https://inventaire.io/api/entities': ok({ entities: { 'isbn:x': { image } }, redirects: {} }),
+      'https://www.googleapis.com/books/v1/volumes': ok(googleBooksResponse),
+    });
+    expect(await lookupCover(italianIsbn, true, { http, googleBooksKey: 'k' })).toEqual({
+      cover: { source: 'inventaire', id: 'd4ae0d6d0ddf6fffe8bde8bba9d8a7d2ff2c362b' },
+      usedGoogle: false,
+      failed: false,
+    });
+    expect(asked.some((url) => url.includes('googleapis'))).toBe(false);
+  });
+
   it('leaves SBN out, which has no covers, and tells a silent source from a missing cover', async () => {
     const { http, asked } = fakeHttp({ 'https://www.googleapis.com/books/v1/volumes': { status: 'unavailable' } });
     const result = await lookupCover(italianIsbn, true, { http, googleBooksKey: 'k' });

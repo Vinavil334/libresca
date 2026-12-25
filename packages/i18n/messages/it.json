@@ -204,7 +204,12 @@
   "book": {
     "found": "Questo libro era già nel catalogo.",
     "firstPublished": "Prima edizione: {year}",
-    "coverFromGoogle": "Copertina da Google Books",
+    "coverFrom": {
+      "openlibrary": "Copertina da Open Library",
+      "googlebooks": "Copertina da Google Books",
+      "inventaire": "Copertina da Inventaire",
+      "hardcover": "Copertina da Hardcover"
+    },
     "editions": "Edizioni",
     "pages": "{count, plural, one {# pagina} other {# pagine}}",
     "isbn": "ISBN {isbn}",

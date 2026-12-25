@@ -306,6 +306,11 @@ describe('coverUrl', () => {
     );
   });
 
+  it('builds the address of an Inventaire hash and of a Hardcover path', () => {
+    expect(coverUrl('inventaire', 'd4ae0d')).toBe('https://inventaire.io/img/entities/200x300/d4ae0d');
+    expect(coverUrl('hardcover', 'edition/12/ab-c.jpeg')).toBe('https://assets.hardcover.app/edition/12/ab-c.jpeg');
+  });
+
   it('has no URL for uploaded or generated covers', () => {
     expect(coverUrl('upload', 'x')).toBeNull();
     expect(coverUrl('generated', 'x')).toBeNull();

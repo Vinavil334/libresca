@@ -14,10 +14,10 @@ import {
   logRecoEvents,
 } from '@libresca/data';
 import {
+  coverOrigin,
   defaultVisibility,
   editionCoverUrl,
   editionsToCover,
-  googleBooksPage,
   parseRecoSurface,
   preferredEditions,
   receivedSporesOf,
@@ -126,7 +126,7 @@ export default async function BookPage({ params, searchParams }: Props) {
     (edition) => editionCoverUrl(edition, supabaseUrl) !== null,
   );
   const cover = coverEdition && editionCoverUrl(coverEdition, supabaseUrl);
-  const coverPage = coverEdition && googleBooksPage(coverEdition);
+  const origin = coverEdition && coverOrigin(coverEdition);
   const editionLabel = (edition: Edition) =>
     [
       edition.publisher ?? edition.title ?? work.title,
@@ -182,14 +182,14 @@ export default async function BookPage({ params, searchParams }: Props) {
                 {t('firstPublished', { year: String(work.first_published_year) })}
               </p>
             )}
-            {coverPage && (
+            {origin && (
               <a
-                href={coverPage}
+                href={origin.url}
                 target="_blank"
                 rel="noreferrer"
                 className="self-start type-small text-link underline underline-offset-4"
               >
-                {t('coverFromGoogle')}
+                {t(`coverFrom.${origin.source}`)}
               </a>
             )}
           </div>
