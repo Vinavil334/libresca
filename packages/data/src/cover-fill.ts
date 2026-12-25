@@ -1,3 +1,5 @@
+import { editionsToCover } from '@libresca/domain';
+
 import type { LibrescaClient } from './client';
 import { googleDailyCap } from './imports';
 import { listOwnEditionsWithoutCover } from './tana';
@@ -14,7 +16,11 @@ export interface CoverSources {
   coverFor(
     isbn13: string,
     allowGoogle: boolean,
-  ): Promise<{ cover: { source: 'openlibrary' | 'googlebooks'; id: string } | null; usedGoogle: boolean }>;
+  ): Promise<{
+    cover: { source: 'openlibrary' | 'googlebooks'; id: string } | null;
+    usedGoogle: boolean;
+    failed?: boolean;
+  }>;
 }
 
 export interface CoverFillProgress {
@@ -90,4 +96,70 @@ export async function runCoverFillStep(
 
   const remaining = cursor ? pending.filter((id) => id > cursor).length : pending.length;
   return { checked, found, remaining, next: remaining > 0 ? cursor : null, googleCalls };
+}
+
+export interface WorkCoverOptions {
+  /** The reader's language: its editions are the ones that need a cover. */
+  language: string;
+  /** No new edition is asked after this long; what was found is returned. */
+  budgetMs: number;
+  /** Whether this ISBN may be asked now: quota left, and not asked in vain a short while ago. */
+  mayAsk(isbn13: string): boolean;
+  /** The sources answered and have no cover for this ISBN. */
+  onMissing(isbn13: string): void;
+  now?: () => number;
+}
+
+/** A cover just saved, ready for `editionCoverUrl`. */
+export interface FilledCover {
+  cover_source: 'openlibrary' | 'googlebooks';
+  cover_id: string;
+  cover_path: null;
+}
+
+/**
+ * Covers for the works a person is looking at (F1.17): only those are asked, never the
+ * whole catalog, because Google's terms forbid building databases from its answers
+ * (ADR-0008). Returns the covers saved now, by work id; `null` when the catalog fails.
+ */
+export async function fillWorkCovers(
+  client: LibrescaClient,
+  sources: CoverSources,
+  workIds: string[],
+  options: WorkCoverOptions,
+): Promise<Record<string, FilledCover> | null> {
+  if (workIds.length === 0) return {};
+  const now = options.now ?? Date.now;
+  const started = now();
+  const { data, error } = await client
+    .from('editions')
+    .select('id, work_id, isbn13, language, published_year, cover_source')
+    .in('work_id', workIds);
+  if (error || !data) return null;
+
+  const covers: Record<string, FilledCover> = {};
+  for (const workId of workIds) {
+    const editions = editionsToCover(
+      data.filter((edition) => edition.work_id === workId),
+      options.language,
+    );
+    for (const { id, isbn13 } of editions) {
+      if (now() - started > options.budgetMs) return covers;
+      if (!isbn13 || !options.mayAsk(isbn13)) continue;
+      const { cover, failed } = await sources.coverFor(isbn13, true);
+      if (!cover) {
+        if (!failed) options.onMissing(isbn13);
+        continue;
+      }
+      const { error: fillError } = await client.rpc('fill_edition_cover', {
+        target_edition_id: id,
+        new_cover_source: cover.source,
+        new_cover_id: cover.id,
+      });
+      if (fillError) return null;
+      covers[workId] = { cover_source: cover.source, cover_id: cover.id, cover_path: null };
+      break;
+    }
+  }
+  return covers;
 }

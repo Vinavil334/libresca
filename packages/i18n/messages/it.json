@@ -204,6 +204,7 @@
   "book": {
     "found": "Questo libro era già nel catalogo.",
     "firstPublished": "Prima edizione: {year}",
+    "coverFromGoogle": "Copertina da Google Books",
     "editions": "Edizioni",
     "pages": "{count, plural, one {# pagina} other {# pagine}}",
     "isbn": "ISBN {isbn}",

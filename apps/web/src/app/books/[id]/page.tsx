@@ -16,6 +16,8 @@ import {
 import {
   defaultVisibility,
   editionCoverUrl,
+  editionsToCover,
+  googleBooksPage,
   parseRecoSurface,
   preferredEditions,
   receivedSporesOf,
@@ -39,6 +41,7 @@ import { supabaseEnv } from '@/lib/supabase/env';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
 import { Bosco } from './bosco';
+import { FindCover } from './find-cover';
 import { OwnCopies } from './own-copies';
 import { OwnReadings } from './own-readings';
 import { OwnShelves } from './own-shelves';
@@ -119,9 +122,11 @@ export default async function BookPage({ params, searchParams }: Props) {
   const visibility = sharing?.defaultVisibility ?? defaultVisibility;
   const ownedEditions = new Set(copies.map((copy) => copy.edition_id));
   // The cover of the copy you hold comes first, then any edition with one.
-  const cover = [...editions.filter((edition) => ownedEditions.has(edition.id)), ...editions]
-    .map((edition) => editionCoverUrl(edition, supabaseUrl))
-    .find((url) => url !== null);
+  const coverEdition = [...editions.filter((edition) => ownedEditions.has(edition.id)), ...editions].find(
+    (edition) => editionCoverUrl(edition, supabaseUrl) !== null,
+  );
+  const cover = coverEdition && editionCoverUrl(coverEdition, supabaseUrl);
+  const coverPage = coverEdition && googleBooksPage(coverEdition);
   const editionLabel = (edition: Edition) =>
     [
       edition.publisher ?? edition.title ?? work.title,
@@ -152,6 +157,8 @@ export default async function BookPage({ params, searchParams }: Props) {
         </Link>
       </SceneStrip>
 
+      {editionsToCover(work.editions, locale).length > 0 && <FindCover workId={work.id} />}
+
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 pt-6 pb-8 sm:px-6">
         <header className="relative flex flex-col gap-4">
           <div className="z-[2] -mt-[5rem] flex items-end gap-4">
@@ -174,6 +181,16 @@ export default async function BookPage({ params, searchParams }: Props) {
               <p className="type-small text-text-muted">
                 {t('firstPublished', { year: String(work.first_published_year) })}
               </p>
+            )}
+            {coverPage && (
+              <a
+                href={coverPage}
+                target="_blank"
+                rel="noreferrer"
+                className="self-start type-small text-link underline underline-offset-4"
+              >
+                {t('coverFromGoogle')}
+              </a>
             )}
           </div>
         </header>

@@ -7,21 +7,23 @@ export interface FoundCover {
 }
 
 /**
- * The cover of an edition already in the catalog, as an import would find it: the open
- * sources first (from the shared cache when they were asked before), Google Books only
- * when they have no cover and only when `allowGoogle`.
+ * The cover of an edition already in the catalog: Open Library first (from the shared cache
+ * when it was asked before), Google Books only when it has no cover and only when
+ * `allowGoogle`. `failed`: a source did not answer, so a missing cover may still exist.
  */
 export async function lookupCover(
   isbn13: string,
   allowGoogle: boolean,
-  options: Omit<LookupOptions, 'googleOnlyForGaps'>,
-): Promise<{ cover: FoundCover | null; usedGoogle: boolean }> {
+  options: Omit<LookupOptions, 'googleOnlyForGaps' | 'skipSbn'>,
+): Promise<{ cover: FoundCover | null; usedGoogle: boolean; failed: boolean }> {
   const lookup = await lookupIsbn(isbn13, {
     ...options,
     googleBooksKey: allowGoogle ? options.googleBooksKey : undefined,
     googleOnlyForGaps: true,
+    skipSbn: true,
   });
   const usedGoogle = lookup !== null && lookup.sources.googlebooks !== 'skipped';
   const cover = lookup?.proposal?.cover;
-  return { cover: cover ? { source: cover.source, id: cover.id } : null, usedGoogle };
+  const failed = lookup !== null && Object.values(lookup.sources).includes('unavailable');
+  return { cover: cover ? { source: cover.source, id: cover.id } : null, usedGoogle, failed };
 }

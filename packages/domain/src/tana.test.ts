@@ -6,8 +6,10 @@ import {
   type TanaWork,
   buildTana,
   editionCoverUrl,
+  editionsToCover,
   editionsWithoutCover,
   foldText,
+  googleBooksPage,
   matchesTana,
   ownStatesByWork,
   parseTanaView,
@@ -277,5 +279,44 @@ describe('ownStatesByWork', () => {
       w2: { owned: true, status: 'reading' },
       w3: { owned: false, status: 'read' },
     });
+  });
+});
+
+describe('editionsToCover', () => {
+  const edition = (
+    isbn13: string | null,
+    language: string | null,
+    published_year: number,
+    cover_source: 'openlibrary' | 'upload' | null = null,
+  ) => ({ isbn13, language, published_year, cover_source });
+
+  it('asks for the Italian editions even when a foreign one has a cover, newest first', () => {
+    const old = edition('1', 'it', 1990);
+    const recent = edition('2', 'it', 2020);
+    expect(editionsToCover([edition('3', 'en', 2021, 'openlibrary'), old, recent], 'it')).toEqual([recent, old]);
+  });
+
+  it('asks for nothing when an edition in the language has a cover or a photo', () => {
+    expect(editionsToCover([edition('1', 'it', 1990, 'upload'), edition('2', 'it', 2020)], 'it')).toEqual([]);
+  });
+
+  it('falls back to foreign editions, at most two and only with an ISBN', () => {
+    const editions = [
+      edition(null, 'en', 2024),
+      edition('1', 'en', 2023),
+      edition('2', 'fr', 2022),
+      edition('3', 'en', 2021),
+    ];
+    expect(editionsToCover(editions, 'it').map(({ isbn13 }) => isbn13)).toEqual(['1', '2']);
+    expect(editionsToCover([edition('1', 'en', 2023, 'openlibrary')], 'it')).toEqual([]);
+  });
+});
+
+describe('googleBooksPage', () => {
+  it('links only covers that come from Google Books', () => {
+    expect(googleBooksPage({ cover_source: 'googlebooks', cover_id: 'ab_C-1' })).toBe(
+      'https://books.google.com/books?id=ab_C-1',
+    );
+    expect(googleBooksPage({ cover_source: 'openlibrary', cover_id: '12' })).toBeNull();
   });
 });

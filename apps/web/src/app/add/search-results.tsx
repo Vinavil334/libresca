@@ -5,11 +5,13 @@ import { type OwnWorkState, bookHref, editionCoverUrl, preferredEditions } from 
 import type { BookSearchResponse, CandidateEdition, MatchedCandidate } from '@libresca/metadata/client';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 import { BookCover } from '@/components/book-cover';
 import { Button } from '@/components/button';
 import { ScanIcon } from '@/components/icons';
 import { StatusPill } from '@/components/status-pill';
+import { findCovers } from '@/lib/find-covers';
 
 const card = 'ruled';
 
@@ -126,6 +128,28 @@ function Candidate({
   );
 }
 
+/** Covers found while the results are on screen, for the works with none in the reader's language. */
+function useFoundCovers(works: FoundWork[], language: string): Record<string, string> {
+  const [found, setFound] = useState<Record<string, string>>({});
+  // A string, so that the same works in a new answer do not ask again.
+  const wanted = works
+    .filter((work) => {
+      const own = work.editions.filter((edition) => edition.language === language);
+      return (own.length > 0 ? own : work.editions).every((edition) => edition.cover_source === null);
+    })
+    .map((work) => work.id)
+    .join(',');
+  useEffect(() => {
+    if (!wanted) return;
+    const leaving = new AbortController();
+    void findCovers(wanted.split(','), leaving.signal).then((covers) => {
+      if (!leaving.signal.aborted) setFound((before) => ({ ...before, ...covers }));
+    });
+    return () => leaving.abort();
+  }, [wanted]);
+  return found;
+}
+
 export function SearchResults({
   results,
   supabaseUrl,
@@ -147,7 +171,9 @@ export function SearchResults({
   const t = useTranslations('add.results');
   const format = useFormatter();
   const locale = useLocale();
+  const foundCovers = useFoundCovers(results.catalog, locale);
   const coverOf = (work: FoundWork) =>
+    foundCovers[work.id] ??
     preferredEditions(work.editions, locale)
       .map((edition) => editionCoverUrl(edition, supabaseUrl))
       .find((url) => url !== null);

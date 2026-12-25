@@ -36,3 +36,27 @@ export function quotaUserFor(userId: string): string {
  * 100 per minute, and enough for a person scanning a shelf.
  */
 export const externalLookups = createWindowLimiter(30, 60_000);
+
+/**
+ * Editions asked for a cover while someone browses, per account and day on this instance:
+ * a part of Google's 1,000 requests a day, the rest is for searches and the scanner.
+ */
+export const coverLookups = createWindowLimiter(200, 24 * 60 * 60_000);
+
+const missingCovers = new Map<string, number>();
+const missingFor = 24 * 60 * 60_000;
+
+/** Whether the sources said, within the last day on this instance, that they have no cover for this ISBN. */
+export function coverIsMissing(isbn13: string): boolean {
+  const since = missingCovers.get(isbn13);
+  if (since === undefined) return false;
+  if (Date.now() - since < missingFor) return true;
+  missingCovers.delete(isbn13);
+  return false;
+}
+
+export function rememberMissingCover(isbn13: string): void {
+  // The oldest goes first: a Map keeps the order of insertion.
+  if (missingCovers.size >= 5000) missingCovers.delete(missingCovers.keys().next().value!);
+  missingCovers.set(isbn13, Date.now());
+}

@@ -177,6 +177,12 @@ export function editionsWithoutCover(
   return [...ids].sort();
 }
 
+/** The page of the book on Google Books, to link next to a cover that comes from there. */
+export function googleBooksPage(edition: Pick<CoverEdition, 'cover_source' | 'cover_id'>): string | null {
+  if (edition.cover_source !== 'googlebooks' || !edition.cover_id) return null;
+  return `https://books.google.com/books?id=${encodeURIComponent(edition.cover_id)}`;
+}
+
 /** The image of an edition: a photo from our bucket, or a cover loaded live from its source. */
 export function editionCoverUrl(edition: Omit<CoverEdition, 'id'> | null, supabaseUrl: string): string | null {
   if (!edition) return null;
@@ -196,6 +202,28 @@ export function preferredEditions<T extends { language: string | null; published
 ): T[] {
   const foreign = (edition: T) => (edition.language === language ? 0 : 1);
   return [...editions].sort((a, b) => foreign(a) - foreign(b) || (b.published_year ?? 0) - (a.published_year ?? 0));
+}
+
+/** How many editions of a work are asked for a cover each time someone meets the work. */
+const editionsPerCover = 2;
+
+/**
+ * The editions worth asking the sources for, when a work is shown without a proper cover:
+ * those in the reader's language, or all of them when there are none. Empty when one of
+ * them already has a cover: a foreign cover does not stand in for a missing Italian one.
+ */
+export function editionsToCover<
+  T extends { language: string | null; published_year: number | null; isbn13: string | null } & Pick<
+    CoverEdition,
+    'cover_source'
+  >,
+>(editions: readonly T[], language: string): T[] {
+  const own = editions.filter((edition) => edition.language === language);
+  const wanted = own.length > 0 ? own : editions;
+  if (wanted.some((edition) => edition.cover_source !== null)) return [];
+  return preferredEditions(wanted, language)
+    .filter((edition) => edition.isbn13 !== null)
+    .slice(0, editionsPerCover);
 }
 
 /** Filter chips: four on readings, three on copies (SCHERMATE_TANA.md), wishes among them (F2.7). */
