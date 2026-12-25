@@ -2,6 +2,7 @@
 
 import unittest
 import unittest.mock
+import urllib.error
 
 import covers
 
@@ -65,6 +66,15 @@ class Asking(unittest.TestCase):
         self.assertEqual(asked, [50, 50, 20])
         self.assertEqual(saved, [{"0": HASH}, {"50": HASH}, {"100": HASH}])
         self.assertEqual([call.args[0] for call in sleep.call_args_list], [10.0, 10.0])
+
+    def test_an_isbn_the_source_refuses_does_not_lose_the_others(self):
+        def ask(batch):
+            if "bad" in batch:
+                raise urllib.error.HTTPError("", 400, "Bad Request", None, None)
+            return {"entities": {isbn: entity(isbn, f"/img/entities/{HASH}") for isbn in batch}}
+
+        with unittest.mock.patch("covers.time.sleep"):
+            self.assertEqual(covers.find_covers("inventaire", ["1", "2", "bad", "3", "4"], ask, len), (4, 4))
 
 
 if __name__ == "__main__":
