@@ -3,7 +3,7 @@ import { text } from './text';
 
 /** Inventaire (CC0 data) knows editions by ISBN; here it is asked only for covers (ADR-0012). */
 export function inventaireEditionUrl(isbn13: string): string {
-  return `https://inventaire.io/api/entities?action=by-uris&uris=isbn:${isbn13}`;
+  return `https://inventaire.io/api/entities/by-uris?uris=isbn:${isbn13}`;
 }
 
 /** The hash of the cover of the edition asked for, the only entity of the answer. */

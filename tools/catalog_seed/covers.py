@@ -22,9 +22,10 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 USER_AGENT = "libresca-catalog-seed"
@@ -35,7 +36,7 @@ PACE = {"inventaire": (50, 10.0), "hardcover": (100, 1.5)}
 
 
 def inventaire_covers(answer: dict) -> dict[str, str]:
-    """ISBN to image hash, from an answer of `action=by-uris`."""
+    """ISBN to image hash, from an answer of `by-uris`."""
     covers = {}
     for entity in answer.get("entities", {}).values():
         image = re.fullmatch(r"/img/entities/([0-9a-f]{40})", (entity.get("image") or {}).get("url") or "")
@@ -62,7 +63,7 @@ def hardcover_covers(answer: dict) -> dict[str, str]:
 def request_for(source: str, isbns: list[str], token: str = "") -> urllib.request.Request:
     if source == "inventaire":
         uris = urllib.parse.quote("|".join(f"isbn:{isbn}" for isbn in isbns))
-        url = f"https://inventaire.io/api/entities?action=by-uris&uris={uris}"
+        url = f"https://inventaire.io/api/entities/by-uris?uris={uris}"
         return urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     return urllib.request.Request(
         "https://api.hardcover.app/v1/graphql",
@@ -82,11 +83,25 @@ def fetch(request: urllib.request.Request, tries: int = 4) -> dict:
             with urllib.request.urlopen(request, timeout=60) as response:
                 return json.load(response)
         except (OSError, ValueError) as error:
-            # A refused token does not get better by asking again.
-            if attempt >= tries or getattr(error, "code", None) in (401, 403):
+            # A refused token or question does not get better by asking again.
+            if attempt >= tries or getattr(error, "code", None) in (400, 401, 403):
                 raise
             time.sleep(10 * 2**attempt)
     raise AssertionError("unreachable")
+
+
+def ask_all(isbns: list[str], ask: Callable[[list[str]], dict], interval: float) -> Iterator[dict]:
+    """The answers for a batch. One ISBN a source calls invalid makes it refuse them all: halves find it."""
+    try:
+        yield ask(isbns)
+    except urllib.error.HTTPError as error:
+        if error.code != 400:
+            raise
+        if len(isbns) == 1:
+            return
+        for half in (isbns[: len(isbns) // 2], isbns[len(isbns) // 2 :]):
+            time.sleep(interval)
+            yield from ask_all(half, ask, interval)
 
 
 def find_covers(source: str, isbns: list[str], ask: Callable[[list[str]], dict], save: Callable[[dict[str, str]], int]) -> tuple[int, int]:
@@ -98,7 +113,8 @@ def find_covers(source: str, isbns: list[str], ask: Callable[[list[str]], dict],
         if start:
             time.sleep(interval)
         batch = isbns[start : start + size]
-        covers = {isbn: cover for isbn, cover in read(ask(batch)).items() if isbn in batch}
+        answers = [read(answer) for answer in ask_all(batch, ask, interval)]
+        covers = {isbn: cover for answer in answers for isbn, cover in answer.items() if isbn in batch}
         found += len(covers)
         saved += save(covers) if covers else 0
         if start // size % 20 == 19:
@@ -113,6 +129,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", choices=sorted(PACE), required=True)
     parser.add_argument("--isbns", type=int, default=30000, help="how many books to ask about")
+    parser.add_argument("--skip", type=int, default=0, help="leave out the first ones, after a run that stopped")
     parser.add_argument("--check", action="store_true", help="count the covers without saving them")
     args = parser.parse_args()
     url = os.environ.get("SUPABASE_DB_URL")
@@ -137,7 +154,7 @@ def main() -> None:
         sql = "select private.fill_covers(cast(:source as public.cover_source), cast(:entries as jsonb))"
         return query(sql, source=args.source, entries=entries)[0][0]
 
-    isbns = [row[0] for row in query("select * from private.isbns_without_cover(:n)", n=args.isbns)]
+    isbns = [row[0] for row in query("select * from private.isbns_without_cover(:n)", n=args.skip + args.isbns)][args.skip :]
     print(f"{len(isbns):,} books without a cover to ask {args.source} about", flush=True)
     found, saved = find_covers(args.source, isbns, lambda batch: fetch(request_for(args.source, batch, token)), save)
     line = f"{args.source}: {len(isbns):,} asked, {found:,} with a cover, {saved:,} saved"
