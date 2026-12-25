@@ -28,10 +28,10 @@ import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { cache } from 'react';
 
+import { GoBack } from '@/components/back-link';
 import { BookCover } from '@/components/book-cover';
 import { ButtonLink } from '@/components/button';
 import { SceneStrip, signLinkClasses } from '@/components/scene-header';
-import { BackIcon } from '@/components/icons';
 import { Mushroom } from '@/components/mushroom-rating';
 import { AppShell } from '@/components/app-shell';
 import { StatusPill } from '@/components/status-pill';
@@ -140,16 +140,14 @@ export default async function BookPage({ params, searchParams }: Props) {
   const notes = readings.flatMap((reading, index) =>
     reading.review ? [{ id: reading.id, number: readings.length - index, review: reading.review }] : [],
   );
+  const editHref = `/books/${work.id}/edit`;
   const inTana = copies.length > 0 || readings.length > 0;
 
   return (
     <AppShell>
       <SceneStrip>
-        <Link href="/" className={signLinkClasses}>
-          <BackIcon />
-          {t('back')}
-        </Link>
-        <Link href={`/books/${work.id}/edit`} className={signLinkClasses}>
+        <GoBack fallback="/" skip={added ? ['/add', editHref] : [editHref]} />
+        <Link href={editHref} className={signLinkClasses}>
           {t('edit')}
         </Link>
       </SceneStrip>
@@ -181,9 +179,19 @@ export default async function BookPage({ params, searchParams }: Props) {
         </header>
 
         {(added || found) && (
-          <p role="status" className="on-paper frame-note p-3 type-body">
-            {added === 'tana' ? t('addedToTana') : added ? t('addedToCatalog') : t('found')}
-          </p>
+          <div className="flex flex-col gap-3 on-paper frame-note p-3">
+            <p role="status" className="type-body">
+              {added === 'tana' ? t('addedToTana') : added ? t('addedToCatalog') : t('found')}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink href="/add?scan=1" variant="secondary">
+                {t('scanAnother')}
+              </ButtonLink>
+              <ButtonLink href="/add" variant="quiet">
+                {t('addAnother')}
+              </ButtonLink>
+            </div>
+          </div>
         )}
 
         {inTana && (
@@ -330,13 +338,6 @@ export default async function BookPage({ params, searchParams }: Props) {
             ))}
           </ul>
         </section>
-
-        <div className="flex flex-wrap gap-3">
-          {added && <ButtonLink href="/add?scan=1">{t('scanAnother')}</ButtonLink>}
-          <ButtonLink href="/add" variant="secondary">
-            {t('addAnother')}
-          </ButtonLink>
-        </div>
       </main>
     </AppShell>
   );

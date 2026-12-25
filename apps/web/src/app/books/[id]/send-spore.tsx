@@ -46,9 +46,12 @@ export function SendSpore({ workId, title, friends }: { workId: string; title: s
   }
   if (!open) {
     return (
-      <Button type="button" variant="secondary" className="self-start" onClick={() => setOpen(true)}>
-        {t('open')}
-      </Button>
+      <div className="flex flex-col items-start gap-2">
+        <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
+          {t('open')}
+        </Button>
+        <p className="type-small text-text-muted">{t('hint')}</p>
+      </div>
     );
   }
 

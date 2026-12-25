@@ -38,18 +38,17 @@
   "notFound": {
     "title": "Sentiero sbagliato",
     "body": "Qui non c'è niente: forse il link è vecchio, o quello che cerchi non si può più vedere.",
-    "home": "Torna alla Tana"
+    "home": "Torna alla Tana",
+    "search": "Cerca un libro"
   },
   "auth": {
     "signOut": "Esci"
   },
   "add": {
-    "title": "Aggiungi un libro",
-    "intro": "Cerca per titolo, autore o ISBN: prima guardiamo nel catalogo, poi nelle biblioteche aperte e su Google Books.",
-    "back": "Torna all'inizio",
+    "title": "Cerca un libro",
     "search": {
       "label": "Titolo, autore o ISBN",
-      "placeholder": "Ce l'ho già? Cerca…",
+      "placeholder": "Titolo, autore o ISBN",
       "submit": "Cerca",
       "loading": "Cerco tra gli scaffali…",
       "elsewhere": "Cerco anche altrove…",
@@ -78,7 +77,9 @@
       "unknownPublisher": "editore sconosciuto",
       "chooseEditionLabel": "Scegli l'edizione {details}",
       "summary": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}}",
-      "bosco": "Nel tuo Bosco: {names}"
+      "bosco": "Nel tuo Bosco: {names}",
+      "owned": "Ce l'hai",
+      "scan": "Scansiona il codice"
     },
     "confirm": {
       "title": "Controlla la scheda",
@@ -179,7 +180,6 @@
     "scan": {
       "open": "Scansiona il codice a barre",
       "photo": "Fotografa il codice",
-      "or": "Niente fotocamera a portata?",
       "title": "Scansiona il codice a barre",
       "aim": "Inquadra il codice con il 978 o il 979, di solito sopra il prezzo.",
       "starting": "Accendo la fotocamera…",
@@ -196,12 +196,13 @@
         "unsupported": "Questo browser non sa leggere i codici a barre. Scrivi l'ISBN nella casella.",
         "photoEmpty": "In questa foto non vediamo un codice a barre. Avvicinati e riprova, con un po' di luce.",
         "photoNotIsbn": "Il codice in questa foto non è un ISBN: cerca quello che inizia con 978 o 979."
-      }
-    }
+      },
+      "inHand": "Hai il libro in mano? Il codice a barre è la via più veloce."
+    },
+    "subtitle": "per vederlo o aggiungerlo"
   },
   "book": {
     "found": "Questo libro era già nel catalogo.",
-    "back": "Tana",
     "firstPublished": "Prima edizione: {year}",
     "editions": "Edizioni",
     "pages": "{count, plural, one {# pagina} other {# pagine}}",
@@ -408,12 +409,13 @@
     "label": "Navigazione",
     "brand": "Libresca",
     "tana": "Tana",
-    "scan": "Scansiona",
     "me": "Tu",
-    "add": "Aggiungi un libro",
     "bosco": "Bosco",
     "micelio": "Micelio",
-    "newFireflies": "{count, plural, one {# lucciola nuova} other {# lucciole nuove}}"
+    "newFireflies": "{count, plural, one {# lucciola nuova} other {# lucciole nuove}}",
+    "search": "Cerca",
+    "searchBook": "Cerca un libro",
+    "back": "Indietro"
   },
   "statusPill": {
     "want": "Dispensa",
@@ -478,7 +480,9 @@
       "grid": "Griglia"
     },
     "shownOnly": "{shown} su {total} · solo {filters}",
-    "allShelves": "Tutti gli scaffali"
+    "allShelves": "Tutti gli scaffali",
+    "shelvesLink": "Scaffali · {count}",
+    "searchFurther": "Qui cerchi solo tra i libri della tua Tana."
   },
   "me": {
     "title": "Tu",
@@ -535,7 +539,9 @@
       "helpsNote": "Il Micelio usa solo quello che gli amici vedono già. Mai i libri che tieni per te.",
       "rest": "Spore e prestiti li vede solo chi c'è dentro. Gli scaffali sono solo tuoi.",
       "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
-    }
+    },
+    "importHeading": "Da Goodreads",
+    "importIntro": "Porta qui la tua libreria con voti, date di fine e scaffali."
   },
   "shelves": {
     "title": "Scaffali",
@@ -730,26 +736,28 @@
       "remove": "Togli dal Bosco",
       "removeConfirm": "Togliere {name} dal tuo Bosco? Non vedrete più le vostre Tane. Nessuno riceve avvisi.",
       "books": "{count, plural, =0 {nessun libro da vedere} one {# libro} other {# libri}}",
-      "open": "Apri la Tana di {name}"
+      "open": "Apri la Tana di {name}",
+      "more": "Invita o cerca qualcuno"
     },
     "failed": "Non è andata. Riprova tra un momento.",
     "noHandle": "senza @nome",
     "mutual": "{count, plural, =0 {nessun amico in comune} one {# amico in comune} other {# amici in comune}}",
     "loans": {
-      "heading": "I tuoi prestiti",
+      "heading": "Prestiti",
       "summary": "{lent, plural, =0 {nessun libro prestato} one {# libro prestato} other {# libri prestati}} · {borrowed, plural, =0 {nessuno in prestito a te} one {# in prestito a te} other {# in prestito a te}}",
-      "open": "Vai ai prestiti",
       "knocking": "{count, plural, one {Un amico bussa alla tana: ti chiede un libro.} other {# richieste di prestito aspettano una risposta.}}",
       "answer": "Rispondi"
     },
-    "fireflies": "{count, plural, =0 {Lucciole} one {# lucciola nuova} other {# lucciole nuove}}",
+    "fireflies": "{count, plural, =0 {nessuna novità} one {# lucciola nuova} other {# lucciole nuove}}",
     "feed": {
       "heading": "Cosa succede nel Bosco",
       "empty": "Ancora niente: quando i tuoi amici cominciano o finiscono un libro, lo vedi qui.",
       "read": "{name} ha finito «{title}»",
       "reading": "{name} ha cominciato «{title}»",
       "want": "{name} ha messo «{title}» in Dispensa"
-    }
+    },
+    "places": "Nel Bosco",
+    "firefliesHeading": "Lucciole"
   },
   "visibility": {
     "question": "Chi la vede?",
@@ -848,7 +856,7 @@
       "heading": "Tornati a casa · {count, plural, one {# libro} other {# libri}}",
       "line": "da {name}, tornato il {date, date, long}"
     },
-    "lendHint": "Hai prestato un libro a qualcuno? Segnalo dalla scheda del libro, con «Prestalo a qualcuno».",
+    "lendHint": "Hai prestato un libro a qualcuno? Apri la sua scheda e tocca «Prestalo a qualcuno».",
     "emptyLent": "Nessun libro in viaggio. Quando qualcuno ti chiede un libro, lo trovi qui.",
     "borrowed": {
       "asked": "Hai chiesto a {name}",
@@ -867,7 +875,8 @@
       "travelling": "Questa copia è già in viaggio da qualcun altro. Quando torna, potrai rispondere di sì.",
       "not_found": "Questo prestito è cambiato: ricarica la pagina.",
       "failed": "Non siamo riusciti a salvare. Riprova tra un momento."
-    }
+    },
+    "lendPick": "Scegli il libro"
   },
   "micelio": {
     "title": "Micelio",
@@ -968,7 +977,8 @@
         "too_many": "Al massimo 50 amici alla volta.",
         "not_friends": "Una di queste persone non è più nel tuo Bosco.",
         "failed": "Non siamo riusciti a mandarla. Riprova tra un momento."
-      }
+      },
+      "hint": "Un consiglio da amico: scegli a chi mandarlo e scrivi due righe."
     },
     "book": {
       "heading": "Spore per questo libro"

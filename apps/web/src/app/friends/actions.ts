@@ -9,6 +9,7 @@ import {
   requestFriendship,
 } from '@libresca/data';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -49,4 +50,10 @@ export async function leaveFriendship(other: string): Promise<boolean> {
   const done = await removeFriendship(await createSupabaseServerClient(), other);
   refresh();
   return done;
+}
+
+/** "Togli dal Bosco", from the friend's Tana: it cannot be seen any more, so back to the Bosco. */
+export async function removeFriend(friendId: string): Promise<boolean> {
+  if (!(await leaveFriendship(friendId))) return false;
+  redirect('/friends');
 }

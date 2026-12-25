@@ -108,9 +108,11 @@ test.describe('the Bosco', () => {
     await expect(list.getByText(darioName)).toBeVisible();
     await expect(carlaPage.getByRole('heading', { level: 1, name: 'Il Bosco' })).toBeVisible();
 
-    // Ending it asks first, then nobody is left.
-    await list.getByRole('button', { name: 'Togli dal Bosco' }).click();
+    // Ending it, from the friend's Tana, asks first; then nobody is left.
+    await list.getByRole('link', { name: darioName }).click();
+    await carlaPage.getByRole('button', { name: 'Togli dal Bosco' }).click();
     await carlaPage.getByRole('dialog').getByRole('button', { name: 'Togli dal Bosco' }).click();
+    await expect(carlaPage).toHaveURL(/\/friends$/);
     await expect(carlaPage.getByRole('region', { name: 'Il tuo Bosco' })).toHaveCount(0);
 
     await darioContext.close();
@@ -126,7 +128,8 @@ test.describe('the Bosco', () => {
     try {
       await signIn(context, ada, baseURL!);
       await page.goto('/loans');
-      await expect(page.getByRole('link', { name: 'Bosco', exact: true })).toHaveAttribute('aria-current', 'page');
+      const bar = page.getByRole('navigation', { name: 'Navigazione' });
+      await expect(bar.getByRole('link', { name: 'Bosco', exact: true })).toHaveAttribute('aria-current', 'page');
 
       await page.addInitScript(() => {
         Object.defineProperty(navigator, 'share', { value: undefined });

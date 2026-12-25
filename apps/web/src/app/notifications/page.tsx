@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { AppShell } from '@/components/app-shell';
 import { Avatar } from '@/components/avatar';
 import { buttonClasses } from '@/components/button';
+import { BackLink } from '@/components/back-link';
 import { SceneHeader } from '@/components/scene-header';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -25,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function NotificationsPage() {
   const t = await getTranslations('fireflies');
+  const tNav = await getTranslations('nav');
   const format = await getFormatter();
   const notifications = await listNotifications(await createSupabaseServerClient());
   const today = localDate(new Date(), defaultTimeZone);
@@ -57,6 +59,7 @@ export default async function NotificationsPage() {
     <AppShell>
       <SceneHeader scene="lucciole" title={t('title')} subtitle={t('subtitle', { count: fresh.length })} />
       <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-6 pb-8 sm:px-6">
+        <BackLink href="/friends">{tNav('bosco')}</BackLink>
         {notifications.length === 0 && <p className="type-body text-text">{t('empty')}</p>}
         {fresh.length > 0 && (
           <section aria-labelledby="fresh-heading" className="flex flex-col gap-3">

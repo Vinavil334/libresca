@@ -34,6 +34,7 @@ export type IsbnLookupResponse<Edition = unknown> =
  *   that work first instead of creating a duplicate.
  *   With `scope=catalog` the sources are not asked: they are all `skipped` and there are no candidates.
  * - `bosco`: the friends who have the catalog works above or the matched ones.
+ * - `mine`: which of those works the caller owns or has a reading of.
  */
 export interface BookSearchResponse<Work = unknown> {
   query: string;
@@ -43,6 +44,8 @@ export interface BookSearchResponse<Work = unknown> {
   candidates: MatchedCandidate[];
   /** Names of the friends who own or have read each catalog work found, by work id ("Nel tuo Bosco"). */
   bosco?: Record<string, string[]>;
+  /** Where the caller stands with each catalog work found that they own or have a reading of, by work id. */
+  mine?: Record<string, { owned: boolean; status: 'want' | 'reading' | 'read' | 'abandoned' | null }>;
 }
 
 /**

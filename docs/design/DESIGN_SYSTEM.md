@@ -82,7 +82,8 @@ Lo script parte dagli sprite in `tools/pixel_art/sprites/`, copiati da Funghesca
 | `BookCover`, `BookRow` | Copertina 2:3; riga della Tana con un solo stato |
 | `Avatar` | La creatura di una persona, scelta dal nome e sempre la stessa |
 | `Creature` | Una creatura del bosco, ferma o viva (due fotogrammi) |
-| `NavBar` | Tana, Bosco, Scansiona al centro, Micelio, Tu: asse in basso sul telefono, in alto su schermo largo |
+| `NavBar` | Tana, Bosco, Cerca al centro (lo scanner è dentro la ricerca), Micelio, Tu: asse in basso sul telefono, in alto su schermo largo |
+| `BackLink`, `GoBack` | Link alla pagina sopra ("Bosco" nei prestiti); "Indietro" della scheda libro, che torna da dove si era arrivati |
 
 Posseduto e letto restano sempre due blocchi separati (es. "Ce l'hai" e "Letto 2 volte" nella scheda libro). La struttura delle schermate è in [`SCHERMATE_TANA.md`](SCHERMATE_TANA.md) e [`SCHERMATE_BOSCO.md`](SCHERMATE_BOSCO.md).
 

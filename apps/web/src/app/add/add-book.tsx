@@ -12,7 +12,7 @@ import {
   emptyProposal,
 } from '@libresca/metadata/client';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/button';
@@ -59,13 +59,16 @@ function searchUrl(query: string, scope?: 'catalog'): string {
  * the results, then the card to confirm. Searching and saving live in the packages and
  * in `/api/v1`; this component only moves between the steps.
  *
+ * A search by words is written in the address as `?q=`: coming back from a book finds the
+ * results again, and "Cercalo nel catalogo" in the Tana arrives with its search.
+ *
  * `startScanning`: open the camera at once, as after "Scansiona un altro".
- * `initialQuery`: search at once, as from "Cercalo nel catalogo" in the Tana.
  */
-export function AddBook({ startScanning = false, initialQuery }: { startScanning?: boolean; initialQuery?: string }) {
+export function AddBook({ startScanning = false }: { startScanning?: boolean }) {
   const t = useTranslations('add');
   const router = useRouter();
-  const [query, setQuery] = useState(initialQuery ?? '');
+  const addressQuery = (useSearchParams().get('q') ?? '').slice(0, 200);
+  const [query, setQuery] = useState(addressQuery);
   const [loading, setLoading] = useState(false);
   /** The catalog has answered and is on screen; the sources are still being asked. */
   const [askingSources, setAskingSources] = useState(false);
@@ -73,11 +76,12 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
   const [results, setResults] = useState<BookSearchResponse<FoundWork> | null>(null);
   const [confirming, setConfirming] = useState<Confirming | null>(null);
   const [scanning, setScanning] = useState(startScanning);
-  const searchedInitial = useRef(false);
+  /** The search the address holds, so that only one that comes from outside starts by itself. */
+  const searchedAddress = useRef('');
   /** The latest search: an answer of an earlier one that arrives late is dropped. */
   const latestSearch = useRef(0);
 
-  async function lookUpIsbn(isbn13: string, match?: WorkMatch) {
+  async function lookUpIsbn(isbn13: string, match?: WorkMatch, arrived = false) {
     latestSearch.current++;
     setAskingSources(false);
     setLoading(true);
@@ -87,7 +91,11 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
     if (!answer.ok) return setFailure(answer.failure);
 
     const body = answer.body;
-    if (body.status === 'catalog') return router.push(`/books/${body.edition.work_id}?found=1`);
+    if (body.status === 'catalog') {
+      const book = `/books/${body.edition.work_id}?found=1`;
+      // An ISBN in the address would open the book again at every step back.
+      return arrived ? router.replace(book) : router.push(book);
+    }
     if (body.status === 'proposal') {
       const sameWork = body.catalogWork && {
         workId: body.catalogWork.id,
@@ -119,12 +127,17 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
     await searchFor(String(new FormData(event.currentTarget).get('q') ?? ''));
   }
 
-  async function searchFor(typed: string) {
+  async function searchFor(typed: string, arrived = false) {
     setQuery(typed);
     const parsed = parseBookQuery(typed);
     if (!parsed) return setFailure('tooShort');
     if (parsed.kind === 'invalid_isbn') return setFailure('invalidIsbn');
-    if (parsed.kind === 'isbn') return lookUpIsbn(parsed.isbn13);
+    if (parsed.kind === 'isbn') return lookUpIsbn(parsed.isbn13, undefined, arrived);
+
+    if (!arrived) {
+      searchedAddress.current = typed.slice(0, 200);
+      window.history.replaceState(null, '', `/add?q=${encodeURIComponent(searchedAddress.current)}`);
+    }
 
     // The catalog first, which is quick: the sources only when it does not have the book.
     const search = ++latestSearch.current;
@@ -151,13 +164,26 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
     setResults(answer.body);
   }
 
-  // A search handed over in the address runs once, as if typed and sent.
+  // A search in the address runs once, as if typed and sent; "Cerca" in the bar empties it again.
   useEffect(() => {
-    if (!initialQuery || searchedInitial.current) return;
-    searchedInitial.current = true;
-    void searchFor(initialQuery);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
-  }, []);
+    if (addressQuery === searchedAddress.current) return;
+    // The address is ahead of the router while a new search is being written there.
+    if (new URLSearchParams(window.location.search).get('q')?.slice(0, 200) === searchedAddress.current) return;
+    searchedAddress.current = addressQuery;
+    setConfirming(null);
+    if (addressQuery) {
+      void searchFor(addressQuery, true);
+      return;
+    }
+    latestSearch.current++;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address changed from outside this component
+    setQuery('');
+    setResults(null);
+    setFailure(null);
+    setLoading(false);
+    setAskingSources(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the address changes
+  }, [addressQuery]);
 
   function chooseEdition(candidate: MatchedCandidate, edition: CandidateEdition) {
     const found = candidate.catalogMatch;
@@ -169,6 +195,8 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
     if (edition.isbn13) return lookUpIsbn(edition.isbn13, match);
     setConfirming({ proposal: candidateProposal(candidate, edition), match });
   }
+
+  const openManual = () => setConfirming({ proposal: emptyProposal(), notice: 'manual' });
 
   if (confirming) {
     return (
@@ -203,22 +231,11 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
         />
       )}
 
-      <div className="flex flex-col gap-2">
-        <Button type="button" onClick={() => setScanning(true)} className="self-stretch sm:self-start">
-          <ScanIcon />
-          {t('scan.open')}
-        </Button>
-        <div className="flex flex-wrap items-center gap-x-2">
-          <span className="type-small text-text-muted">{t('scan.or')}</span>
-          <PhotoCodeButton onResult={photoRead} variant="quiet" />
-        </div>
-      </div>
-
-      <form role="search" onSubmit={search} className="flex flex-col gap-3 sm:flex-row" noValidate>
+      <form role="search" onSubmit={search} className="flex gap-2 sm:gap-3" noValidate>
         <label htmlFor="book-query" className="sr-only">
           {t('search.label')}
         </label>
-        <div className="relative flex-1">
+        <div className="relative min-w-[0] flex-1">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-text-muted" />
           <input
             id="book-query"
@@ -255,6 +272,22 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
         </p>
       )}
 
+      {!results && !loading && !askingSources && (
+        <div className="flex flex-col gap-3 ruled">
+          <p className="type-body text-text">{t('scan.inHand')}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button type="button" variant="secondary" onClick={() => setScanning(true)} className="w-full sm:w-auto">
+              <ScanIcon />
+              {t('scan.open')}
+            </Button>
+            <PhotoCodeButton onResult={photoRead} variant="quiet" />
+            <Button type="button" variant="quiet" onClick={openManual}>
+              {t('results.manual')}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {results && !loading && (
         <SearchResults
           results={results}
@@ -262,7 +295,8 @@ export function AddBook({ startScanning = false, initialQuery }: { startScanning
           askingSources={askingSources}
           onElsewhere={() => void askSources(results.query)}
           onChoose={chooseEdition}
-          onManual={() => setConfirming({ proposal: emptyProposal(), notice: 'manual' })}
+          onManual={openManual}
+          onScan={() => setScanning(true)}
         />
       )}
     </div>

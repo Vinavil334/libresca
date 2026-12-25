@@ -1,6 +1,7 @@
 # Schermate del Bosco (D3)
 
 > **Aggiornamento del 24 dicembre 2026:** struttura, testi e decisioni di questo file valgono ancora; l'aspetto (chiome, schede, raggi, caratteri, topina) è quello nuovo di [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
+> **Aggiornamento del 25 dicembre 2026 (F4.7):** nel Bosco prima chi aspetta una risposta, poi due riquadri per Prestiti e Lucciole, gli amici, le novità; invito e ricerca di persone in fondo (in cima finché non ci sono amici). "Togli dal Bosco" sta in fondo alla Tana dell'amico.
 
 Le schermate del Bosco, dei prestiti, delle spore e del Micelio approvate in D3, da usare in F2 e in F3.7. Il disegno sta nella tela di design su Claude, pagina "D3 · Bosco" (privata, del proprietario della repo), costruita con i componenti del design system Sottobosco. Qui ci sono le decisioni e la struttura di ogni schermata; colori, tipografia e componenti stanno in [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), le schermate della Tana in [`SCHERMATE_TANA.md`](SCHERMATE_TANA.md).
 

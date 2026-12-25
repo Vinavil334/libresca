@@ -9,9 +9,12 @@ import {
   editionsWithoutCover,
   foldText,
   matchesTana,
+  ownStatesByWork,
+  parseTanaView,
   preferredEditions,
   sortTana,
   tanaCounts,
+  tanaViewQuery,
 } from './tana';
 
 const work = (id: string, title: string, author = 'Italo Calvino', sortName: string | null = null): TanaWork => ({
@@ -225,5 +228,54 @@ describe('preferredEditions', () => {
     const editions = [edition('en', 'en', 2024), edition('old', 'it', null), edition('it', 'it', 2010)];
     expect(preferredEditions(editions, 'it').map(({ id }) => id)).toEqual(['it', 'old', 'en']);
     expect(editions[0]?.id).toBe('en');
+  });
+});
+
+describe('the view in the address', () => {
+  const read = (query: string) => {
+    const params = new Map(query.split('&').map((pair) => pair.split('=') as [string, string]));
+    return parseTanaView({ get: (name) => decodeURIComponent(params.get(name) ?? '') || null });
+  };
+
+  it('is empty when nothing was chosen', () => {
+    const view = read('');
+    expect(view).toEqual({ query: '', filters: [], order: 'recent', mode: null });
+    expect(tanaViewQuery(view)).toBe('');
+  });
+
+  it('comes back as it was written', () => {
+    const view = { query: 'città & co', filters: ['read', 'lendable'], order: 'author', mode: 'grid' } as const;
+    expect(read(tanaViewQuery({ ...view, filters: [...view.filters] }))).toEqual(view);
+  });
+
+  it('leaves out what it does not know', () => {
+    expect(read('show=read,stolen&sort=colour&view=map')).toEqual({
+      query: '',
+      filters: ['read'],
+      order: 'recent',
+      mode: null,
+    });
+  });
+});
+
+describe('ownStatesByWork', () => {
+  it('keeps owning and reading apart, with the most recent reading', () => {
+    const row = (work_id: string, status: 'read' | 'reading', finished_on: string | null) => ({
+      work_id,
+      status,
+      started_on: null,
+      finished_on,
+      created_at: '2026-01-01T00:00:00Z',
+    });
+    expect(
+      ownStatesByWork(
+        ['w1', 'w2'],
+        [row('w2', 'read', '2025-01-01'), row('w2', 'reading', null), row('w3', 'read', null)],
+      ),
+    ).toEqual({
+      w1: { owned: true, status: null },
+      w2: { owned: true, status: 'reading' },
+      w3: { owned: false, status: 'read' },
+    });
   });
 });

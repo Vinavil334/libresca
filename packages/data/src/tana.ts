@@ -1,4 +1,5 @@
 import {
+  type OwnWorkState,
   type TanaBook,
   type TanaCopyRow,
   type TanaReadingRow,
@@ -7,6 +8,7 @@ import {
   type TanaWork,
   buildTana,
   editionsWithoutCover,
+  ownStatesByWork,
 } from '@libresca/domain';
 
 import type { LibrescaClient } from './client';
@@ -122,4 +124,21 @@ export async function readTanaWorks(
     for (const row of data as WorkRow[]) works.set(row.id, toWork(row));
   }
   return works;
+}
+
+/** Which of these works the caller owns or has a reading of; empty when the query fails. */
+export async function listOwnWorkStates(
+  client: LibrescaClient,
+  workIds: string[],
+): Promise<Record<string, OwnWorkState>> {
+  if (workIds.length === 0) return {};
+  const [copies, readings] = await Promise.all([
+    client.from('copies').select('edition:editions!inner(work_id)').in('edition.work_id', workIds),
+    client.from('readings').select('work_id, status, started_on, finished_on, created_at').in('work_id', workIds),
+  ]);
+  if (copies.error || readings.error) return {};
+  return ownStatesByWork(
+    copies.data.map((copy) => copy.edition.work_id),
+    readings.data,
+  );
 }

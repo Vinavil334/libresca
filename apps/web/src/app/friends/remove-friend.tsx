@@ -7,7 +7,7 @@ import { Button } from '@/components/button';
 import { Sheet } from '@/components/sheet';
 import { attempt } from '@/lib/attempt';
 
-import { leaveFriendship } from './actions';
+import { removeFriend } from './actions';
 
 /** "Togli dal Bosco", confirmed on the ticket. Nobody is told. */
 export function RemoveFriend({ id, name }: { id: string; name: string }) {
@@ -21,7 +21,7 @@ export function RemoveFriend({ id, name }: { id: string; name: string }) {
 
   return (
     <>
-      <Button type="button" variant="danger" onClick={() => setOpen(true)}>
+      <Button type="button" variant="danger" className="self-start" onClick={() => setOpen(true)}>
         {t('remove')}
       </Button>
       {open && (
@@ -42,9 +42,7 @@ export function RemoveFriend({ id, name }: { id: string; name: string }) {
                 data-autofocus
                 onClick={() =>
                   start(async () => {
-                    const left = await attempt(leaveFriendship(id), false);
-                    setFailed(!left);
-                    if (left) setOpen(false);
+                    setFailed(!(await attempt(removeFriend(id), false)));
                   })
                 }
               >
