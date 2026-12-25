@@ -158,6 +158,13 @@ describe('lookupCover', () => {
     expect(result.cover?.source).toBe('googlebooks');
   });
 
+  it('leaves SBN out, which has no covers, and tells a silent source from a missing cover', async () => {
+    const { http, asked } = fakeHttp({ 'https://www.googleapis.com/books/v1/volumes': { status: 'unavailable' } });
+    const result = await lookupCover(italianIsbn, true, { http, googleBooksKey: 'k' });
+    expect(result).toEqual({ cover: null, usedGoogle: true, failed: true });
+    expect(asked.some((url) => url.includes('opac.sbn.it'))).toBe(false);
+  });
+
   it('does not ask Google Books when it is not allowed', async () => {
     const { http, asked } = fakeHttp({
       'https://www.googleapis.com/books/v1/volumes': ok(googleBooksResponse),
@@ -167,6 +174,7 @@ describe('lookupCover', () => {
     expect(await lookupCover(italianIsbn, false, { http, googleBooksKey: 'k' })).toEqual({
       cover: null,
       usedGoogle: false,
+      failed: false,
     });
     expect(asked.some((url) => url.includes('googleapis'))).toBe(false);
   });

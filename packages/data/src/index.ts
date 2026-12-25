@@ -47,7 +47,15 @@ export {
 export { type UploadCoverResult, deleteCoverPhoto, uploadCoverPhoto } from './covers';
 export type { Database, Json, Tables, TablesInsert, TablesUpdate, Enums } from './database.types';
 export { listOwnEditionsWithoutCover, listOwnTana, listOwnWorkStates } from './tana';
-export { type CoverFillOptions, type CoverFillProgress, type CoverSources, runCoverFillStep } from './cover-fill';
+export {
+  type CoverFillOptions,
+  type CoverFillProgress,
+  type CoverSources,
+  type FilledCover,
+  type WorkCoverOptions,
+  fillWorkCovers,
+  runCoverFillStep,
+} from './cover-fill';
 export {
   type Shelf,
   type ShelfResult,

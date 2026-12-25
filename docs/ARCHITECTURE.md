@@ -134,6 +134,8 @@ Per ogni riga: l'edizione con lo stesso ID Goodreads o lo stesso ISBN nel catalo
 
 Le copertine mancanti si recuperano dalla pagina "Tu" (F1.11): il browser chiama `POST /api/v1/covers/fill` finché `next` non è `null`. Ogni passo, in 20 secondi, prende le edizioni dei libri della Tana mostrati senza copertina (`editionsWithoutCover` in `packages/domain`), le chiede alle fonti come l'import (`lookupCover`) e salva la copertina con `fill_edition_cover`, che scrive solo su un'edizione senza copertina né foto. Il cursore è l'ultimo ID guardato, così ogni edizione si chiede una volta sola per giro anche quando nessuna fonte ha la copertina; Google Books si ferma a 300 chiamate per giro.
 
+Per gli altri libri del catalogo la copertina si cerca quando qualcuno li incontra (F1.17): la ricerca e la scheda libro chiamano `POST /api/v1/covers/works` con le opere a schermo, al massimo dieci. Se nessuna edizione nella lingua di chi legge ha una copertina (`editionsToCover`), se ne chiedono al massimo due a Open Library e poi a Google Books. Limiti, per istanza: 200 edizioni al giorno per account, e un ISBN senza copertina si richiede dopo un giorno. Non c'è un job su tutto il catalogo, perché i termini di Google vietano di costruire banche dati con le sue risposte (ADR-0008). Accanto a una copertina di Google Books la scheda libro mette il link alla sua pagina.
+
 ### Import da Goodreads
 
 L'export conserva voti, scaffali e **data di fine lettura**, che a volte manca, ma **non la data di inizio**. Il parser non deduce mai date da `Date Added`. Le date mancanti restano vuote e si completano dalla scheda del libro. Ogni libro letto si dà per posseduto: l'utente toglie a mano le copie che non ha. Dettagli in `.claude/skills/metadati-libri/goodreads-csv.md`.

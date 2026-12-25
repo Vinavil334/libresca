@@ -59,4 +59,39 @@ test.describe('missing covers', () => {
     expect(response.ok()).toBe(true);
     expect(await response.json()).toEqual({ checked: 1, found: 0, remaining: 0, next: null, googleCalls: 0 });
   });
+
+  test('a cover found while the book is open takes its place', async ({ page, context, baseURL }) => {
+    await signIn(context, ada, baseURL!);
+    const { client } = await signInClient(ada);
+    const { data: edition } = await client.from('editions').select('id').eq('work_id', workId).single();
+    // The sources are off: the answer is the one the API gives after saving the cover.
+    await page.route('**/api/v1/covers/works', async (route) => {
+      expect(route.request().postDataJSON()).toEqual({ workIds: [workId] });
+      const { error } = await client.rpc('fill_edition_cover', {
+        target_edition_id: edition!.id,
+        new_cover_source: 'googlebooks',
+        new_cover_id: 'spora_1',
+      });
+      expect(error).toBeNull();
+      await route.fulfill({ json: { covers: { [workId]: 'https://books.google.com/x' } } });
+    });
+    await page.route('https://books.google.com/**', (route) => route.fulfill({ status: 404 }));
+
+    await page.goto(`/books/${workId}`);
+    await expect(page.getByRole('link', { name: 'Copertina da Google Books' })).toHaveAttribute(
+      'href',
+      'https://books.google.com/books?id=spora_1',
+    );
+  });
+
+  test('the API looks only at the works it is given and refuses visitors', async ({ request, baseURL }) => {
+    expect((await request.post(`${baseURL}/api/v1/covers/works`, { data: { workIds: [workId] } })).status()).toBe(401);
+    const { accessToken } = await signInClient(ada);
+    const response = await request.post(`${baseURL}/api/v1/covers/works`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      data: { workIds: [workId, 'not-an-id'] },
+    });
+    expect(response.ok()).toBe(true);
+    expect(await response.json()).toEqual({ covers: {} });
+  });
 });

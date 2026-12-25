@@ -53,6 +53,8 @@ export interface LookupOptions {
    * books Google Books is the only cover. By default the three sources go in parallel.
    */
   googleOnlyForGaps?: boolean;
+  /** Leave SBN out, as when only the cover matters: it never has one, and takes a second per request. */
+  skipSbn?: boolean;
 }
 
 type SourceOutcome = { status: SourceStatus; record?: SourceRecord };
@@ -83,8 +85,8 @@ async function fromGoogleBooks(isbn13: string, options: LookupOptions): Promise<
   return record ? { status: 'found', record } : { status: 'not_found' };
 }
 
-async function fromSbn(isbn13: string, http: HttpClient, shared?: SharedCache): Promise<SourceOutcome> {
-  if (!isItalianIsbn(isbn13)) return { status: 'skipped' };
+async function fromSbn(isbn13: string, { http, shared, skipSbn }: LookupOptions): Promise<SourceOutcome> {
+  if (skipSbn || !isItalianIsbn(isbn13)) return { status: 'skipped' };
   const search = await http.getJson(sbnSearchUrl(isbn13), openData, shared);
   if (search.status !== 'ok') return failed(search);
   const bid = sbnBidFromSearch(search.data);
@@ -114,7 +116,7 @@ export async function lookupIsbn(isbn: string, options: LookupOptions): Promise<
   if (options.googleOnlyForGaps) {
     [openlibrary, sbn] = await Promise.all([
       fromOpenLibrary(isbn13, options.http, options.shared),
-      fromSbn(isbn13, options.http, options.shared),
+      fromSbn(isbn13, options),
     ]);
     googlebooks = openSourcesHaveGaps([openlibrary.record, sbn.record])
       ? await fromGoogleBooks(isbn13, options)
@@ -123,7 +125,7 @@ export async function lookupIsbn(isbn: string, options: LookupOptions): Promise<
     [openlibrary, googlebooks, sbn] = await Promise.all([
       fromOpenLibrary(isbn13, options.http, options.shared),
       fromGoogleBooks(isbn13, options),
-      fromSbn(isbn13, options.http, options.shared),
+      fromSbn(isbn13, options),
     ]);
   }
   const outcomes: Record<SourceName, SourceOutcome> = { openlibrary, googlebooks, sbn };

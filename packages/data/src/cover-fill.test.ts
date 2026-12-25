@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LibrescaClient } from './client';
-import { type CoverSources, runCoverFillStep } from './cover-fill';
+import { type CoverSources, fillWorkCovers, runCoverFillStep } from './cover-fill';
 
 const edition = (id: string, cover: string | null = null) => ({
   id,
@@ -103,5 +103,55 @@ describe('runCoverFillStep', () => {
   it('fails rather than handing back the same cursor', async () => {
     const { client } = fakeClient({ editionsFail: true });
     expect(await runCoverFillStep(client, sources({}), { budgetMs: 10_000 })).toBeNull();
+  });
+});
+
+describe('fillWorkCovers', () => {
+  const row = (id: string, work_id: string, isbn13: string, language = 'it', cover_source: string | null = null) => ({
+    id,
+    work_id,
+    isbn13,
+    language,
+    published_year: 2000,
+    cover_source,
+  });
+  const rows = [
+    row('a1', 'w1', '9788804668237'),
+    row('b1', 'w2', '9788845292613'),
+    row('c1', 'w3', '9788806219451', 'it', 'openlibrary'),
+  ];
+  function client(result: { data: unknown; error: unknown } = { data: rows, error: null }) {
+    const rpc = vi.fn(async () => ({ data: true, error: null }));
+    const from = () => ({ select: () => ({ in: async () => result }) });
+    return { client: { from, rpc } as unknown as LibrescaClient, rpc };
+  }
+  const options = () => ({ language: 'it', budgetMs: 10_000, mayAsk: vi.fn(() => true), onMissing: vi.fn() });
+
+  it('saves the covers found and remembers the ones nobody has', async () => {
+    const { client: db, rpc } = client();
+    const asked = options();
+    const covers = await fillWorkCovers(db, sources({ '9788804668237': true }), ['w1', 'w2', 'w3'], asked);
+    expect(covers).toEqual({ w1: { cover_source: 'googlebooks', cover_id: 'vol-8237', cover_path: null } });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(asked.onMissing.mock.calls).toEqual([['9788845292613']]);
+    // The work that already has a cover is not asked for.
+    expect(asked.mayAsk).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks nothing it may not ask, and does not take a silent source for an answer', async () => {
+    const { client: db } = client();
+    const covers = sources({});
+    expect(await fillWorkCovers(db, covers, ['w1'], { ...options(), mayAsk: () => false })).toEqual({});
+    expect(covers.coverFor).not.toHaveBeenCalled();
+
+    const asked = options();
+    const silent: CoverSources = { coverFor: async () => ({ cover: null, usedGoogle: true, failed: true }) };
+    expect(await fillWorkCovers(db, silent, ['w1'], asked)).toEqual({});
+    expect(asked.onMissing).not.toHaveBeenCalled();
+  });
+
+  it('fails when the catalog cannot be read', async () => {
+    const { client: db } = client({ data: null, error: { code: '500' } });
+    expect(await fillWorkCovers(db, sources({}), ['w1'], options())).toBeNull();
   });
 });
