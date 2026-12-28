@@ -23,6 +23,8 @@ describe('redirectFor', () => {
 
   it('lets anonymous visitors see the sign-in page', () => {
     expect(redirectFor('anonymous', '/login')).toBeNull();
+    expect(redirectFor('anonymous', '/login/new')).toBeNull();
+    expect(redirectFor('anonymous', '/login/forgot')).toBeNull();
   });
 
   it('keeps pending and suspended accounts on the waiting page', () => {
@@ -40,8 +42,10 @@ describe('redirectFor', () => {
     expect(redirectFor('active', '/waiting')).toBe('/');
   });
 
-  it('never redirects the OAuth callback', () => {
+  it('never redirects the OAuth callback and the links of the emails', () => {
     for (const access of ['anonymous', 'pending', 'active'] as const) {
+      expect(redirectFor(access, '/auth/confirm')).toBeNull();
+      expect(redirectFor(access, '/auth/password')).toBeNull();
       expect(redirectFor(access, '/auth/callback')).toBeNull();
     }
   });

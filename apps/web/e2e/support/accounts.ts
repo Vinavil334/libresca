@@ -121,3 +121,10 @@ export async function writeRecoCandidates(
     );
   if (error) throw new Error(error.message);
 }
+
+/** Deletes the account a test created through the sign-up page, if it got that far. */
+export async function deleteAccountByEmail(email: string): Promise<void> {
+  const { data } = await admin().auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const user = data.users.find((candidate) => candidate.email === email);
+  if (user) await admin().auth.admin.deleteUser(user.id);
+}

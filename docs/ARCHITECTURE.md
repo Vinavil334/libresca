@@ -175,6 +175,11 @@ Regole che costano poco ora e risparmiano una riscrittura dopo. Motivazioni in [
 ## Autenticazione e permessi
 
 - Login con Google, gestito da Supabase. La configurazione in Google Cloud va fatta una volta sola. Motivazioni in [ADR-0006](adr/0006-accesso-a-costo-zero.md).
+- Accanto a Google, email e password (F2.12, [ADR-0013](adr/0013-email-e-password.md)): `/login/new` crea l'account, `/login/forgot` chiede una nuova password, `/auth/confirm` apre i link delle email e `/auth/password` salva la nuova password. Le chiamate a Supabase Auth stanno in `packages/data/src/auth.ts`, le regole sui campi in `packages/domain/src/credentials.ts`. Sul progetto remoto il proprietario configura una volta sola, dal pannello di Supabase alla voce Authentication:
+  1. **SMTP personalizzato:** host `smtp.gmail.com`, porta 465, utente e mittente uguali all'indirizzo Gmail, password una "password per le app" di Google (serve la verifica in due passaggi). La password sta solo nel pannello;
+  2. **URL Configuration:** Site URL `https://libresca.vercel.app`, perché i link delle email partono da lì;
+  3. **Provider Email:** "Confirm email" e "Secure password change" accesi, lunghezza minima della password 8;
+  4. **Email Templates:** "Confirm sign up" e "Reset password" con oggetto da `supabase/config.toml` e testo da `supabase/templates/`.
 - Chiunque può autenticarsi, ma l'app si usa solo con `profiles.status = active`. Finché `signup_mode` è `invite_only`, un account diventa attivo riscattando un invito.
 - La regola che decide la pagina (login, attesa, app) è `redirectFor` in `packages/domain/src/access.ts`; nel web la applica `apps/web/src/proxy.ts` a ogni richiesta, verificando il token con `getClaims()`. Le policy usano `private.is_active()`.
 - Il primo account si attiva a mano dal SQL Editor di Supabase: `select private.activate_profile('email@esempio.it');`. La funzione non è eseguibile dall'API.
@@ -193,7 +198,7 @@ Obiettivo: **0 € finché l'app è privata**.
 | Servizio | Piano gratuito | Attenzione | All'apertura |
 |---|---|---|---|
 | Supabase | 500 MB di database, 1 GB di storage, 5 GB di egress mensili, 2 progetti | **Pausa con bassa attività su 7 giorni**; ripristino manuale fino a 1 anno. Verificare i backup del piano gratuito | Pro, da 25 $/mese, senza pausa |
-| Email di Supabase | 2 email/ora | **Consegna solo ai membri del team del progetto**: inutilizzabile per gli amici | SMTP esterno, con dominio |
+| Email di Supabase | 2 email/ora | **Consegna solo ai membri del team del progetto**: per gli amici si usa Gmail come SMTP, con un tetto iniziale di 30 email all'ora in Supabase e i limiti di invio di Gmail | Servizio email, con dominio |
 | Vercel Hobby | 100 GB di traffico, 1 milione di invocazioni, 4 ore di CPU attiva, 5.000 trasformazioni immagine | Solo uso personale non commerciale. Le donazioni sono ammesse; pagamenti, pubblicità e guadagni richiedono Pro | Pro, 20 $/mese per sviluppatore, se ci sono entrate |
 | GitHub Actions | Gratuito per repo pubbliche | Sulle repo pubbliche i workflow pianificati si disattivano dopo 60 giorni senza attività nella repo, e possono subire ritardi | Worker dedicato, se i tempi non bastano |
 | Google Books | Chiave gratuita, senza fatturazione: 1.000 richieste al giorno, 100 al minuto per utente | Quota anonima zero. L'import Goodreads di una libreria grande può esaurire la quota giornaliera: l'import e la ricerca delle copertine usano Google Books solo per i buchi delle fonti aperte (libro o copertina mancante), con un tetto di 300 chiamate. Vietato far pagare l'app senza accordo con Google | Solo fonti aperte (Open Library e SBN), più catalogo locale |
@@ -203,7 +208,7 @@ Conseguenze pratiche:
 
 - Il job di F0.8 (`.github/workflows/keepalive.yml`) chiama ogni 6 ore `public.health_check()`, che fa una vera lettura di `app_settings` e restituisce solo `true`. Usa le variabili di repository `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`, non segreti. Se fallisce apre una issue "Supabase non risponde al controllo giornaliero" e la chiude da solo quando torna a rispondere; mentre il problema dura commenta al massimo una volta al giorno. Una sola chiamata al giorno non bastava: Supabase chiede "qualche richiesta al giorno" e il 4 dicembre 2026 il progetto è andato in pausa lo stesso. Se GitHub disattiva il workflow dopo 60 giorni senza commit, l'app prima o poi va in pausa: va riattivato a mano dalla scheda Actions.
 - Le copertine evitano l'ottimizzazione immagini di Vercel, per non consumare la quota: si caricano già piccole da Open Library.
-- Niente login via email né notifiche email fino alla F5.
+- Le sole email sono la conferma dell'indirizzo e la nuova password (ADR-0013). Niente notifiche email fino alla F5.
 - Se il traffico superasse le quote, Vercel Hobby ferma la funzione interessata fino a 30 giorni: è accettabile per una beta tra amici, non per un servizio pubblico.
 
 Il dimensionamento di pgvector è sostenibile: un vettore a 1024 dimensioni in float4 occupa circa 4 KB, quindi 10.000 opere richiedono circa 40 MB di soli vettori, indici esclusi. Con `halfvec` si dimezza.

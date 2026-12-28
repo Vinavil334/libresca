@@ -22,8 +22,8 @@ export const areaEntry: Record<Area, string> = {
 };
 
 /**
- * Paths reachable whatever the access: the OAuth callback, and the invite page, which a
- * visitor opens before signing in and a waiting account uses to get in (F2.1).
+ * Paths reachable whatever the access: the OAuth callback and the pages the emails
+ * open (F2.12), and the invite page, which a visitor opens before signing in and a waiting account uses to get in (F2.1).
  */
 const openPaths = ['/auth/', '/invite/'];
 

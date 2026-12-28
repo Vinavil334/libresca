@@ -12,7 +12,103 @@
       "start": "Non riusciamo a raggiungere Google. Riprova tra un momento.",
       "callback": "Il tarlo ha mangiato l'accesso a metà strada. Riprova tra un momento."
     },
-    "bye": "Il tuo account non c'è più, e nemmeno la tua Tana. Grazie per i libri che hai portato nel Bosco."
+    "bye": "Il tuo account non c'è più, e nemmeno la tua Tana. Grazie per i libri che hai portato nel Bosco.",
+    "or": "oppure con la tua email",
+    "fields": {
+      "name": "Come ti chiami",
+      "nameHint": "lo vedono gli amici",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "Scegli una password",
+      "newPasswordHint": "almeno {min} caratteri"
+    },
+    "issues": {
+      "name": {
+        "required": "Scrivi come vuoi farti chiamare.",
+        "too_long": "Al massimo {max} caratteri."
+      },
+      "email": {
+        "required": "Scrivi la tua email.",
+        "invalid": "Questa email non torna: controlla di averla scritta tutta."
+      },
+      "password": {
+        "required": "Scrivi la password.",
+        "too_short": "Almeno {min} caratteri.",
+        "too_long": "È troppo lunga: accorciala un po'."
+      }
+    },
+    "signIn": {
+      "submit": "Entra con email",
+      "create": "Crea un account",
+      "forgot": "Password dimenticata?",
+      "results": {
+        "wrong": "Email o password non tornano. Se di solito entri con Google, usa il pulsante qui sopra.",
+        "unconfirmed": "Prima va confermata la tua email: ti abbiamo mandato un link, guarda anche nello spam.",
+        "busy": "Troppi tentativi di fila. Riprova tra qualche minuto.",
+        "failed": "Non riusciamo a farti entrare adesso. Riprova tra un momento."
+      }
+    },
+    "signUp": {
+      "title": "Crea un account",
+      "subtitle": "con email e password",
+      "intro": "Ti mandiamo un'email per confermare che l'indirizzo è tuo.",
+      "submit": "Crea l'account",
+      "haveAccount": "Hai già un account? Entra",
+      "sentTitle": "Guarda la posta",
+      "sentBody": "Abbiamo scritto a {email}. Apri il link nell'email per confermare l'indirizzo: vale un'ora.",
+      "sentHelp": "Non arriva? Guarda nello spam. Se hai già un account con questa email non ne mandiamo un'altra: entra con Google, o scegli una nuova password da \"Password dimenticata?\".",
+      "results": {
+        "weak_password": "Questa password è troppo facile da indovinare: scegline un'altra.",
+        "invalid_email": "Questa email non sembra esistere: controllala.",
+        "busy": "Troppe richieste di fila. Riprova tra qualche minuto.",
+        "failed": "Non riusciamo a creare l'account adesso. Riprova tra un momento."
+      }
+    },
+    "forgot": {
+      "title": "Password dimenticata?",
+      "subtitle": "capita anche ai topi migliori",
+      "intro": "Scrivi la tua email: ti mandiamo un link per sceglierne una nuova. Funziona anche per aggiungere una password a un account Google.",
+      "submit": "Mandami il link",
+      "back": "Torna all'accesso",
+      "sentTitle": "Guarda la posta",
+      "sentBody": "Se {email} ha un account, tra poco arriva un link per scegliere una nuova password. Vale un'ora; guarda anche nello spam.",
+      "results": {
+        "busy": "Troppe richieste di fila. Riprova tra qualche minuto.",
+        "failed": "Non riusciamo a mandare l'email adesso. Riprova tra un momento."
+      }
+    },
+    "confirm": {
+      "email": {
+        "title": "Ci siamo quasi",
+        "body": "Premi il pulsante per confermare la tua email ed entrare.",
+        "submit": "Conferma la mia email"
+      },
+      "recovery": {
+        "title": "Una nuova password",
+        "body": "Premi il pulsante per entrare e scegliere una nuova password.",
+        "submit": "Continua"
+      },
+      "results": {
+        "expired": "Questo link è scaduto o è già stato usato. Se hai già confermato, entra; altrimenti chiedine un altro.",
+        "failed": "Non riusciamo ad aprire il link adesso. Riprova tra un momento."
+      },
+      "broken": "Questo link è incompleto: copialo tutto dall'email, o chiedine un altro.",
+      "signIn": "Vai all'accesso",
+      "again": "Chiedi un nuovo link"
+    },
+    "newPassword": {
+      "title": "Una nuova password",
+      "subtitle": "la chiave della tua Tana",
+      "intro": "Da adesso entri con questa. Gli altri dispositivi dovranno rifare l'accesso.",
+      "submit": "Salva la password",
+      "again": "Chiedi un nuovo link",
+      "results": {
+        "weak_password": "Questa password è troppo facile da indovinare: scegline un'altra.",
+        "same_password": "È uguale a quella di prima: scegline un'altra.",
+        "expired": "Il link è scaduto. Chiedine un altro per continuare.",
+        "failed": "Non riusciamo a salvarla adesso. Riprova tra un momento."
+      }
+    }
   },
   "waiting": {
     "pending": {
@@ -679,6 +775,7 @@
     "about": "Libresca è una tana per i tuoi libri: quelli che hai, quelli che hai letto, quelli che vorresti. E un Bosco di amici a cui chiederne uno in prestito.",
     "friends": "Entrando con questo invito tu e {name} siete subito amici.",
     "google": "Entra con Google",
+    "email": "Entra con email e password",
     "join": "Entra nel Bosco di {name}",
     "until": "L'invito vale fino al {date, date, long} ed è solo per te.",
     "privacy": "Quello che metti nella tua Tana lo vedono i tuoi amici. Ogni libro e ogni lettura si possono tenere solo per te.",

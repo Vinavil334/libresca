@@ -5,6 +5,8 @@ import { BarePage } from '@/components/page-frame';
 import { SceneHeader } from '@/components/scene-header';
 import { signInWithGoogle } from '@/lib/auth-actions';
 
+import { EmailSignIn } from './email-sign-in';
+
 const errorKeys = ['start', 'callback'] as const;
 type ErrorKey = (typeof errorKeys)[number];
 
@@ -33,6 +35,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {t('google')}
           </Button>
         </form>
+        <section aria-labelledby="email-sign-in" className="flex flex-col gap-4 ruled">
+          <h2 id="email-sign-in" className="type-heading text-text">
+            {t('or')}
+          </h2>
+          <EmailSignIn />
+        </section>
       </main>
     </BarePage>
   );

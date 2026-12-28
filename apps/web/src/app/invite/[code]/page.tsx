@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button, ButtonLink } from '@/components/button';
 import { SceneHeader } from '@/components/scene-header';
 import { BarePage } from '@/components/page-frame';
-import { signInWithGoogle } from '@/lib/auth-actions';
+import { signInWithGoogle, signUpFromInvite } from '@/lib/auth-actions';
 import { createSupabaseServerClient, currentUserId } from '@/lib/supabase/server';
 
 import { JoinButton } from './join-button';
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The invite page (F2.1, SCHERMATE_BOSCO.md "Invito"): open to everyone. A visitor signs
- * in with Google and comes back here; a signed-in account, waiting or active, joins.
+ * in with Google or by email and comes back here; a signed-in account, waiting or active, joins.
  */
 export default async function InvitePage({ params }: { params: Promise<{ code: string }> }) {
   const t = await getTranslations('invite');
@@ -44,10 +44,13 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
             {userId ? (
               <JoinButton code={code} inviterName={preview.inviterName} />
             ) : (
-              <form action={signInWithGoogle}>
+              <form action={signInWithGoogle} className="flex flex-col gap-3 sm:flex-row">
                 <input type="hidden" name="invite" value={code} />
                 <Button type="submit" className="w-full sm:w-auto">
                   {t('google')}
+                </Button>
+                <Button type="submit" variant="secondary" formAction={signUpFromInvite} className="w-full sm:w-auto">
+                  {t('email')}
                 </Button>
               </form>
             )}
