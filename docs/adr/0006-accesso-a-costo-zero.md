@@ -1,6 +1,6 @@
 # ADR-0006: Login Google e inviti a costo zero
 
-- **Stato:** Accettata; dal 2026-12-28 si entra anche con email e password ([ADR-0013](0013-email-e-password.md))
+- **Stato:** Accettata; dal 2026-12-28 si entra anche con email e password ([ADR-0013](0013-email-e-password.md)) e l'iscrizione è aperta, `signup_mode = open` (F5.10)
 - **Data:** 2026-11-05
 
 ## Contesto

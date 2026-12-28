@@ -46,17 +46,21 @@ test('someone signs up by email, confirms, and signs in again with the password'
     await request.get(link);
     await page.goto(link);
     await page.getByRole('button', { name: login.confirm.email.submit }).click();
-    await expect(page).toHaveURL(/\/waiting$/);
-    await expect(page.getByText('Nìna Felce')).toBeVisible();
+    // Sign-up is open (F5.10): no invite needed.
+    await expect(page.getByRole('heading', { level: 1, name: it.tana.title })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
 
+    await page.goto('/me');
+    await expect(page.getByText('Ciao, Nìna Felce')).toBeVisible();
     await page.getByRole('button', { name: it.auth.signOut }).click();
     await expect(page).toHaveURL(/\/login$/);
     await fillSignIn(page, email, 'un’altra password');
     await expect(page.getByText(login.signIn.results.wrong)).toBeVisible();
     await fillSignIn(page, email, password);
-    await expect(page).toHaveURL(/\/waiting$/);
+    await expect(page.getByRole('heading', { level: 1, name: it.tana.title })).toBeVisible();
 
     // The link worked once.
+    await page.goto('/me');
     await page.getByRole('button', { name: it.auth.signOut }).click();
     await page.goto(link);
     await page.getByRole('button', { name: login.confirm.email.submit }).click();

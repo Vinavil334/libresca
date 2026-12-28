@@ -1,7 +1,16 @@
 -- Profiles and access (F0.7): who reads what, who changes the status.
 begin;
 
-select plan(19);
+select plan(20);
+
+select is(
+  (select value #>> '{}' from public.app_settings where key = 'signup_mode'),
+  'open',
+  'sign-up is open to everyone (F5.10)'
+);
+
+-- The invite-only mode still works: the app may go back to it.
+update public.app_settings set value = '"invite_only"' where key = 'signup_mode';
 
 -- Three fake accounts. The auth trigger creates their profiles.
 -- Assertions only look at these ids: a local database may already hold other accounts.

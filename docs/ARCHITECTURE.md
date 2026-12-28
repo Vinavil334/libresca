@@ -180,7 +180,7 @@ Regole che costano poco ora e risparmiano una riscrittura dopo. Motivazioni in [
   2. **URL Configuration:** Site URL `https://libresca.vercel.app`, perché i link delle email partono da lì;
   3. **Provider Email:** "Confirm email" e "Secure password change" accesi, lunghezza minima della password 8;
   4. **Email Templates:** "Confirm sign up" e "Reset password" con oggetto da `supabase/config.toml` e testo da `supabase/templates/`.
-- Chiunque può autenticarsi, ma l'app si usa solo con `profiles.status = active`. Finché `signup_mode` è `invite_only`, un account diventa attivo riscattando un invito.
+- Chiunque può autenticarsi, ma l'app si usa solo con `profiles.status = active`. Dal 2026-12-28 `signup_mode` è `open` (F5.10): un account nuovo è attivo subito, e l'invito serve a diventare amici. Per tornare agli inviti, dal SQL Editor: `update public.app_settings set value = '"invite_only"' where key = 'signup_mode';` (chi è già entrato resta). Un account che non ha confermato l'email non si trova in "Cerca qualcuno".
 - La regola che decide la pagina (login, attesa, app) è `redirectFor` in `packages/domain/src/access.ts`; nel web la applica `apps/web/src/proxy.ts` a ogni richiesta, verificando il token con `getClaims()`. Le policy usano `private.is_active()`.
 - Il primo account si attiva a mano dal SQL Editor di Supabase: `select private.activate_profile('email@esempio.it');`. La funzione non è eseguibile dall'API.
 - Tutte le tabelle hanno RLS attiva; la `secret key` di Supabase non arriva mai al browser.

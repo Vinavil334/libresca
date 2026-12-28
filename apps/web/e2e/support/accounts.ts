@@ -39,10 +39,9 @@ export async function createAccount(status: 'pending' | 'active' | 'suspended'):
   });
   if (error || !data.user) throw error ?? new Error('createUser returned no user');
 
-  if (status !== 'pending') {
-    const { error: updateError } = await client.from('profiles').update({ status }).eq('id', data.user.id);
-    if (updateError) throw updateError;
-  }
+  // Set even when it is the default: what a new account starts with depends on `signup_mode`.
+  const { error: updateError } = await client.from('profiles').update({ status }).eq('id', data.user.id);
+  if (updateError) throw updateError;
   return { id: data.user.id, email, password, displayName };
 }
 

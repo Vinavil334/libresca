@@ -4,6 +4,9 @@ begin;
 
 select plan(38);
 
+-- Accounts not activated below wait outside, as in the invite-only mode.
+update public.app_settings set value = '"invite_only"' where key = 'signup_mode';
+
 -- Accounts: Ada active, Bruno pending. ------------------------------------------
 
 insert into auth.users (id, email, raw_user_meta_data) values

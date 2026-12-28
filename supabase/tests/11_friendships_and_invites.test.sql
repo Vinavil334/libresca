@@ -2,14 +2,22 @@
 -- Invented accounts only.
 begin;
 
-select plan(40);
+select plan(41);
+
+-- Bruno waits for an invite, as in the invite-only mode.
+update public.app_settings set value = '"invite_only"' where key = 'signup_mode';
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'ada@example.com', '{"full_name": "Ada Funghetti"}'),
   ('22222222-2222-2222-2222-222222222222', 'bruno@example.com', '{"full_name": "Bruno Muschio"}'),
   ('33333333-3333-3333-3333-333333333333', 'carla@example.com', '{"full_name": "Carla Lichène"}'),
   ('44444444-4444-4444-4444-444444444444', 'dario@example.com', '{"full_name": "Dario Spora"}'),
-  ('55555555-5555-5555-5555-555555555555', 'elsa@example.com', '{"full_name": "Elsa Sospesa"}');
+  ('55555555-5555-5555-5555-555555555555', 'elsa@example.com', '{"full_name": "Elsa Sospesa"}'),
+  ('66666666-6666-6666-6666-666666666666', 'fiona@example.com', '{"full_name": "Fiona Refuso"}');
+-- Fiona is active too, but never confirmed her email.
+update auth.users set email_confirmed_at = now()
+where email in ('ada@example.com', 'bruno@example.com', 'carla@example.com', 'dario@example.com', 'elsa@example.com');
+update public.profiles set status = 'active' where id = '66666666-6666-6666-6666-666666666666';
 -- Ada, Carla and Dario are active; Bruno is waiting; Elsa is suspended.
 update public.profiles set status = 'active'
 where id in ('11111111-1111-1111-1111-111111111111', '33333333-3333-3333-3333-333333333333', '44444444-4444-4444-4444-444444444444');
@@ -205,6 +213,10 @@ select results_eq(
 select is_empty(
   $$ select 1 from public.search_profiles('elsa') $$,
   'search never shows suspended accounts'
+);
+select is_empty(
+  $$ select 1 from public.search_profiles('fiona') $$,
+  'nor an account whose email was never confirmed'
 );
 select is_empty(
   $$ select 1 from public.search_profiles('dario') $$,

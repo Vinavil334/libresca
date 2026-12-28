@@ -13,7 +13,7 @@ Accanto a Google si può entrare con email e password. Le email partono da una c
 
 - **La conferma dell'email è obbligatoria.** Supabase unisce da solo gli account con la stessa email. Senza conferma, chi registra per primo l'indirizzo di un altro terrebbe una password valida sull'account che il proprietario apre poi con Google.
 - **Il link dell'email apre una pagina con un pulsante** (`/auth/confirm`), e solo il pulsante lo usa: vale una volta, e i filtri antispam aprono i link da soli. Usa `token_hash`, quindi funziona anche su un dispositivo diverso da quello dell'iscrizione.
-- **L'invito viaggia con l'account**, nei metadati scritti all'iscrizione: chi conferma da un altro dispositivo lo ritrova. Resta l'invito a decidere chi entra: un account nuovo nasce `pending`.
+- **L'invito viaggia con l'account**, nei metadati scritti all'iscrizione: chi conferma da un altro dispositivo lo ritrova. Serve a diventare subito amici; l'iscrizione è aperta (F5.10), e con `invite_only` servirebbe anche a entrare.
 - **Chi esiste non si scopre:** iscrizione e recupero rispondono allo stesso modo per un indirizzo già registrato o sconosciuto.
 - **Password:** da 8 caratteri a 72 byte (il limite di bcrypt). Cambiarla chiude le sessioni sugli altri dispositivi.
 
