@@ -4,6 +4,9 @@ begin;
 
 select plan(16);
 
+-- Accounts not activated below wait outside, as in the invite-only mode.
+update public.app_settings set value = '"invite_only"' where key = 'signup_mode';
+
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'ada@example.com'),
   ('22222222-2222-2222-2222-222222222222', 'bruno@example.com'),

@@ -39,10 +39,9 @@ export async function createAccount(status: 'pending' | 'active' | 'suspended'):
   });
   if (error || !data.user) throw error ?? new Error('createUser returned no user');
 
-  if (status !== 'pending') {
-    const { error: updateError } = await client.from('profiles').update({ status }).eq('id', data.user.id);
-    if (updateError) throw updateError;
-  }
+  // Set even when it is the default: what a new account starts with depends on `signup_mode`.
+  const { error: updateError } = await client.from('profiles').update({ status }).eq('id', data.user.id);
+  if (updateError) throw updateError;
   return { id: data.user.id, email, password, displayName };
 }
 
@@ -120,4 +119,11 @@ export async function writeRecoCandidates(
       })),
     );
   if (error) throw new Error(error.message);
+}
+
+/** Deletes the account a test created through the sign-up page, if it got that far. */
+export async function deleteAccountByEmail(email: string): Promise<void> {
+  const { data } = await admin().auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const user = data.users.find((candidate) => candidate.email === email);
+  if (user) await admin().auth.admin.deleteUser(user.id);
 }

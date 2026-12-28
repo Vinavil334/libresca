@@ -51,6 +51,21 @@ export {
   profileStatuses,
   redirectFor,
 } from './access';
+export {
+  type DisplayNameIssue,
+  type EmailIssue,
+  type PasswordIssue,
+  type SignUpInput,
+  type SignUpIssues,
+  type SignUpValidation,
+  checkEmail,
+  checkNewPassword,
+  cleanEmail,
+  displayNameMaxLength,
+  passwordMaxBytes,
+  passwordMinLength,
+  validateSignUp,
+} from './credentials';
 export { type BookQuery, parseBookQuery } from './book-query';
 export { type CoverTone, coverTone, coverTones } from './covers';
 export { type Creature, coverEmblem, coverEmblemCount, creatureForName, creatures, friendCreatures } from './creatures';
